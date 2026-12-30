@@ -320,7 +320,7 @@ def build_bottom(base_left: cq.Shape, is_right: bool) -> cq.Shape:
         edited = cq.Workplane(obj=edited).mirror("YZ", basePointVector=(0.0, 0.0, 0.0)).val()
         deboss_cx = -deboss_cx
 
-    # Crisp centered brand deboss: "9sweep" only (no Chocofi text on physical case!)
+    # Crisp centered brand deboss: "9sweep" + understated repo URL (no Chocofi text on physical case!)
     text_cut = (
         cq.Workplane("XY")
         .workplane(offset=Z_BOT_OUTER - 0.1)
@@ -329,11 +329,24 @@ def build_bottom(base_left: cq.Shape, is_right: bool) -> cq.Shape:
     ).mirror("YZ", basePointVector=(deboss_cx, deboss_cy, 0.0)).val()
     edited = edited.cut(text_cut)
 
+    url_cut = (
+        cq.Workplane("XY")
+        .workplane(offset=Z_BOT_OUTER - 0.1)
+        .center(deboss_cx, deboss_cy - 6.4)
+        .text("github.com/madnaen/9sweep", fontsize=2.45, distance=0.48, font="Arial", halign="center", valign="center")
+    ).mirror("YZ", basePointVector=(deboss_cx, deboss_cy - 6.4, 0.0)).val()
+    edited = edited.cut(url_cut)
+
     return edited
 
 
 def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
-    """Edit top.step directly while preserving ALL 18 switch cutouts (13.9x13.9 mm)."""
+    """Edit top.step directly while preserving ALL 18 switch cutouts (13.9x13.9 mm).
+
+    Also cleanly closes the unused wireless TRRS jack cutout (X=188..190.7, Y=-104..-95)
+    and the open front deck triangle ahead of the MCU cover (Y=-110..-95) flush with
+    top.step's deck (Z=1.60..3.80) and outer top bevel.
+    """
     # Micro registration ribs framing the exact straight flanks of the 21.6 mm MCU visor (X=[167.35, 188.95])
     rail_l = (
         cq.Workplane("XY")
@@ -353,7 +366,41 @@ def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
         .edges("|Z")
         .fillet(0.3)
     )
-    edited = cq.Workplane(obj=top_left).union(rail_l).union(rail_r).val()
+
+    # Flush wireless deck infill closing front MCU bay triangle (Y=-110..-94.5) + TRRS side cutout
+    infill_pts = [
+        (168.1, -94.5),
+        (189.9, -94.5),
+        (189.9, -110.2),
+        (184.0, -110.2),
+        (168.1, -101.2),
+    ]
+    front_fill = (
+        cq.Workplane("XY")
+        .workplane(offset=1.60)
+        .polyline(infill_pts)
+        .close()
+        .extrude(2.20)
+    )
+
+    # Flush outer wall plug for the TRRS jack cutout (matches top.step's exact outer chamfer Z=2.81..3.80)
+    trrs_plug = (
+        cq.Workplane("XY")
+        .workplane(offset=1.50)
+        .center(189.55, -99.5)
+        .rect(2.38, 10.6)
+        .extrude(2.30)
+        .edges(">X and >Z")
+        .chamfer(0.90)
+    )
+
+    edited = (
+        cq.Workplane(obj=top_left)
+        .union(rail_l)
+        .union(rail_r)
+        .union(front_fill)
+        .union(trrs_plug)
+    ).val()
     if is_right:
         edited = cq.Workplane(obj=edited).mirror("YZ", basePointVector=(0.0, 0.0, 0.0)).val()
     return edited
