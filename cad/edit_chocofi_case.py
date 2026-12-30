@@ -302,9 +302,82 @@ def place_foot(foot_local: cq.Shape, cx: float, angle_deg: float) -> cq.Shape:
     )
 
 
-def build_bottom(base_left: cq.Shape, is_right: bool) -> cq.Shape:
+def _make_apple_bumper_ctrl(orig_bot: cq.Shape) -> list[tuple[float, float]]:
+    """Compute a silky C2 periodic spline wrapping Chocofi's staggered outer perimeter.
+
+    Uses outward-clamped circular Gaussian smoothing so every sharp 90 deg column step
+    melts into an Apple-grade sweeping pebble curve while guaranteeing 0 corners poke out.
+    """
+    bot_face = [
+        f for f in orig_bot.Faces()
+        if f.geomType() == "PLANE" and abs(f.normalAt().z + 1.0) < 0.01 and abs(f.Center().z + 3.0) < 0.05 and f.Area() > 500
+    ][0]
+    ow = bot_face.outerWire()
+    raw: list[tuple[float, float]] = []
+    for e in ow.Edges():
+        n = max(2, int(math.ceil(e.Length() / 1.0)))
+        for i in range(n):
+            p = e.positionAt(i / n)
+            raw.append((p.x, p.y))
+
+    cx = sum(p[0] for p in raw) / len(raw)
+    cy = sum(p[1] for p in raw) / len(raw)
+    N = 48
+    rs = [0.0] * N
+    for x, y in raw:
+        ang = math.degrees(math.atan2(y - cy, x - cx)) % 360.0
+        idx = int(round(ang / (360.0 / N))) % N
+        r = math.hypot(x - cx, y - cy)
+        if r > rs[idx]:
+            rs[idx] = r
+    for i in range(N):
+        if rs[i] == 0:
+            rs[i] = 0.5 * (rs[(i - 1) % N] + rs[(i + 1) % N])
+
+    env = [r + 1.4 for r in rs]
+    for _ in range(18):
+        sm = [0.25 * env[(i - 1) % N] + 0.50 * env[i] + 0.25 * env[(i + 1) % N] for i in range(N)]
+        env = [max(sm[i], rs[i] + 1.1) for i in range(N)]
+    env = [0.20 * env[(i - 1) % N] + 0.60 * env[i] + 0.20 * env[(i + 1) % N] for i in range(N)]
+    for x, y in raw:
+        ang = (math.degrees(math.atan2(y - cy, x - cx)) % 360.0) / (360.0 / N)
+        i0 = int(math.floor(ang)) % N
+        i1 = (i0 + 1) % N
+        r = math.hypot(x - cx, y - cy)
+        if env[i0] < r + 0.9:
+            env[i0] = r + 0.9
+        if env[i1] < r + 0.9:
+            env[i1] = r + 0.9
+
+    return [(cx + env[i] * math.cos(2.0 * math.pi * i / N), cy + env[i] * math.sin(2.0 * math.pi * i / N)) for i in range(N)]
+
+
+def _make_bumper_ring(orig_bot: cq.Shape, ctrl: list[tuple[float, float]], z_bot: float, z_top: float, fillet_bot: float = 0.0, fillet_top: float = 0.0) -> cq.Shape:
+    """Create a sleek outer Apple bumper ring around the exact upstream Chocofi outerWire."""
+    bot_face = [
+        f for f in orig_bot.Faces()
+        if f.geomType() == "PLANE" and abs(f.normalAt().z + 1.0) < 0.01 and abs(f.Center().z + 3.0) < 0.05 and f.Area() > 500
+    ][0]
+    outer = cq.Workplane("XY").workplane(offset=z_bot).spline(ctrl, periodic=True).close().extrude(z_top - z_bot)
+    if fillet_bot > 0:
+        outer = outer.edges("<Z").fillet(fillet_bot)
+    if fillet_top > 0:
+        outer = outer.edges(">Z").fillet(fillet_top)
+
+    # Exact upstream footprint prism (bot_face lies at Z=-3.00; shift relative to -3.00!)
+    inner_face = cq.Face.makeFromWires(bot_face.outerWire())
+    inner_prism = cq.Solid.extrudeLinear(
+        inner_face.translate((0, 0, (z_bot - 0.5) - (-3.00))),
+        cq.Vector(0, 0, (z_top - z_bot) + 1.0),
+    )
+    # Slight shrink (-0.05 mm isn't needed; union fuses right against upstream wall cleanly!)
+    return outer.cut(cq.Workplane(obj=inner_prism)).val()
+
+
+def build_bottom(base_left: cq.Shape, bumper_ctrl: list[tuple[float, float]], is_right: bool) -> cq.Shape:
     """Build sleek edited bottom shell directly from real Chocofi bottom.step."""
-    edited_wp = cq.Workplane(obj=base_left)
+    ring = _make_bumper_ring(base_left, bumper_ctrl, Z_BOT_OUTER, -1.05, fillet_bot=1.10, fillet_top=0.0)
+    edited_wp = cq.Workplane(obj=base_left).union(cq.Workplane(obj=ring))
     for hx in HINGE_XS:
         edited_wp = edited_wp.union(cq.Workplane(obj=make_single_back_bay(hx)))
 
@@ -340,20 +413,34 @@ def build_bottom(base_left: cq.Shape, is_right: bool) -> cq.Shape:
     return edited
 
 
-def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
+def build_top(top_left: cq.Shape, orig_bot: cq.Shape, bumper_ctrl: list[tuple[float, float]], is_right: bool) -> cq.Shape:
     """Edit top.step directly while preserving ALL 18 switch cutouts (13.9x13.9 mm)
     AND full hybrid access (MJ-4PP-9 TRRS jack + ResetSW + MCU bay).
 
-    The TRRS hood is now MERGED cleanly into the unified 9sweep_mcu_cover so the entire
-    top shell stays ultra-clean and you can snap the whole hood off anytime!
+    Wraps the entire staggered outer perimeter in a smooth Apple-grade bumper ring
+    (Z=-1.00..3.80, top fillet R=1.5 mm) with a clean through-cut tunnel for the TRRS
+    3.5 mm barrel plug on +X!
     """
-    # Micro registration ribs framing the exact straight flanks of the 21.6 mm unified cover (X=[167.35, 188.95])
+    ring = _make_bumper_ring(orig_bot, bumper_ctrl, -1.00, 3.80, fillet_bot=0.0, fillet_top=1.50)
+    # Cut a clean tunnel straight through the +X outer bumper wall for the TRRS 3.5 mm jack plug!
+    trrs_tunnel = (
+        cq.Workplane("YZ")
+        .workplane(offset=187.5)
+        .center(-99.83, 2.20)
+        .rect(7.2, 6.2)
+        .extrude(14.0)
+        .edges("|X and >Z")
+        .fillet(1.4)
+    )
+    ring = cq.Workplane(obj=ring).cut(trrs_tunnel).val()
+
+    # Longer registration ribs matching the 51.0 mm unified cover (Y=[-91.0, -59.0] = 32.0 mm!)
     rail_l = (
         cq.Workplane("XY")
         .workplane(offset=3.75)
         .center(166.75, -75.0)
-        .rect(0.9, 18.0)
-        .extrude(0.50)
+        .rect(0.95, 32.0)
+        .extrude(0.60)
         .edges("|Z")
         .fillet(0.3)
     )
@@ -361,8 +448,8 @@ def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
         cq.Workplane("XY")
         .workplane(offset=3.75)
         .center(189.55, -75.0)
-        .rect(0.9, 18.0)
-        .extrude(0.50)
+        .rect(0.95, 32.0)
+        .extrude(0.60)
         .edges("|Z")
         .fillet(0.3)
     )
@@ -382,7 +469,7 @@ def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
         .extrude(2.20)
     )
 
-    edited = cq.Workplane(obj=top_left).union(rail_l).union(rail_r).union(tri_fill).val()
+    edited = cq.Workplane(obj=top_left).union(cq.Workplane(obj=ring)).union(rail_l).union(rail_r).union(tri_fill).val()
     if is_right:
         edited = cq.Workplane(obj=edited).mirror("YZ", basePointVector=(0.0, 0.0, 0.0)).val()
     return edited
@@ -473,12 +560,12 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
 
     cover = outer.cut(inner)
 
-    # 4. Monolithic underside collar + tapered snap skirt (stays inside MCU bay Y=[-92..-58], clears MJ-4PP-9!)
+    # 4. Monolithic underside collar + tapered snap skirt (36.0 mm long inside MCU bay, clears ResetSW & MJ-4PP-9!)
     collar_outer = (
         cq.Workplane("XY")
         .workplane(offset=z_base)
-        .center(cx, -75.0)
-        .rect(20.1, 33.4)
+        .center(cx, -73.8)
+        .rect(20.1, 36.0)
         .extrude(1.0)
         .edges("|Z")
         .fillet(0.9)
@@ -486,15 +573,15 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
     collar_inner = (
         cq.Workplane("XY")
         .workplane(offset=z_base - 0.1)
-        .center(cx, -75.0)
-        .rect(17.6, 33.8)
+        .center(cx, -73.8)
+        .rect(17.6, 36.4)
         .extrude(1.2)
     )
     lip_outer = (
         cq.Workplane("XY")
         .workplane(offset=z_base - 1.3)
-        .center(cx, -75.0)
-        .rect(19.56, 33.0)
+        .center(cx, -73.8)
+        .rect(19.56, 35.6)
         .extrude(1.5)
         .edges("|Z")
         .fillet(0.8)
@@ -502,8 +589,8 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
     lip_inner = (
         cq.Workplane("XY")
         .workplane(offset=z_base - 1.5)
-        .center(cx, -75.0)
-        .rect(17.6, 33.6)
+        .center(cx, -73.8)
+        .rect(17.6, 36.2)
         .extrude(1.9)
     )
     cover = cover.union(collar_outer.cut(collar_inner)).union(lip_outer.cut(lip_inner))
@@ -537,14 +624,14 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
     )
     cover = cover.cut(trrs_side_cut)
 
-    # Clear subtle top.step guide rails
+    # Clear 32.0 mm top.step guide rails
     for nx in (166.75, 189.55):
         slot = (
             cq.Workplane("XY")
             .workplane(offset=z_base - 0.1)
             .center(nx, -75.0)
-            .rect(1.5, 18.6)
-            .extrude(0.85)
+            .rect(1.55, 32.6)
+            .extrude(0.95)
         )
         cover = cover.cut(slot)
 
@@ -655,11 +742,12 @@ def main() -> None:
     orig_bot = cq.importers.importStep(str(IN_BOTTOM)).val()
     orig_top = cq.importers.importStep(str(IN_TOP)).val()
 
-    print("Generating front-to-back flip-out kickstand B-Rep solids...")
-    bot_l = build_bottom(orig_bot, is_right=False)
-    bot_r = build_bottom(orig_bot, is_right=True)
-    top_l = build_top(orig_top, is_right=False)
-    top_r = build_top(orig_top, is_right=True)
+    print("Generating Apple-rounded outer bumper + front-to-back flip-out kickstand B-Rep solids...")
+    bumper_ctrl = _make_apple_bumper_ctrl(orig_bot)
+    bot_l = build_bottom(orig_bot, bumper_ctrl, is_right=False)
+    bot_r = build_bottom(orig_bot, bumper_ctrl, is_right=True)
+    top_l = build_top(orig_top, orig_bot, bumper_ctrl, is_right=False)
+    top_r = build_top(orig_top, orig_bot, bumper_ctrl, is_right=True)
     foot_l1 = make_foot_l1()
     foot_l2 = make_foot_l2()
     mcu_l = build_mcu_cover(is_right=False)

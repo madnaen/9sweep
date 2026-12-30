@@ -179,16 +179,18 @@
 <script>
 (() => {
   const FILES = [
-    { key: "9sweep_assembly_open_L2_LEFT.stl", group: "case", label: "Preview: Kaki L2 Terbuka (7.8 deg)", sub: "Engsel FDM aman | 8.9 mm lift", col: "#8b95a5", isCase: true },
-    { key: "9sweep_assembly_open_L1_LEFT.stl", group: "case", label: "Preview: Kaki L1 Terbuka (3.9 deg)", sub: "Engsel FDM aman | 4.3 mm lift", col: "#8b95a5", isCase: true },
-    { key: "9sweep_assembly_closed_LEFT.stl", group: "case", label: "Preview: Kaki Terlipat (0 deg)", sub: "Rata flush | +3.0 mm FDM aman", col: "#8b95a5", isCase: true },
-    { key: "9sweep_bottom_LEFT.stl", group: "case", label: "Bottom LEFT (Edited)", sub: "x1 | Engsel 2.0 mm + URL tajam", col: "#8b95a5", isCase: true },
+    { key: "__FULL_SPLIT_FLAT__", group: "case", label: "FULL SPLIT: Kiri+Kanan + 36 Keycaps (Datar)", sub: "Multi-warna | Case + Ivory + aksen F/J & jempol", col: "#8b95a5", isCase: true, fullSplit: true, asmKey: "9sweep_assembly_closed_LEFT.stl" },
+    { key: "__FULL_SPLIT_L2__", group: "case", label: "FULL SPLIT: Kiri+Kanan + 36 Keycaps (L2 7.8 deg)", sub: "Multi-warna | Kaki lipat L2 terbuka", col: "#8b95a5", isCase: true, fullSplit: true, asmKey: "9sweep_assembly_open_L2_LEFT.stl" },
+    { key: "9sweep_assembly_open_L2_LEFT.stl", group: "case", label: "Preview: Kaki L2 Terbuka (7.8 deg)", sub: "Apple rounded bumper | 8.9 mm lift", col: "#8b95a5", isCase: true },
+    { key: "9sweep_assembly_open_L1_LEFT.stl", group: "case", label: "Preview: Kaki L1 Terbuka (3.9 deg)", sub: "Apple rounded bumper | 4.3 mm lift", col: "#8b95a5", isCase: true },
+    { key: "9sweep_assembly_closed_LEFT.stl", group: "case", label: "Preview: Kaki Terlipat (0 deg)", sub: "Rata flush | Apple bumper unibody", col: "#8b95a5", isCase: true },
+    { key: "9sweep_bottom_LEFT.stl", group: "case", label: "Bottom LEFT (Edited)", sub: "x1 | Bumper Apple + engsel 2.0 mm + URL", col: "#8b95a5", isCase: true },
     { key: "9sweep_bottom_RIGHT.stl", group: "case", label: "Bottom RIGHT (Edited)", sub: "x1 | 9sweep + github.com/madnaen/9sweep", col: "#8b95a5", isCase: true },
-    { key: "9sweep_top_LEFT.stl", group: "case", label: "Top LEFT (Edited)", sub: "x1 | Bersih + guide rail & segitiga depan", col: "#8b95a5", isCase: true },
-    { key: "9sweep_top_RIGHT.stl", group: "case", label: "Top RIGHT (Edited)", sub: "x1 | Bersih + guide rail & segitiga depan", col: "#8b95a5", isCase: true },
+    { key: "9sweep_top_LEFT.stl", group: "case", label: "Top LEFT (Edited)", sub: "x1 | Bumper Apple mulus + guide rail", col: "#8b95a5", isCase: true },
+    { key: "9sweep_top_RIGHT.stl", group: "case", label: "Top RIGHT (Edited)", sub: "x1 | Bumper Apple mulus + guide rail", col: "#8b95a5", isCase: true },
     { key: "9sweep_foot_L1_short.stl", group: "case", label: "Kaki Lipat L1 Pendek", sub: "x4 | 4.6x7.1x2.6 mm | pin 1.75 mm", col: "#e85d1a", isCase: true },
     { key: "9sweep_foot_L2_tall.stl", group: "case", label: "Kaki Lipat L2 Tinggi (U-frame)", sub: "x4 | 10.0x11.7x2.6 mm | pin 1.75 mm", col: "#e85d1a", isCase: true },
-    { key: "9sweep_mcu_cover_LEFT.stl", group: "case", label: "MCU + TRRS Cover LEFT", sub: "x1 | Menyatu 51 mm | Type-C + TRRS + stencil", col: "#e85d1a", isCase: true },
+    { key: "9sweep_mcu_cover_LEFT.stl", group: "case", label: "MCU + TRRS Cover LEFT", sub: "x1 | Apple R=3.8/2.6 | stencil + Type-C", col: "#e85d1a", isCase: true },
     { key: "9sweep_mcu_cover_RIGHT.stl", group: "case", label: "MCU + TRRS Cover RIGHT", sub: "x1 | Menyatu | 9 / SWEEP non-mirror", col: "#e85d1a", isCase: true },
     { key: "06_Thumb_Main_Chevron_x2.stl", group: "custom", label: "06_Thumb_Main_Chevron", sub: "x2 | SPC/BSPC + chevron deboss", col: "#e85d1a" },
     { key: "03_R1_Homing_FJ_x2.stl", group: "custom", label: "03_R1_Homing_FJ", sub: "x2 | F & J + titik taktil", col: "#e85d1a" },
@@ -241,7 +243,7 @@ Boleh bantu screenshot estimasi total ml di Chitubox dan biayanya ya kak? Terima
 - 9sweep_mcu_cover_LEFT.stl : 1 pcs (aksen/utama)
 - 9sweep_mcu_cover_RIGHT.stl : 1 pcs (aksen/utama)
 
-Total estimasi ~45 gram. Spek: PETG, layer height 0.16 mm (supaya engsel 2.0 mm rapi), 3-4 walls, infill 20%.
+Total estimasi ~69 gram. Spek: PETG, layer height 0.16 mm (supaya engsel 2.0 mm rapi), 3-4 walls, infill 20%.
 Dimensi cutout switch (13.9x13.9 mm) dan lubang pin engsel (2.0 mm) mohon tidak diubah/diskalakan.
 Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
 
@@ -260,7 +262,8 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
           || canvas.getContext("experimental-webgl", { antialias: true, alpha: true });
   if (!gl) { document.getElementById("hudStatus").textContent = "WebGL tidak didukung browser ini."; return; }
 
-  const vsSrc = `attribute vec3 aPos; attribute vec3 aNorm; uniform mat4 uVP; varying vec3 vN; varying vec3 vP; void main(){ gl_Position = uVP * vec4(aPos,1.0); vN=aNorm; vP=aPos; }`;
+  const vsSrc = `attribute vec3 aPos; attribute vec3 aNorm; uniform mat4 uVP; uniform mat4 uModel; varying vec3 vN; varying vec3 vP;
+    void main(){ vec4 wp = uModel * vec4(aPos,1.0); gl_Position = uVP * wp; vN = mat3(uModel) * aNorm; vP = wp.xyz; }`;
   const fsSrc = `precision mediump float; varying vec3 vN; varying vec3 vP;
     uniform vec3 uEye; uniform vec3 uColor;
     uniform float uAmb; uniform float uDiff; uniform float uSpec; uniform float uShin; uniform float uRim; uniform float uMetal;
@@ -283,9 +286,25 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
   const aPos = gl.getAttribLocation(prog, "aPos"), aNorm = gl.getAttribLocation(prog, "aNorm");
   gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 24, 0);
   gl.enableVertexAttribArray(aNorm); gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, 24, 12);
-  const uVP = gl.getUniformLocation(prog, "uVP"), uEye = gl.getUniformLocation(prog, "uEye"), uColor = gl.getUniformLocation(prog, "uColor");
+  const uVP = gl.getUniformLocation(prog, "uVP"), uModel = gl.getUniformLocation(prog, "uModel"), uEye = gl.getUniformLocation(prog, "uEye"), uColor = gl.getUniformLocation(prog, "uColor");
   const uAmb = gl.getUniformLocation(prog, "uAmb"), uDiff = gl.getUniformLocation(prog, "uDiff"), uSpec = gl.getUniformLocation(prog, "uSpec");
   const uShin = gl.getUniformLocation(prog, "uShin"), uRim = gl.getUniformLocation(prog, "uRim"), uMetal = gl.getUniformLocation(prog, "uMetal");
+  const I4 = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+  const matT = (tx,ty,tz) => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, tx,ty,tz,1]);
+  const matRz = (deg) => { const r=deg*Math.PI/180, c=Math.cos(r), s=Math.sin(r); return new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]); };
+  const matMx = () => new Float32Array([-1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+
+  // Exact 18 measured switch cutout positions inside cad/chocofi/top.step (LEFT half)
+  const SWITCH_LAYOUT = [
+    [85.85,-70.40,0,"01_R0_TopRow_x12.stl",0], [85.88,-87.40,0,"02_R1_HomeRow_x10.stl",0], [85.91,-104.40,0,"04_R2_BotRow_x10.stl",0],
+    [103.85,-58.40,0,"01_R0_TopRow_x12.stl",0], [103.88,-75.40,0,"02_R1_HomeRow_x10.stl",0], [103.91,-92.40,0,"04_R2_BotRow_x10.stl",0],
+    [121.85,-52.40,0,"01_R0_TopRow_x12.stl",0], [121.88,-69.40,0,"02_R1_HomeRow_x10.stl",0], [121.91,-86.40,0,"04_R2_BotRow_x10.stl",0],
+    [139.85,-59.03,0,"01_R0_TopRow_x12.stl",0], [139.88,-76.03,0,"03_R1_Homing_FJ_x2.stl",1], [139.91,-93.03,0,"04_R2_BotRow_x10.stl",0],
+    [157.85,-61.40,0,"01_R0_TopRow_x12.stl",0], [157.88,-78.40,0,"02_R1_HomeRow_x10.stl",0], [157.91,-95.40,0,"04_R2_BotRow_x10.stl",0],
+    [134.01,-112.99,0,"05_Thumb_Outer_x4.stl",1], [154.06,-115.58,-15,"06_Thumb_Main_Chevron_x2.stl",1], [174.66,-118.79,-30,"05_Thumb_Outer_x4.stl",1]
+  ];
+  const gpuCache = new Map();
+  let sceneItems = null; // null = single STL mode, array = full split instanced mode
 
   const norm3 = (v) => { const l = Math.hypot(v[0],v[1],v[2]) || 1; return [v[0]/l,v[1]/l,v[2]/l]; };
   const sub3 = (a,b) => [a[0]-b[0],a[1]-b[1],a[2]-b[2]];
@@ -301,7 +320,7 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
   const cam = { yaw: 0.65, pitch: 0.55, zoom: 1.0, tyaw: 0.65, tpitch: 0.55, tzoom: 1.0 };
   let animId = null;
 
-  function parseBinarySTL(buf) {
+  function parseBinarySTL(buf, recenter = true) {
     const dv = new DataView(buf), nTri = dv.getUint32(80, true), data = new Float32Array(nTri * 18);
     let minx=1e9,miny=1e9,minz=1e9,maxx=-1e9,maxy=-1e9,maxz=-1e9,vol6=0,off=84,out=0;
     const fNormals = new Float32Array(nTri * 3);
@@ -345,8 +364,8 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
         data[base+3]=sn[0]; data[base+4]=sn[1]; data[base+5]=sn[2];
       }
     }
-    const cx0=(minx+maxx)/2,cy0=(miny+maxy)/2,cz0=(minz+maxz)/2;
-    for(let i=0;i<data.length;i+=6){data[i]-=cx0;data[i+1]-=cy0;data[i+2]-=cz0;}
+    const cx0=recenter?(minx+maxx)/2:0,cy0=recenter?(miny+maxy)/2:0,cz0=recenter?(minz+maxz)/2:0;
+    if (recenter) for(let i=0;i<data.length;i+=6){data[i]-=cx0;data[i+1]-=cy0;data[i+2]-=cz0;}
     const dx=maxx-minx,dy=maxy-miny,dz=maxz-minz;
     return { data, nTri, dx, dy, dz, rad: Math.hypot(dx,dy,dz)*0.5, ml: Math.abs(vol6)/6/1000 };
   }
@@ -359,16 +378,33 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
   function draw() {
     resize(); gl.viewport(0,0,canvas.width,canvas.height);
     gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    if (!vertCount) return;
+    if (!vertCount && !sceneItems) return;
     const dist = (radius * 2.55) / cam.zoom, cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
     const eye = [dist*cp*Math.sin(cam.yaw), -dist*cp*Math.cos(cam.yaw), dist*sp];
     const up = Math.abs(sp) > 0.99 ? [0,1,0] : [0,0,1];
     gl.uniformMatrix4fv(uVP, false, mul(persp(36*Math.PI/180, canvas.width/canvas.height, radius*0.05, radius*30), lookAt(eye,[0,0,0],up)));
     gl.uniform3f(uEye, eye[0], eye[1], eye[2]);
-    const rgb = hex01(activeColor); gl.uniform3f(uColor, rgb[0], rgb[1], rgb[2]);
     const fin = FINISHES[activeFinish] || FINISHES.satin;
     gl.uniform1f(uAmb, fin.amb); gl.uniform1f(uDiff, fin.diff); gl.uniform1f(uSpec, fin.spec);
     gl.uniform1f(uShin, fin.shin); gl.uniform1f(uRim, fin.rim); gl.uniform1f(uMetal, fin.metal);
+    if (sceneItems) {
+      for (let i=0;i<sceneItems.length;i++) {
+        const it = sceneItems[i];
+        const rgb = hex01(it.useCaseColor ? activeColor : it.color);
+        gl.uniform3f(uColor, rgb[0], rgb[1], rgb[2]);
+        gl.uniformMatrix4fv(uModel, false, it.model);
+        gl.bindBuffer(gl.ARRAY_BUFFER, it.vbo);
+        gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 24, 0);
+        gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, 24, 12);
+        gl.drawArrays(gl.TRIANGLES, 0, it.count);
+      }
+      return;
+    }
+    const rgb = hex01(activeColor); gl.uniform3f(uColor, rgb[0], rgb[1], rgb[2]);
+    gl.uniformMatrix4fv(uModel, false, I4);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 24, 0);
+    gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, 24, 12);
     gl.drawArrays(gl.TRIANGLES, 0, vertCount);
   }
   function stepAnim() {
@@ -396,7 +432,72 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
     draw();
   }));
 
+  async function getGpuMesh(key, recenter = true) {
+    const ck = key + (recenter ? ":c" : ":w");
+    let entry = gpuCache.get(ck);
+    if (entry) return entry;
+    const res = await fetch("/stl/" + encodeURIComponent(key));
+    if (!res.ok) throw new Error("HTTP " + res.status + " " + key);
+    const parsed = parseBinarySTL(await res.arrayBuffer(), recenter);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, parsed.data, gl.STATIC_DRAW);
+    entry = { vbo: buf, count: parsed.nTri * 3, parsed };
+    gpuCache.set(ck, entry);
+    return entry;
+  }
+
+  async function loadFullSplit(meta) {
+    activeKey = meta.key;
+    renderFileLists(); renderSwatches();
+    document.getElementById("downloadStlBtn").href = "/stl/" + encodeURIComponent(meta.asmKey);
+    document.getElementById("hudTitle").textContent = meta.label;
+    document.getElementById("hudStatus").textContent = "Memuat rakitan split penuh + 36 keycaps asli...";
+    try {
+      const uniqueCaps = [...new Set(SWITCH_LAYOUT.map((s) => s[3]))];
+      const [caseMesh, ...capMeshes] = await Promise.all([
+        getGpuMesh(meta.asmKey, false),
+        ...uniqueCaps.map((k) => getGpuMesh(k, false))
+      ]);
+      const capMap = new Map(uniqueCaps.map((k, i) => [k, capMeshes[i]]));
+
+      // Center split pair cleanly around world origin with natural ~44 mm gap between inner edges (X=190.8 -> gap!)
+      const items = [];
+      const halfShiftX = -212.0;
+      const centerY = 86.0;
+      const keyZ = 6.80; // seated cleanly on Choc v1 switch above top.step deck (Z=3.80)
+      const leftRoot = matT(halfShiftX, centerY, 0);
+      const rightRoot = mul(matT(-halfShiftX, centerY, 0), matMx());
+      const leftSplay = mul(matT(-150, 0, 0), mul(matRz(10), matT(150, 0, 0)));
+      const rightSplay = mul(matT(150, 0, 0), mul(matRz(-10), matT(-150, 0, 0)));
+      const mLeft = mul(leftSplay, leftRoot);
+      const mRight = mul(rightSplay, rightRoot);
+
+      items.push({ vbo: caseMesh.vbo, count: caseMesh.count, model: mLeft, useCaseColor: true });
+      items.push({ vbo: caseMesh.vbo, count: caseMesh.count, model: mRight, useCaseColor: true });
+      let totalTris = caseMesh.parsed.nTri * 2;
+      SWITCH_LAYOUT.forEach(([sx, sy, ang, capKey, isAccent]) => {
+        const cm = capMap.get(capKey);
+        const capLocal = mul(matT(sx, sy, keyZ), matRz(ang));
+        const col = isAccent ? "#e85d1a" : "#f0ece3";
+        items.push({ vbo: cm.vbo, count: cm.count, model: mul(mLeft, capLocal), color: col });
+        items.push({ vbo: cm.vbo, count: cm.count, model: mul(mRight, capLocal), color: col });
+        totalTris += cm.parsed.nTri * 2;
+      });
+      sceneItems = items;
+      radius = 152;
+      document.getElementById("stTris").textContent = totalTris.toLocaleString("id-ID");
+      document.getElementById("stSize").textContent = "~305 x 118 mm (pair)";
+      document.getElementById("stVol").textContent = "case + 24.5ml cap";
+      document.getElementById("stCost").textContent = "~Rp132k-155k (all)";
+      document.getElementById("hudStatus").textContent = meta.sub;
+      draw();
+    } catch (e) { document.getElementById("hudStatus").textContent = "Gagal memuat: " + e.message; }
+  }
+
   async function loadSTL(meta) {
+    if (meta.fullSplit) { return loadFullSplit(meta); }
+    sceneItems = null;
     activeKey = meta.key;
     document.getElementById("downloadStlBtn").href = "/stl/" + encodeURIComponent(meta.key);
     renderFileLists(); renderSwatches();
