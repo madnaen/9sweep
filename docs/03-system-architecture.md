@@ -115,6 +115,12 @@ Integrasi `karac 1.1.1` ditempatkan di folder `kara/` untuk menguji kemampuan ny
    - `karac emit-c kara/*.kr` (referensi logika C99 standalone).
    - `karac emit-ino --header kara/*.kr` (eksperimen lanjutan Phase 4 di MCU wired via `arduino-cli`).
 
+### 4.1 Opsi Masa Depan: Firmware Penuh Kara / Wang (Opsional)
+
+- **Default produksi saat ini:** **ZMK** (`firmware/zmk-config/`) tetap menjadi pilihan utama untuk wireless `nRF52840` (BLE HID, *split sync*, *deep sleep*, dan UF2 bootloader).
+- **Syarat migrasi opsional ke firmware *from scratch* Kara/Wang:** jika pembaruan **Kara / Wang** di masa depan sudah menyediakan *binding* / target untuk **USB HID**, **BLE HID**, **split radio sync**, dan **manajemen daya / deep-sleep `nRF52840`** (atau integrasi HAL Zephyr/Nordic SDK via `emit-c`).
+- **Strategi tanpa kerja ganda:** pisahkan *logic core* (`kara/9sweep.kr` -> *matrix scan, debounce, layer stack, combo, mod-morph `:/;`, Caps Word*) dari driver radio/hardware. Jika stack BLE Kara/Wang siap suatu saat nanti, driver ZMK dapat diganti; jika belum, proyek tetap berjalan stabil di **ZMK**.
+
 ---
 
 ## 5. Rencana Struktur Repositori
