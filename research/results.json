@@ -1,0 +1,1346 @@
+{
+  "Corpus_A_RepoProse": {
+    "stats": {
+      "total_chars": 48941,
+      "non_space_chars": 41213,
+      "alpha_pct": 73.16,
+      "space_pct": 15.79,
+      "digit_pct": 3.38,
+      "avg_word_len": 5.24,
+      "top_12_chars": [
+        [
+          " ",
+          15.79
+        ],
+        [
+          "a",
+          9.19
+        ],
+        [
+          "e",
+          6.62
+        ],
+        [
+          "i",
+          5.72
+        ],
+        [
+          "n",
+          4.97
+        ],
+        [
+          "r",
+          4.7
+        ],
+        [
+          "t",
+          4.47
+        ],
+        [
+          "s",
+          4.23
+        ],
+        [
+          "o",
+          3.68
+        ],
+        [
+          "m",
+          3.12
+        ],
+        [
+          "l",
+          3.12
+        ],
+        [
+          "k",
+          3.0
+        ]
+      ],
+      "top_12_bigrams": [
+        [
+          "an",
+          952
+        ],
+        [
+          "er",
+          644
+        ],
+        [
+          "ng",
+          518
+        ],
+        [
+          "ar",
+          514
+        ],
+        [
+          "ka",
+          467
+        ],
+        [
+          "ta",
+          459
+        ],
+        [
+          "si",
+          433
+        ],
+        [
+          "at",
+          430
+        ],
+        [
+          "as",
+          429
+        ],
+        [
+          "in",
+          413
+        ],
+        [
+          "da",
+          410
+        ],
+        [
+          "en",
+          389
+        ]
+      ],
+      "punct_per_1k": {
+        ".": 12.34,
+        ",": 9.3,
+        "?": 0.06,
+        "!": 0.47,
+        ":": 5.25,
+        ";": 0.29,
+        "-": 20.35,
+        "_": 0.0,
+        "/": 6.38,
+        "(": 8.83,
+        ")": 8.3,
+        "'": 0.02,
+        "\"": 0.14,
+        "=": 0.41,
+        "{": 0.04,
+        "}": 0.04,
+        "[": 0.0,
+        "]": 0.0,
+        "<": 0.18,
+        ">": 0.0,
+        "+": 1.96,
+        "*": 0.0
+      },
+      "prose_punct_per_1k": 54.31,
+      "code_punct_per_1k": 0.96
+    },
+    "layouts": [
+      {
+        "layout": "QWERTY_std",
+        "hits": 37188,
+        "effort_M1": 1.9763,
+        "effort_M2": 2.1296,
+        "effort_M3": 1.6846,
+        "hand_L_pct": 54.02,
+        "hand_R_pct": 45.98,
+        "row_R0_R1_R2_pct": [
+          43.0,
+          35.8,
+          21.2
+        ],
+        "finger_pct": {
+          "Pinky": 17.1,
+          "Ring": 17.5,
+          "Middle": 28.7,
+          "Index": 36.7
+        },
+        "sfb_pct": 7.67,
+        "sfs_pct": 9.23,
+        "lsb_pct": 5.39,
+        "scissor_pct": 4.52,
+        "alt_pct": 52.67,
+        "in_roll_pct": 19.04,
+        "out_roll_pct": 19.25,
+        "roll_ratio": 0.99,
+        "redirect_pct": 14.2,
+        "base_cov_pct": 90.24,
+        "layer_trips_1k": 82.18,
+        "shift_per_1k": 79.38,
+        "top_sfb_pairs": [
+          [
+            "de",
+            227
+          ],
+          [
+            "un",
+            211
+          ],
+          [
+            "ol",
+            211
+          ],
+          [
+            "ce",
+            184
+          ],
+          [
+            "ik",
+            152
+          ],
+          [
+            "tr",
+            112
+          ]
+        ],
+        "top_missed": [
+          [
+            "-",
+            996
+          ],
+          [
+            "(",
+            432
+          ],
+          [
+            ")",
+            406
+          ],
+          [
+            "0",
+            386
+          ],
+          [
+            "1",
+            282
+          ],
+          [
+            ":",
+            257
+          ],
+          [
+            "3",
+            240
+          ],
+          [
+            "2",
+            234
+          ]
+        ]
+      },
+      {
+        "layout": "QWERTY_vibe",
+        "hits": 37431,
+        "effort_M1": 1.9738,
+        "effort_M2": 2.1294,
+        "effort_M3": 1.6802,
+        "hand_L_pct": 53.67,
+        "hand_R_pct": 46.33,
+        "row_R0_R1_R2_pct": [
+          42.8,
+          36.2,
+          21.0
+        ],
+        "finger_pct": {
+          "Pinky": 17.6,
+          "Ring": 17.4,
+          "Middle": 28.6,
+          "Index": 36.4
+        },
+        "sfb_pct": 7.63,
+        "sfs_pct": 9.19,
+        "lsb_pct": 5.37,
+        "scissor_pct": 4.5,
+        "alt_pct": 52.74,
+        "in_roll_pct": 18.96,
+        "out_roll_pct": 19.32,
+        "roll_ratio": 0.98,
+        "redirect_pct": 14.16,
+        "base_cov_pct": 90.86,
+        "layer_trips_1k": 76.93,
+        "shift_per_1k": 79.38,
+        "top_sfb_pairs": [
+          [
+            "de",
+            227
+          ],
+          [
+            "un",
+            211
+          ],
+          [
+            "ol",
+            211
+          ],
+          [
+            "ce",
+            184
+          ],
+          [
+            "ik",
+            152
+          ],
+          [
+            "tr",
+            112
+          ]
+        ],
+        "top_missed": [
+          [
+            "-",
+            996
+          ],
+          [
+            "(",
+            432
+          ],
+          [
+            ")",
+            406
+          ],
+          [
+            "0",
+            386
+          ],
+          [
+            "1",
+            282
+          ],
+          [
+            "3",
+            240
+          ],
+          [
+            "2",
+            234
+          ],
+          [
+            "4",
+            162
+          ]
+        ]
+      },
+      {
+        "layout": "Colemak_DH_std",
+        "hits": 37188,
+        "effort_M1": 1.6432,
+        "effort_M2": 1.7572,
+        "effort_M3": 1.3972,
+        "hand_L_pct": 49.15,
+        "hand_R_pct": 50.85,
+        "row_R0_R1_R2_pct": [
+          18.1,
+          63.9,
+          18.0
+        ],
+        "finger_pct": {
+          "Pinky": 18.1,
+          "Ring": 17.9,
+          "Middle": 23.7,
+          "Index": 40.2
+        },
+        "sfb_pct": 1.36,
+        "sfs_pct": 11.53,
+        "lsb_pct": 4.82,
+        "scissor_pct": 1.63,
+        "alt_pct": 55.51,
+        "in_roll_pct": 21.35,
+        "out_roll_pct": 20.42,
+        "roll_ratio": 1.05,
+        "redirect_pct": 15.66,
+        "base_cov_pct": 90.24,
+        "layer_trips_1k": 82.18,
+        "shift_per_1k": 79.38,
+        "top_sfb_pairs": [
+          [
+            "mk",
+            60
+          ],
+          [
+            "cs",
+            40
+          ],
+          [
+            "e,",
+            35
+          ],
+          [
+            "i.",
+            20
+          ],
+          [
+            "pt",
+            20
+          ],
+          [
+            "sc",
+            19
+          ]
+        ],
+        "top_missed": [
+          [
+            "-",
+            996
+          ],
+          [
+            "(",
+            432
+          ],
+          [
+            ")",
+            406
+          ],
+          [
+            "0",
+            386
+          ],
+          [
+            "1",
+            282
+          ],
+          [
+            ":",
+            257
+          ],
+          [
+            "3",
+            240
+          ],
+          [
+            "2",
+            234
+          ]
+        ]
+      },
+      {
+        "layout": "Colemak_DH_vibe",
+        "hits": 37431,
+        "effort_M1": 1.652,
+        "effort_M2": 1.7731,
+        "effort_M3": 1.4011,
+        "hand_L_pct": 48.83,
+        "hand_R_pct": 51.17,
+        "row_R0_R1_R2_pct": [
+          18.7,
+          63.5,
+          17.9
+        ],
+        "finger_pct": {
+          "Pinky": 18.6,
+          "Ring": 17.8,
+          "Middle": 23.6,
+          "Index": 40.0
+        },
+        "sfb_pct": 1.35,
+        "sfs_pct": 11.51,
+        "lsb_pct": 4.8,
+        "scissor_pct": 1.62,
+        "alt_pct": 55.45,
+        "in_roll_pct": 21.25,
+        "out_roll_pct": 20.59,
+        "roll_ratio": 1.03,
+        "redirect_pct": 15.64,
+        "base_cov_pct": 90.86,
+        "layer_trips_1k": 76.93,
+        "shift_per_1k": 79.38,
+        "top_sfb_pairs": [
+          [
+            "mk",
+            60
+          ],
+          [
+            "cs",
+            40
+          ],
+          [
+            "e,",
+            35
+          ],
+          [
+            "i.",
+            20
+          ],
+          [
+            "pt",
+            20
+          ],
+          [
+            "sc",
+            19
+          ]
+        ],
+        "top_missed": [
+          [
+            "-",
+            996
+          ],
+          [
+            "(",
+            432
+          ],
+          [
+            ")",
+            406
+          ],
+          [
+            "0",
+            386
+          ],
+          [
+            "1",
+            282
+          ],
+          [
+            "3",
+            240
+          ],
+          [
+            "2",
+            234
+          ],
+          [
+            "4",
+            162
+          ]
+        ]
+      },
+      {
+        "layout": "Dvorak_30",
+        "hits": 36877,
+        "effort_M1": 1.7193,
+        "effort_M2": 1.8886,
+        "effort_M3": 1.4159,
+        "hand_L_pct": 50.01,
+        "hand_R_pct": 49.99,
+        "row_R0_R1_R2_pct": [
+          25.5,
+          61.1,
+          13.4
+        ],
+        "finger_pct": {
+          "Pinky": 22.2,
+          "Ring": 19.7,
+          "Middle": 21.6,
+          "Index": 36.5
+        },
+        "sfb_pct": 4.32,
+        "sfs_pct": 8.08,
+        "lsb_pct": 1.64,
+        "scissor_pct": 0.5,
+        "alt_pct": 71.02,
+        "in_roll_pct": 12.62,
+        "out_roll_pct": 10.65,
+        "roll_ratio": 1.18,
+        "redirect_pct": 4.63,
+        "base_cov_pct": 90.88,
+        "layer_trips_1k": 76.77,
+        "shift_per_1k": 79.38,
+        "top_sfb_pairs": [
+          [
+            "ik",
+            152
+          ],
+          [
+            "mb",
+            131
+          ],
+          [
+            "uk",
+            120
+          ],
+          [
+            "pi",
+            98
+          ],
+          [
+            "ku",
+            78
+          ],
+          [
+            "ui",
+            66
+          ]
+        ],
+        "top_missed": [
+          [
+            "-",
+            996
+          ],
+          [
+            "(",
+            432
+          ],
+          [
+            ")",
+            406
+          ],
+          [
+            "0",
+            386
+          ],
+          [
+            "1",
+            282
+          ],
+          [
+            "3",
+            240
+          ],
+          [
+            "2",
+            234
+          ],
+          [
+            "4",
+            162
+          ]
+        ]
+      },
+      {
+        "layout": "Workman_std",
+        "hits": 37188,
+        "effort_M1": 1.6982,
+        "effort_M2": 1.8371,
+        "effort_M3": 1.473,
+        "hand_L_pct": 50.17,
+        "hand_R_pct": 49.83,
+        "row_R0_R1_R2_pct": [
+          22.9,
+          56.8,
+          20.4
+        ],
+        "finger_pct": {
+          "Pinky": 20.8,
+          "Ring": 20.0,
+          "Middle": 25.8,
+          "Index": 33.5
+        },
+        "sfb_pct": 2.64,
+        "sfs_pct": 8.82,
+        "lsb_pct": 3.88,
+        "scissor_pct": 2.37,
+        "alt_pct": 55.19,
+        "in_roll_pct": 21.58,
+        "out_roll_pct": 19.23,
+        "roll_ratio": 1.12,
+        "redirect_pct": 15.28,
+        "base_cov_pct": 90.24,
+        "layer_trips_1k": 82.18,
+        "shift_per_1k": 79.38,
+        "top_sfb_pairs": [
+          [
+            "po",
+            110
+          ],
+          [
+            "op",
+            76
+          ],
+          [
+            "cb",
+            69
+          ],
+          [
+            "rm",
+            68
+          ],
+          [
+            "ct",
+            63
+          ],
+          [
+            "ny",
+            40
+          ]
+        ],
+        "top_missed": [
+          [
+            "-",
+            996
+          ],
+          [
+            "(",
+            432
+          ],
+          [
+            ")",
+            406
+          ],
+          [
+            "0",
+            386
+          ],
+          [
+            "1",
+            282
+          ],
+          [
+            ":",
+            257
+          ],
+          [
+            "3",
+            240
+          ],
+          [
+            "2",
+            234
+          ]
+        ]
+      }
+    ]
+  },
+  "Corpus_B_Prompts": {
+    "stats": {
+      "total_chars": 2635,
+      "non_space_chars": 2259,
+      "alpha_pct": 82.81,
+      "space_pct": 14.27,
+      "digit_pct": 0.3,
+      "avg_word_len": 5.31,
+      "top_12_chars": [
+        [
+          "a",
+          15.37
+        ],
+        [
+          " ",
+          14.27
+        ],
+        [
+          "n",
+          7.67
+        ],
+        [
+          "i",
+          6.38
+        ],
+        [
+          "e",
+          6.03
+        ],
+        [
+          "t",
+          4.82
+        ],
+        [
+          "s",
+          4.33
+        ],
+        [
+          "k",
+          4.14
+        ],
+        [
+          "u",
+          4.06
+        ],
+        [
+          "r",
+          3.26
+        ],
+        [
+          "d",
+          3.23
+        ],
+        [
+          "g",
+          3.11
+        ]
+      ],
+      "top_12_bigrams": [
+        [
+          "an",
+          108
+        ],
+        [
+          "ng",
+          56
+        ],
+        [
+          "ka",
+          44
+        ],
+        [
+          "in",
+          35
+        ],
+        [
+          "ba",
+          31
+        ],
+        [
+          "pa",
+          31
+        ],
+        [
+          "ma",
+          29
+        ],
+        [
+          "ta",
+          29
+        ],
+        [
+          "da",
+          29
+        ],
+        [
+          "ak",
+          29
+        ],
+        [
+          "di",
+          28
+        ],
+        [
+          "at",
+          28
+        ]
+      ],
+      "punct_per_1k": {
+        ".": 9.87,
+        ",": 9.87,
+        "?": 3.8,
+        "!": 0.0,
+        ":": 1.14,
+        ";": 0.0,
+        "-": 0.76,
+        "_": 0.0,
+        "/": 0.76,
+        "(": 0.0,
+        ")": 0.0,
+        "'": 0.0,
+        "\"": 0.0,
+        "=": 0.0,
+        "{": 0.0,
+        "}": 0.0,
+        "[": 0.0,
+        "]": 0.0,
+        "<": 0.0,
+        ">": 0.0,
+        "+": 0.0,
+        "*": 0.0
+      },
+      "prose_punct_per_1k": 26.19,
+      "code_punct_per_1k": 0.0
+    },
+    "layouts": [
+      {
+        "layout": "QWERTY_std",
+        "hits": 2236,
+        "effort_M1": 1.9771,
+        "effort_M2": 2.1532,
+        "effort_M3": 1.6148,
+        "hand_L_pct": 53.26,
+        "hand_R_pct": 46.74,
+        "row_R0_R1_R2_pct": [
+          37.4,
+          42.5,
+          20.1
+        ],
+        "finger_pct": {
+          "Pinky": 21.7,
+          "Ring": 13.5,
+          "Middle": 25.9,
+          "Index": 39.0
+        },
+        "sfb_pct": 7.28,
+        "sfs_pct": 8.86,
+        "lsb_pct": 5.96,
+        "scissor_pct": 4.38,
+        "alt_pct": 57.22,
+        "in_roll_pct": 17.78,
+        "out_roll_pct": 16.52,
+        "roll_ratio": 1.08,
+        "redirect_pct": 9.99,
+        "base_cov_pct": 99.42,
+        "layer_trips_1k": 4.93,
+        "shift_per_1k": 12.52,
+        "top_sfb_pairs": [
+          [
+            "ik",
+            16
+          ],
+          [
+            "de",
+            13
+          ],
+          [
+            "ny",
+            12
+          ],
+          [
+            "ol",
+            11
+          ],
+          [
+            "ce",
+            10
+          ],
+          [
+            "lo",
+            9
+          ]
+        ],
+        "top_missed": [
+          [
+            ":",
+            3
+          ],
+          [
+            "0",
+            3
+          ],
+          [
+            "2",
+            2
+          ],
+          [
+            "-",
+            2
+          ],
+          [
+            "1",
+            1
+          ],
+          [
+            "9",
+            1
+          ],
+          [
+            "4",
+            1
+          ]
+        ]
+      },
+      {
+        "layout": "QWERTY_vibe",
+        "hits": 2239,
+        "effort_M1": 1.9766,
+        "effort_M2": 2.1531,
+        "effort_M3": 1.614,
+        "hand_L_pct": 53.19,
+        "hand_R_pct": 46.81,
+        "row_R0_R1_R2_pct": [
+          37.3,
+          42.6,
+          20.1
+        ],
+        "finger_pct": {
+          "Pinky": 21.8,
+          "Ring": 13.4,
+          "Middle": 25.9,
+          "Index": 38.9
+        },
+        "sfb_pct": 7.26,
+        "sfs_pct": 8.84,
+        "lsb_pct": 5.95,
+        "scissor_pct": 4.37,
+        "alt_pct": 57.24,
+        "in_roll_pct": 17.75,
+        "out_roll_pct": 16.55,
+        "roll_ratio": 1.07,
+        "redirect_pct": 9.96,
+        "base_cov_pct": 99.56,
+        "layer_trips_1k": 3.8,
+        "shift_per_1k": 12.52,
+        "top_sfb_pairs": [
+          [
+            "ik",
+            16
+          ],
+          [
+            "de",
+            13
+          ],
+          [
+            "ny",
+            12
+          ],
+          [
+            "ol",
+            11
+          ],
+          [
+            "ce",
+            10
+          ],
+          [
+            "lo",
+            9
+          ]
+        ],
+        "top_missed": [
+          [
+            "0",
+            3
+          ],
+          [
+            "2",
+            2
+          ],
+          [
+            "-",
+            2
+          ],
+          [
+            "1",
+            1
+          ],
+          [
+            "9",
+            1
+          ],
+          [
+            "4",
+            1
+          ]
+        ]
+      },
+      {
+        "layout": "Colemak_DH_std",
+        "hits": 2236,
+        "effort_M1": 1.6413,
+        "effort_M2": 1.7708,
+        "effort_M3": 1.3619,
+        "hand_L_pct": 49.51,
+        "hand_R_pct": 50.49,
+        "row_R0_R1_R2_pct": [
+          18.2,
+          66.8,
+          15.0
+        ],
+        "finger_pct": {
+          "Pinky": 21.5,
+          "Ring": 14.4,
+          "Middle": 20.0,
+          "Index": 44.1
+        },
+        "sfb_pct": 1.09,
+        "sfs_pct": 12.52,
+        "lsb_pct": 4.65,
+        "scissor_pct": 1.04,
+        "alt_pct": 60.72,
+        "in_roll_pct": 18.11,
+        "out_roll_pct": 18.87,
+        "roll_ratio": 0.96,
+        "redirect_pct": 12.87,
+        "base_cov_pct": 99.42,
+        "layer_trips_1k": 4.93,
+        "shift_per_1k": 12.52,
+        "top_sfb_pairs": [
+          [
+            "nk",
+            3
+          ],
+          [
+            "i.",
+            3
+          ],
+          [
+            "nj",
+            2
+          ],
+          [
+            "hk",
+            2
+          ],
+          [
+            "dp",
+            2
+          ],
+          [
+            "ln",
+            2
+          ]
+        ],
+        "top_missed": [
+          [
+            ":",
+            3
+          ],
+          [
+            "0",
+            3
+          ],
+          [
+            "2",
+            2
+          ],
+          [
+            "-",
+            2
+          ],
+          [
+            "1",
+            1
+          ],
+          [
+            "9",
+            1
+          ],
+          [
+            "4",
+            1
+          ]
+        ]
+      },
+      {
+        "layout": "Colemak_DH_vibe",
+        "hits": 2239,
+        "effort_M1": 1.6431,
+        "effort_M2": 1.774,
+        "effort_M3": 1.3628,
+        "hand_L_pct": 49.44,
+        "hand_R_pct": 50.56,
+        "row_R0_R1_R2_pct": [
+          18.3,
+          66.7,
+          15.0
+        ],
+        "finger_pct": {
+          "Pinky": 21.6,
+          "Ring": 14.4,
+          "Middle": 20.0,
+          "Index": 44.0
+        },
+        "sfb_pct": 1.09,
+        "sfs_pct": 12.49,
+        "lsb_pct": 4.64,
+        "scissor_pct": 1.04,
+        "alt_pct": 60.73,
+        "in_roll_pct": 18.08,
+        "out_roll_pct": 18.9,
+        "roll_ratio": 0.96,
+        "redirect_pct": 12.84,
+        "base_cov_pct": 99.56,
+        "layer_trips_1k": 3.8,
+        "shift_per_1k": 12.52,
+        "top_sfb_pairs": [
+          [
+            "nk",
+            3
+          ],
+          [
+            "i.",
+            3
+          ],
+          [
+            "nj",
+            2
+          ],
+          [
+            "hk",
+            2
+          ],
+          [
+            "dp",
+            2
+          ],
+          [
+            "ln",
+            2
+          ]
+        ],
+        "top_missed": [
+          [
+            "0",
+            3
+          ],
+          [
+            "2",
+            2
+          ],
+          [
+            "-",
+            2
+          ],
+          [
+            "1",
+            1
+          ],
+          [
+            "9",
+            1
+          ],
+          [
+            "4",
+            1
+          ]
+        ]
+      },
+      {
+        "layout": "Dvorak_30",
+        "hits": 2234,
+        "effort_M1": 1.6912,
+        "effort_M2": 1.8723,
+        "effort_M3": 1.3618,
+        "hand_L_pct": 53.72,
+        "hand_R_pct": 46.28,
+        "row_R0_R1_R2_pct": [
+          20.0,
+          66.5,
+          13.5
+        ],
+        "finger_pct": {
+          "Pinky": 26.9,
+          "Ring": 17.5,
+          "Middle": 16.7,
+          "Index": 38.9
+        },
+        "sfb_pct": 4.65,
+        "sfs_pct": 9.58,
+        "lsb_pct": 0.55,
+        "scissor_pct": 0.16,
+        "alt_pct": 69.39,
+        "in_roll_pct": 13.2,
+        "out_roll_pct": 11.5,
+        "roll_ratio": 1.15,
+        "redirect_pct": 6.55,
+        "base_cov_pct": 99.56,
+        "layer_trips_1k": 3.8,
+        "shift_per_1k": 12.52,
+        "top_sfb_pairs": [
+          [
+            "ik",
+            16
+          ],
+          [
+            "ku",
+            12
+          ],
+          [
+            "mb",
+            8
+          ],
+          [
+            "ki",
+            7
+          ],
+          [
+            "up",
+            6
+          ],
+          [
+            "pi",
+            5
+          ]
+        ],
+        "top_missed": [
+          [
+            "0",
+            3
+          ],
+          [
+            "2",
+            2
+          ],
+          [
+            "-",
+            2
+          ],
+          [
+            "1",
+            1
+          ],
+          [
+            "9",
+            1
+          ],
+          [
+            "4",
+            1
+          ]
+        ]
+      },
+      {
+        "layout": "Workman_std",
+        "hits": 2236,
+        "effort_M1": 1.6892,
+        "effort_M2": 1.8555,
+        "effort_M3": 1.4027,
+        "hand_L_pct": 51.48,
+        "hand_R_pct": 48.52,
+        "row_R0_R1_R2_pct": [
+          20.8,
+          63.0,
+          16.2
+        ],
+        "finger_pct": {
+          "Pinky": 25.8,
+          "Ring": 16.6,
+          "Middle": 22.6,
+          "Index": 34.9
+        },
+        "sfb_pct": 1.81,
+        "sfs_pct": 11.95,
+        "lsb_pct": 3.56,
+        "scissor_pct": 2.63,
+        "alt_pct": 58.97,
+        "in_roll_pct": 19.37,
+        "out_roll_pct": 18.65,
+        "roll_ratio": 1.04,
+        "redirect_pct": 15.4,
+        "base_cov_pct": 99.42,
+        "layer_trips_1k": 4.93,
+        "shift_per_1k": 12.52,
+        "top_sfb_pairs": [
+          [
+            "ny",
+            12
+          ],
+          [
+            "po",
+            6
+          ],
+          [
+            "op",
+            3
+          ],
+          [
+            "nk",
+            3
+          ],
+          [
+            "nj",
+            2
+          ],
+          [
+            "ln",
+            2
+          ]
+        ],
+        "top_missed": [
+          [
+            ":",
+            3
+          ],
+          [
+            "0",
+            3
+          ],
+          [
+            "2",
+            2
+          ],
+          [
+            "-",
+            2
+          ],
+          [
+            "1",
+            1
+          ],
+          [
+            "9",
+            1
+          ],
+          [
+            "4",
+            1
+          ]
+        ]
+      }
+    ]
+  }
+}

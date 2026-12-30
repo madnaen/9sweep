@@ -33,6 +33,7 @@
 | 06 | [06-implementation-roadmap.md](file:///Users/mac/Developer/OpenSource/naen-sweep/docs/06-implementation-roadmap.md) | Checklist pengerjaan bertahap (Phase 1 s/d Phase 4) tanpa tugas desain KiCad dari nol. |
 | 07 | [07-concept-and-bom.md](file:///Users/mac/Developer/OpenSource/naen-sweep/docs/07-concept-and-bom.md) | Dokumentasi konsep ringkas, review BOM Rupiah lokal (Ferris Sweep 34 vs Chocofi 36), dan daftar komponen tambahan wajib cek. |
 | 08 | [08-wangui-configurator-roadmap.md](file:///Users/mac/Developer/OpenSource/naen-sweep/docs/08-wangui-configurator-roadmap.md) | Pengingat & rencana aplikasi pendamping `9sweep` berbasis Wang (`.wg`) + WanGUI (ganti mode key, editor layer, key tester, export ZMK). |
+| 09 | [09-9sweep-keymap-study.md](file:///Users/mac/Developer/OpenSource/naen-sweep/docs/09-9sweep-keymap-study.md) | Kajian ergonomi & evaluasi matematis keymap `9sweep Vibe v1.0` (2 korpus ID+EN, 3 model biaya, 6 layout, skrip reproduksibel `research/analyze_keymap.py`). |
 | App | [planner/index.html](file:///Users/mac/Developer/OpenSource/naen-sweep/planner/index.html) | Web planner interaktif lokal (Ghostex App / browser): visual 36-key Chocofi, 6 layer, editor & checklist BOM, preset MCU, dan kalkulasi anggaran IDR. |
 
 ---

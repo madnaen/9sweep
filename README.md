@@ -18,6 +18,7 @@ Custom 36-key split ergonomic keyboard build built on top of the open-source **[
 |       |-- 9sweep-v2/             # 4 file plate STL siap cetak (36 pcs / 27.04 ml murni, kode dalam)
 |       |-- generate_9sweep_lame.py # Generator v1 (fallback per baris)
 |       `-- 9sweep-lame-v1/        # 6 STL v1 (40 pcs total) + panduan order
+|-- research/                      # Kajian matematis keymap (analyze_keymap.py, prompts_benchmark.txt, results.json)
 `-- planner/
     |-- styles.css                 # Design system bersama (Obsidian dark / Drafting Bone light)
     |-- index.html                 # Page 1: Planner, anggaran IDR, daftar belanja & panduan rakit
