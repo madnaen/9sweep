@@ -54,7 +54,7 @@ Mengedit langsung `cad/chocofi/bottom.step` dan `top.step` sambil menjaga siluet
 .venv-cad/bin/python cad/keycaps/generate_9sweep_v2.py
 ```
 
-Turunan `KLP Lame` khusus Resin SLA 12K: **continuous spherical bowl** 15 tombol per sisi (kalibrasi tilt `0 / 3.86 / 7.80°` + *column canting* `Rx=460 mm`), tekstur **micro-wave grip** `0.055 mm` (subdivide lokal `<= 0.21 mm`), 1 micro-dot `F/J`, **continuous thumb fan**, logo **`9` timbul** non-mirror di 2 jempol utama (`<= 0.14 mm`), dan **kode identitas cekung** `L00..L42`, `R00..R42`, `LT0..RT2` di langit-langit dalam (`0.24 mm`, sisa atap `>= 0.66 mm`, `20.88 ml` murni, `~Rp93.5k-113.3k` di `@Rp3.500/ml`).
+Turunan `KLP Lame` khusus Resin SLA 12K dengan **3 pilihan preset** (`--preset clean | tactile | signature`): **continuous spherical bowl** 15 tombol per sisi (kalibrasi tilt `0 / 3.86 / 7.80°` + *column canting* `Rx=460 mm`), 1 micro-dot `F/J`, **continuous thumb fan**, logo **`9`** non-mirror (`recessed` / `raised`), opsi motif `dash`/`chevron` di `T0/T2`, opsi **micro-wave grip** (`0 / 0.028 / 0.055 mm`), dan **kode identitas cekung** `L00..L42`, `R00..R42`, `LT0..RT2` di langit-langit dalam (`0.24 mm`, sisa atap `>= 0.66 mm`, `20.86-20.88 ml` murni, `~Rp93.5k-113.3k` di `@Rp3.500/ml`).
 
 ## Regenerasi Keycaps `9sweep-lame v1` (Fallback)
 

@@ -33,6 +33,7 @@ Run with:
 
 from __future__ import annotations
 
+import argparse
 import math
 from pathlib import Path
 import struct
@@ -80,8 +81,32 @@ RX_BOWL_MM = 460.0                           # gentle column canting (+4.5 deg p
 RY_LIFT_MM = 420.0                           # gentle vertical row cradle lift (~+0.35 mm on R0/R2)
 
 # Micro-wave tactile grip texture inside dish (12K SLA signature)
-RIPPLE_AMP_MM = 0.055
+DEFAULT_RIPPLE_AMP_MM = 0.055
 RIPPLE_PITCH_MM = 1.15
+
+PRESETS: dict[str, dict[str, object]] = {
+    "signature": {
+        "desc": "Ripple 0.055 mm + thumb fan polos + logo 9 timbul (+0.34 mm)",
+        "ripple_amp": 0.055,
+        "thumb_outer": "none",    # T0/T2 polos
+        "thumb_inner": "none",
+        "nine_style": "raised",   # +0.34 mm
+    },
+    "clean": {
+        "desc": "Bowl polos mulus (tanpa ripple) + dash cekung T0/T2 + logo 9 cekung (-0.28 mm)",
+        "ripple_amp": 0.0,
+        "thumb_outer": "dash",    # T0 -0.26 mm
+        "thumb_inner": "dash",    # T2 -0.26 mm
+        "nine_style": "recessed", # -0.28 mm
+    },
+    "tactile": {
+        "desc": "Ripple tipis 0.028 mm + dash T0 + logo 9 cekung T1 + chevron cekung T2",
+        "ripple_amp": 0.028,
+        "thumb_outer": "dash",    # T0 -0.26 mm
+        "thumb_inner": "chevron", # T2 -0.28 mm
+        "nine_style": "recessed", # -0.28 mm
+    },
+}
 
 
 def smoothstep(e0: float, e1: float, x: float) -> float:
@@ -242,32 +267,36 @@ def _tri_intersects_box_xy(a, b, c, x0: float, x1: float, y0: float, y1: float) 
     return True
 
 
-def alpha_refinement_target(a, b, c, n) -> float | None:
-    """Refine top dish ripple (<=0.18 mm) and rear ceiling code window (<=0.18 mm)."""
-    cz = (a[2] + b[2] + c[2]) / 3.0
-    # Inner rear ceiling strip (Z = 3.30 mm, downward normal)
-    if 3.24 <= cz <= 3.36 and n[2] < -0.90:
-        if _tri_intersects_box_xy(a, b, c, -4.15, 4.15, CODE_Y_CENTER - 1.30, CODE_Y_CENTER + 1.30):
-            return 0.19
-    # Top dish micro-ripple region
-    if cz > 4.20 and n[2] > 0.65:
-        if _tri_intersects_box_xy(a, b, c, -5.8, 5.8, -5.2, 5.2):
-            return 0.21
-    return None
+def make_alpha_refinement_target(ripple_amp: float):
+    def _target(a, b, c, n) -> float | None:
+        cz = (a[2] + b[2] + c[2]) / 3.0
+        # Inner rear ceiling strip (Z = 3.30 mm, downward normal)
+        if 3.24 <= cz <= 3.36 and n[2] < -0.90:
+            if _tri_intersects_box_xy(a, b, c, -4.15, 4.15, CODE_Y_CENTER - 1.30, CODE_Y_CENTER + 1.30):
+                return 0.19
+        # Top dish micro-ripple region (skip subdivision when ripple is off for sleek clean files)
+        if ripple_amp > 0.0 and cz > 4.20 and n[2] > 0.65:
+            if _tri_intersects_box_xy(a, b, c, -5.8, 5.8, -5.2, 5.2):
+                return 0.21
+        return None
+    return _target
 
 
-def thumb_refinement_target(a, b, c, n) -> float | None:
-    """Refine thumb top ('9' emblem + ripple) and rear ceiling code window."""
-    cz = (a[2] + b[2] + c[2]) / 3.0
-    if 3.24 <= cz <= 3.36 and n[2] < -0.90:
-        if _tri_intersects_box_xy(a, b, c, -4.15, 4.15, CODE_Y_CENTER - 1.30, CODE_Y_CENTER + 1.30):
-            return 0.19
-    if cz > 4.20 and n[2] > 0.65:
-        if _tri_intersects_box_xy(a, b, c, -2.5, 2.5, -2.6, 2.4):
-            return 0.14
-        if _tri_intersects_box_xy(a, b, c, -5.6, 5.6, -5.0, 5.0):
-            return 0.23
-    return None
+def make_thumb_refinement_target(ripple_amp: float, has_side_grooves: bool):
+    def _target(a, b, c, n) -> float | None:
+        cz = (a[2] + b[2] + c[2]) / 3.0
+        if 3.24 <= cz <= 3.36 and n[2] < -0.90:
+            if _tri_intersects_box_xy(a, b, c, -4.15, 4.15, CODE_Y_CENTER - 1.30, CODE_Y_CENTER + 1.30):
+                return 0.19
+        if cz > 4.20 and n[2] > 0.65:
+            if _tri_intersects_box_xy(a, b, c, -2.5, 2.5, -2.6, 2.4):
+                return 0.14
+            if has_side_grooves and _tri_intersects_box_xy(a, b, c, -3.6, 3.6, -2.6, 1.4):
+                return 0.16
+            if ripple_amp > 0.0 and _tri_intersects_box_xy(a, b, c, -5.6, 5.6, -5.0, 5.0):
+                return 0.23
+        return None
+    return _target
 
 
 def write_stl(path: Path, verts: list[tuple[float, float, float]], header: str) -> tuple[int, float]:
@@ -399,11 +428,13 @@ def sdf_digit_9(x: float, y: float, scale: float = 1.0) -> float:
     return (d - 0.30) * scale
 
 
-def micro_ripple_dz(x: float, y: float) -> float:
+def micro_ripple_dz(x: float, y: float, amp: float = DEFAULT_RIPPLE_AMP_MM) -> float:
     """Subtle concentric 12K SLA micro-wave texture fading smoothly to zero near edges."""
+    if amp <= 0.0:
+        return 0.0
     r = math.hypot(x, y)
     mask_xy = (1.0 - smoothstep(4.2, 6.8, abs(x))) * (1.0 - smoothstep(3.8, 6.2, abs(y)))
-    return RIPPLE_AMP_MM * mask_xy * math.cos(2.0 * math.pi * r / RIPPLE_PITCH_MM)
+    return amp * mask_xy * math.cos(2.0 * math.pi * r / RIPPLE_PITCH_MM)
 
 
 def make_alpha_key(
@@ -415,6 +446,7 @@ def make_alpha_key(
     sy: float,
     is_homing: bool,
     mirror_x: bool,
+    ripple_amp: float = DEFAULT_RIPPLE_AMP_MM,
 ) -> list[tuple[float, float, float]]:
     """Sculpt one unique alpha keycap sitting on the continuous spherical bowl + inner ID code."""
     code = f"{'R' if mirror_x else 'L'}{col}{row}"
@@ -442,7 +474,7 @@ def make_alpha_key(
         else:
             w = smoothstep(Z_LOCK, 4.15, z)
             dish = -0.14 * (1.0 - smoothstep(0.0, 6.6, math.hypot(x * 0.92, y * 1.05)))
-            rip = micro_ripple_dz(x, y)
+            rip = micro_ripple_dz(x, y, ripple_amp)
             dz = w * (z_lift + dz_dx * x + dz_dy * y + dish + rip)
             if is_homing:
                 rd = math.hypot(x, y + 0.4)
@@ -470,14 +502,19 @@ def make_thumb_key(
     sy: float,
     rot_deg: float,
     mirror_x: bool,
+    ripple_amp: float = DEFAULT_RIPPLE_AMP_MM,
+    thumb_outer: str = "none",
+    thumb_inner: str = "none",
+    nine_style: str = "raised",
 ) -> list[tuple[float, float, float]]:
-    """Sculpt one thumb key in the rolled thumb fan + raised '9' (main) + inner ID code."""
+    """Sculpt one thumb key in the rolled thumb fan + selectable tactile motifs + inner ID code."""
     code = f"{'R' if mirror_x else 'L'}T{idx}"
     roll_deg = {0: -3.2, 1: -5.4, 2: -7.2}[idx]
     z_boost = {0: 0.05, 1: 0.32, 2: 0.14}[idx]
     slope_y = math.tan(math.radians(roll_deg))
     slope_x = {0: -0.025, 1: 0.0, 2: +0.028}[idx]
 
+    side_motif = thumb_outer if idx == 0 else (thumb_inner if idx == 2 else "none")
     disp_verts: list[tuple[float, float, float]] = []
     max_code_dz = 0.0
     min_roof_z = 99.0
@@ -491,14 +528,22 @@ def make_thumb_key(
         else:
             w = smoothstep(Z_LOCK, 4.15, z)
             lip = 0.38 * (1.0 - smoothstep(-8.2, -3.4, y)) * (1.0 - smoothstep(4.2, 8.2, abs(x)))
-            rip = 0.65 * micro_ripple_dz(x, y)
+            rip = 0.65 * micro_ripple_dz(x, y, ripple_amp)
             dz = w * (z_boost + slope_y * y + slope_x * x + lip + rip)
-            if idx == 1:
+            if idx == 1 and nine_style != "none":
                 ex = -x if mirror_x else x
                 sd = sdf_digit_9(ex, y + 0.15, scale=1.22)
                 if sd < 0.18:
-                    bump = 1.0 - smoothstep(-0.08, 0.16, sd)
-                    dz += w * 0.34 * bump
+                    profile = 1.0 - smoothstep(-0.08, 0.16, sd)
+                    amp_9 = 0.34 if nine_style == "raised" else -0.28
+                    dz += w * amp_9 * profile
+            elif side_motif == "dash":
+                d = _dist_seg(x, y, -2.5, -1.0, 2.5, -1.0)
+                dz += w * (-0.26 * math.exp(-((d / 0.48) ** 2)))
+            elif side_motif == "chevron":
+                d1 = _dist_seg(x, y, -2.7, -1.5, 0.0, 0.6)
+                d2 = _dist_seg(x, y, 0.0, 0.6, 2.7, -1.5)
+                dz += w * (-0.28 * math.exp(-((min(d1, d2) / 0.48) ** 2)))
             nz = z + dz if z + dz >= 4.25 else 4.25
             if abs(y - CODE_Y_CENTER) <= 1.35 and abs(x) <= 4.25 and nz < min_roof_z:
                 min_roof_z = nz
@@ -533,27 +578,49 @@ def place_on_board(verts: list[tuple[float, float, float]], sx: float, sy: float
 
 
 def main() -> None:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    ap = argparse.ArgumentParser(description="Generate 9sweep-v2 bespoke 12K SLA keycaps.")
+    ap.add_argument("--preset", choices=sorted(PRESETS.keys()), default="signature", help="Named preset (default: signature)")
+    ap.add_argument("--ripple", type=float, default=None, help="Override micro-wave amplitude in mm (0 = smooth)")
+    ap.add_argument("--thumb-outer", choices=["none", "dash", "chevron"], default=None, help="Motif on T0")
+    ap.add_argument("--thumb-inner", choices=["none", "dash", "chevron"], default=None, help="Motif on T2")
+    ap.add_argument("--nine-style", choices=["raised", "recessed", "none"], default=None, help="Style of '9' on T1")
+    ap.add_argument("--out-dir", type=Path, default=None, help="Output directory")
+    ap.add_argument("--accent-only", action="store_true", help="Export only the 2 accent plates (F/J + 3 thumbs per hand)")
+    args = ap.parse_args()
+
+    p = PRESETS[args.preset]
+    ripple_amp = float(p["ripple_amp"]) if args.ripple is None else args.ripple
+    thumb_outer = str(p["thumb_outer"]) if args.thumb_outer is None else args.thumb_outer
+    thumb_inner = str(p["thumb_inner"]) if args.thumb_inner is None else args.thumb_inner
+    nine_style = str(p["nine_style"]) if args.nine_style is None else args.nine_style
+    out_dir = args.out_dir or (OUT_DIR if args.preset == "signature" else OUT_DIR / "variants" / args.preset)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    has_side_grooves = thumb_outer != "none" or thumb_inner != "none"
+    print(f"Preset: {args.preset} ({p['desc']})")
+    print(f"  ripple={ripple_amp:.3f}mm | T0={thumb_outer} | T1_9={nine_style} | T2={thumb_inner} | out={out_dir}")
     print("Loading & conformally refining KLP Lame basis meshes...")
     s_verts, s_tris = load_stl_indexed(SRC_DIR / "Choc_Stem_Choc_Size_Saddle.stl")
-    s_verts, s_tris = subdivide_conformal(s_verts, s_tris, alpha_refinement_target, max_passes=5)
+    s_verts, s_tris = subdivide_conformal(s_verts, s_tris, make_alpha_refinement_target(ripple_amp), max_passes=5)
     print(f"  Saddle refined: verts={len(s_verts):,} tris={len(s_tris):,}")
 
     t_verts, t_tris = load_stl_indexed(SRC_DIR / "Choc_Stem_Choc_Size_Thumb.stl")
-    t_verts, t_tris = subdivide_conformal(t_verts, t_tris, thumb_refinement_target, max_passes=5)
+    t_verts, t_tris = subdivide_conformal(t_verts, t_tris, make_thumb_refinement_target(ripple_amp, has_side_grooves), max_passes=5)
     print(f"  Thumb  refined: verts={len(t_verts):,} tris={len(t_tris):,}")
 
-    groups: dict[str, list[tuple[float, float, float]]] = {
-        "01_Alpha_Bowl_14_LEFT.stl": [],
-        "02_Alpha_Bowl_14_RIGHT.stl": [],
-        "03_Accent_FJ_Thumb_4_LEFT.stl": [],
-        "04_Accent_FJ_Thumb_4_RIGHT.stl": [],
-    }
+    groups: dict[str, list[tuple[float, float, float]]] = {}
+    if not args.accent_only:
+        groups["01_Alpha_Bowl_14_LEFT.stl"] = []
+        groups["02_Alpha_Bowl_14_RIGHT.stl"] = []
+    groups["03_Accent_FJ_Thumb_4_LEFT.stl"] = []
+    groups["04_Accent_FJ_Thumb_4_RIGHT.stl"] = []
 
     for col, row, sx, sy in LEFT_ALPHAS:
         is_homing = (col == 3 and row == 1)
-        kl = make_alpha_key(s_verts, s_tris, col, row, sx, sy, is_homing, mirror_x=False)
-        kr = make_alpha_key(s_verts, s_tris, col, row, sx, sy, is_homing, mirror_x=True)
+        if args.accent_only and not is_homing:
+            continue
+        kl = make_alpha_key(s_verts, s_tris, col, row, sx, sy, is_homing, mirror_x=False, ripple_amp=ripple_amp)
+        kr = make_alpha_key(s_verts, s_tris, col, row, sx, sy, is_homing, mirror_x=True, ripple_amp=ripple_amp)
         if is_homing:
             groups["03_Accent_FJ_Thumb_4_LEFT.stl"].extend(kl)
             groups["04_Accent_FJ_Thumb_4_RIGHT.stl"].extend(kr)
@@ -562,24 +629,25 @@ def main() -> None:
             groups["02_Alpha_Bowl_14_RIGHT.stl"].extend(kr)
 
     for idx, sx, sy, rot_deg in LEFT_THUMBS:
-        tl = make_thumb_key(t_verts, t_tris, idx, sx, sy, rot_deg, mirror_x=False)
-        tr = make_thumb_key(t_verts, t_tris, idx, sx, sy, rot_deg, mirror_x=True)
+        tl = make_thumb_key(t_verts, t_tris, idx, sx, sy, rot_deg, mirror_x=False, ripple_amp=ripple_amp, thumb_outer=thumb_outer, thumb_inner=thumb_inner, nine_style=nine_style)
+        tr = make_thumb_key(t_verts, t_tris, idx, sx, sy, rot_deg, mirror_x=True, ripple_amp=ripple_amp, thumb_outer=thumb_outer, thumb_inner=thumb_inner, nine_style=nine_style)
         groups["03_Accent_FJ_Thumb_4_LEFT.stl"].extend(tl)
         groups["04_Accent_FJ_Thumb_4_RIGHT.stl"].extend(tr)
 
-    print("\n=== Exporting 9sweep-v2 Keycap Suite (ID codes + conformal refinement, 36 pcs) ===")
+    print(f"\n=== Exporting 9sweep-v2 [{args.preset}] ===")
     total_ml = 0.0
     for name, verts in groups.items():
-        n_tri, ml = write_stl(OUT_DIR / name, verts, f"9sweep-v2 {name} (KLP Lame + ID codes)")
+        n_tri, ml = write_stl(out_dir / name, verts, f"9sweep-v2 {args.preset} {name} (KLP Lame + ID)")
         total_ml += ml
-        size_mb = (OUT_DIR / name).stat().st_size / (1024.0 * 1024.0)
+        size_mb = (out_dir / name).stat().st_size / (1024.0 * 1024.0)
         print(f"  {name:32s} tris={n_tri:7,d} vol={ml:5.2f}ml size={size_mb:5.1f}MB")
 
-    est_lo = total_ml * 1.28
-    est_hi = total_ml * 1.55
-    print(f"\nPURE RESIN VOL (36 pcs): {total_ml:.2f} ml")
-    print(f"EST CHITUBOX (+28%..+55% support): {est_lo:.1f}-{est_hi:.1f} ml  (~Rp{round(est_lo*RATE_IDR_PER_ML):,}-Rp{round(est_hi*RATE_IDR_PER_ML):,} @ Rp{RATE_IDR_PER_ML:,}/ml)")
-    print("VERIFIED: 36/36 inner ID codes carved 0.24 mm UP (roof >= 0.66 mm), stem untouched outside code strip.")
+    if not args.accent_only:
+        est_lo = total_ml * 1.28
+        est_hi = total_ml * 1.55
+        print(f"\nPURE RESIN VOL (36 pcs): {total_ml:.2f} ml")
+        print(f"EST CHITUBOX (+28%..+55% support): {est_lo:.1f}-{est_hi:.1f} ml  (~Rp{round(est_lo*RATE_IDR_PER_ML):,}-Rp{round(est_hi*RATE_IDR_PER_ML):,} @ Rp{RATE_IDR_PER_ML:,}/ml)")
+    print("VERIFIED: inner ID codes carved 0.24 mm UP (roof >= 0.66 mm), stem untouched outside code strip.")
 
 
 if __name__ == "__main__":

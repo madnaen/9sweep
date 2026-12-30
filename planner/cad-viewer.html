@@ -179,8 +179,10 @@
 <script>
 (() => {
   const FILES = [
-    { key: "__FULL_SPLIT_V2_L2__", group: "case", label: "FULL SPLIT v2: Spherical Bowl + Case (L2)", sub: "Resin v2 unik + logo 9 kembar + kaki L2 7.8 deg", col: "#8b95a5", isCase: true, fullSplitV2: true, asmKey: "9sweep_assembly_open_L2_LEFT.stl" },
-    { key: "__FULL_SPLIT_V2_FLAT__", group: "case", label: "FULL SPLIT v2: Spherical Bowl + Case (Datar)", sub: "Resin v2 unik + logo 9 kembar + datar flush", col: "#8b95a5", isCase: true, fullSplitV2: true, asmKey: "9sweep_assembly_closed_LEFT.stl" },
+    { key: "__FULL_SPLIT_V2_CLEAN_L2__", group: "case", label: "FULL SPLIT v2 Clean: Polos + 9 Cekung (L2)", sub: "Polos mulus + dash T0/T2 + 9 cekung + kaki L2", col: "#8b95a5", isCase: true, fullSplitV2: true, asmKey: "9sweep_assembly_open_L2_LEFT.stl", alphaL: "v2_clean_alpha_LEFT.stl", alphaR: "v2_clean_alpha_RIGHT.stl", accL: "v2_clean_accent_LEFT.stl", accR: "v2_clean_accent_RIGHT.stl" },
+    { key: "__FULL_SPLIT_V2_TACTILE_L2__", group: "case", label: "FULL SPLIT v2 Tactile: Dash + 9 + Chevron (L2)", sub: "T0 dash + T1 9 cekung + T2 chevron + kaki L2", col: "#8b95a5", isCase: true, fullSplitV2: true, asmKey: "9sweep_assembly_open_L2_LEFT.stl", alphaL: "v2_alpha_LEFT.stl", alphaR: "v2_alpha_RIGHT.stl", accL: "v2_tactile_accent_LEFT.stl", accR: "v2_tactile_accent_RIGHT.stl" },
+    { key: "__FULL_SPLIT_V2_L2__", group: "case", label: "FULL SPLIT v2 Signature: Ripple + 9 Timbul (L2)", sub: "Resin v2 ripple 0.055 + 9 timbul + kaki L2 7.8 deg", col: "#8b95a5", isCase: true, fullSplitV2: true, asmKey: "9sweep_assembly_open_L2_LEFT.stl", alphaL: "v2_alpha_LEFT.stl", alphaR: "v2_alpha_RIGHT.stl", accL: "v2_accent_LEFT.stl", accR: "v2_accent_RIGHT.stl" },
+    { key: "__FULL_SPLIT_V2_FLAT__", group: "case", label: "FULL SPLIT v2 Signature (Datar)", sub: "Resin v2 ripple + 9 timbul + datar flush", col: "#8b95a5", isCase: true, fullSplitV2: true, asmKey: "9sweep_assembly_closed_LEFT.stl", alphaL: "v2_alpha_LEFT.stl", alphaR: "v2_alpha_RIGHT.stl", accL: "v2_accent_LEFT.stl", accR: "v2_accent_RIGHT.stl" },
     { key: "__FULL_SPLIT_FLAT__", group: "case", label: "FULL SPLIT v1: Lame Standar + Case (Datar)", sub: "Pembanding v1 | Case + Ivory + aksen", col: "#8b95a5", isCase: true, fullSplit: true, asmKey: "9sweep_assembly_closed_LEFT.stl" },
     { key: "9sweep_assembly_open_L2_LEFT.stl", group: "case", label: "Preview: Kaki L2 Terbuka (7.8 deg)", sub: "Slim 116.5x95.2 | sudut luar rounded | 8.9 mm lift", col: "#8b95a5", isCase: true },
     { key: "9sweep_assembly_open_L1_LEFT.stl", group: "case", label: "Preview: Kaki L1 Terbuka (3.9 deg)", sub: "Slim 116.5x95.2 | sudut luar rounded | 4.3 mm lift", col: "#8b95a5", isCase: true },
@@ -193,10 +195,16 @@
     { key: "9sweep_foot_L2_tall.stl", group: "case", label: "Kaki Lipat L2 Tinggi (U-frame)", sub: "x4 | 10.0x11.7x2.6 mm | pin 1.75 mm", col: "#e85d1a", isCase: true },
     { key: "9sweep_mcu_cover_LEFT.stl", group: "case", label: "MCU + TRRS Cover LEFT", sub: "x1 | Apple clean + logo 9 timbul pojok kanan atas", col: "#8b95a5", isCase: true },
     { key: "9sweep_mcu_cover_RIGHT.stl", group: "case", label: "MCU + TRRS Cover RIGHT", sub: "x1 | Apple clean + logo 9 timbul pojok kanan atas", col: "#8b95a5", isCase: true },
-    { key: "v2_accent_LEFT.stl", group: "custom", label: "v2 Accent LEFT (F + Thumb Fan + 9)", sub: "4 pcs | Kode dalam L31/LT0..2 + 9 timbul halus", col: "#e85d1a" },
-    { key: "v2_accent_RIGHT.stl", group: "custom", label: "v2 Accent RIGHT (J + Thumb Fan + 9)", sub: "4 pcs | Kode dalam R31/RT0..2 + 9 non-mirror", col: "#e85d1a" },
-    { key: "v2_alpha_LEFT.stl", group: "custom", label: "v2 Alpha Bowl LEFT (14 pcs)", sub: "14 pcs | Spherical bowl + kode L00..L42", col: "#f0ece3" },
-    { key: "v2_alpha_RIGHT.stl", group: "custom", label: "v2 Alpha Bowl RIGHT (14 pcs)", sub: "14 pcs | Mirror bowl + kode R00..R42", col: "#f0ece3" },
+    { key: "v2_clean_accent_LEFT.stl", group: "custom", label: "v2 Clean Accent LEFT (Dash + 9 Cekung)", sub: "4 pcs | T0/T2 dash + T1 9 cekung + kode dalam", col: "#e85d1a" },
+    { key: "v2_clean_accent_RIGHT.stl", group: "custom", label: "v2 Clean Accent RIGHT (Dash + 9 Cekung)", sub: "4 pcs | T0/T2 dash + T1 9 cekung non-mirror", col: "#e85d1a" },
+    { key: "v2_clean_alpha_LEFT.stl", group: "custom", label: "v2 Clean Alpha LEFT (14 pcs Polos)", sub: "14 pcs | Bowl polos mulus + kode L00..L42", col: "#f0ece3" },
+    { key: "v2_clean_alpha_RIGHT.stl", group: "custom", label: "v2 Clean Alpha RIGHT (14 pcs Polos)", sub: "14 pcs | Bowl polos mulus + kode R00..R42", col: "#f0ece3" },
+    { key: "v2_tactile_accent_LEFT.stl", group: "custom", label: "v2 Tactile Accent LEFT (Dash/9/Chevron)", sub: "4 pcs | T0 dash + T1 9 cekung + T2 chevron", col: "#e85d1a" },
+    { key: "v2_tactile_accent_RIGHT.stl", group: "custom", label: "v2 Tactile Accent RIGHT (Dash/9/Chevron)", sub: "4 pcs | T0 dash + T1 9 cekung + T2 chevron", col: "#e85d1a" },
+    { key: "v2_accent_LEFT.stl", group: "custom", label: "v2 Signature Accent LEFT (9 Timbul)", sub: "4 pcs | Kode dalam L31/LT0..2 + 9 timbul halus", col: "#e85d1a" },
+    { key: "v2_accent_RIGHT.stl", group: "custom", label: "v2 Signature Accent RIGHT (9 Timbul)", sub: "4 pcs | Kode dalam R31/RT0..2 + 9 non-mirror", col: "#e85d1a" },
+    { key: "v2_alpha_LEFT.stl", group: "custom", label: "v2 Signature Alpha LEFT (Ripple 0.055)", sub: "14 pcs | Spherical bowl + kode L00..L42", col: "#f0ece3" },
+    { key: "v2_alpha_RIGHT.stl", group: "custom", label: "v2 Signature Alpha RIGHT (Ripple 0.055)", sub: "14 pcs | Mirror bowl + kode R00..R42", col: "#f0ece3" },
     { key: "06_Thumb_Main_Chevron_x2.stl", group: "custom", label: "v1 Thumb Main Chevron", sub: "x2 | Versi lama (fallback)", col: "#e85d1a" },
     { key: "03_R1_Homing_FJ_x2.stl", group: "custom", label: "03_R1_Homing_FJ", sub: "x2 | F & J + titik taktil", col: "#e85d1a" },
     { key: "05_Thumb_Outer_x4.stl", group: "custom", label: "05_Thumb_Outer", sub: "x4 | Thumb roll + dash deboss", col: "#e85d1a" },
@@ -566,19 +574,23 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
   async function loadFullSplitV2(meta) {
     activeKey = meta.key;
     renderFileLists(); renderSwatches();
-    document.getElementById("downloadStlBtn").href = "/stl/" + encodeURIComponent("v2_accent_LEFT.stl");
+    const kAlphaL = meta.alphaL || "v2_alpha_LEFT.stl";
+    const kAlphaR = meta.alphaR || "v2_alpha_RIGHT.stl";
+    const kAccL = meta.accL || "v2_accent_LEFT.stl";
+    const kAccR = meta.accR || "v2_accent_RIGHT.stl";
+    document.getElementById("downloadStlBtn").href = "/stl/" + encodeURIComponent(kAccL);
     document.getElementById("hudTitle").textContent = meta.label;
-    document.getElementById("hudStatus").textContent = "Memuat Full Split + Spherical Bowl v2 (1.3M segitiga)...";
+    document.getElementById("hudStatus").textContent = "Memuat Full Split + Spherical Bowl v2...";
     try {
       const [caseL, botR, topR, mcuR, alphaL, alphaR, accL, accR] = await Promise.all([
         getGpuMesh(meta.asmKey, false),
         getGpuMesh("9sweep_bottom_RIGHT.stl", false),
         getGpuMesh("9sweep_top_RIGHT.stl", false),
         getGpuMesh("9sweep_mcu_cover_RIGHT.stl", false),
-        getGpuMesh("v2_alpha_LEFT.stl", false),
-        getGpuMesh("v2_alpha_RIGHT.stl", false),
-        getGpuMesh("v2_accent_LEFT.stl", false),
-        getGpuMesh("v2_accent_RIGHT.stl", false)
+        getGpuMesh(kAlphaL, false),
+        getGpuMesh(kAlphaR, false),
+        getGpuMesh(kAccL, false),
+        getGpuMesh(kAccR, false)
       ]);
       const halfShiftX = -212.0, centerY = 86.0, keyZ = 6.80;
       const leftSplay = mul(matT(-150, 0, 0), mul(matRz(10), matT(150, 0, 0)));
