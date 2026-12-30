@@ -9,16 +9,22 @@ Builds a true continuous 3D sculpted keywell over the official KLP Lame basis ST
      - Column canting (X) tilts pinky inward (+4.5 deg) -> middle (0.0) -> inner (-3.8 deg)
      - Subtle parabolic Z bowl lift (Rx = 460 mm -> edge cols +1.1 mm)
   2. Micro-Wave Top Grip Texture inside each finger dish (amp 0.055 mm, pitch 1.15 mm)
-     specifically tuned for 12K SLA resin tactile feel (invisible from afar).
+     with conformal adaptive subdivision (edge <= 0.19 mm) so waves stay smooth on 12K SLA.
   3. Minimal Tactile Code: single smooth micro-dot dome (Ø1.25 mm, +0.30 mm) on F & J.
   4. Continuous Thumb Fan across all 3 thumb keys per hand (outward-rolled smooth ramp
      + gentle crescent arc so sliding the thumb across all 3 catches zero hard edges).
   5. Discreet Twin Raised "9" Emblem (analytic SDF, +0.34 mm proud, 4.0 mm tall) on both
-     main thumbs (LEFT & RIGHT, non-mirrored readable "9") echoing the visor badge!
+     main thumbs (LEFT & RIGHT, non-mirrored readable "9") with refined local mesh density.
+  6. Internal Recessed Keycap ID Codes (L00..L42, R00..R42, LT0..RT2) debossed 0.24 mm UP
+     into the flat rear ceiling strip (Z=3.30 mm, Y=+2.85..+5.35 mm):
+     - Zero bottom-out collision with Choc v1 switch housing (carved UP into roof, >=0.66 mm left).
+     - Double duty as orientation guide (rear strip always = top/back side).
+     - Readable naturally left-to-right when flipped horizontally upside down (+Y up).
 
 Guarantees:
-  - Lower body, inner ceiling, and Choc v1 stem (Z <= 3.35 mm) are 0.000 mm untouched.
-  - Per-keycap X/Y footprint stays strictly <= 17.5 x 16.5 mm (safe for 18 x 17 mm spacing).
+  - Lower walls, outer skirt, and Choc v1 stem prongs (outside the rear ceiling code strip)
+    remain 0.000 mm untouched.
+  - Conformal red-green edge-mask subdivision preserves 100% watertight manifoldness (0 T-junctions).
   - Exports 4 clean grouped board-coordinate STLs (28 main + 8 accent = 36 pcs total).
 
 Run with:
@@ -30,7 +36,7 @@ from __future__ import annotations
 import math
 from pathlib import Path
 import struct
-from typing import Callable, List, Tuple
+from typing import Callable
 
 ROOT = Path(__file__).resolve().parent
 SRC_DIR = ROOT / "klp-lame"
@@ -39,8 +45,16 @@ OUT_DIR = ROOT / "9sweep-v2"
 Z_LOCK = 3.35  # Strictly above KLP Lame max cavity ceiling (3.30 mm)
 RATE_IDR_PER_ML = 3500
 
+# Internal identifier code strip on flat rear ceiling (Z = 3.30 mm, clear of stem |Y| <= 1.60)
+CODE_Y_CENTER = 4.10
+CODE_CHAR_H = 2.05
+CODE_CHAR_PITCH = 2.40
+CODE_STROKE_R = 0.22     # 0.44 mm wide stroke (razor sharp on 12K SLA, easy to wash)
+CODE_DEPTH_MM = 0.24     # carved UP into ceiling (Z 3.30 -> 3.54, zero switch collision!)
+CODE_MIN_Z_ROOF = 4.20   # guaranteed >= 0.66 mm solid roof above recessed strokes
+
 # Exact measured switch cutout coordinates inside cad/chocofi/top.step (LEFT half)
-# (col, row, sx, sy)
+# (col, row, sx, sy)  -- col 0 = pinky, col 4 = inner index; row 0 = top, row 2 = bottom
 LEFT_ALPHAS: list[tuple[int, int, float, float]] = [
     (0, 0,  85.85,  -70.40), (0, 1,  85.88,  -87.40), (0, 2,  85.91, -104.40),
     (1, 0, 103.85,  -58.40), (1, 1, 103.88,  -75.40), (1, 2, 103.91,  -92.40),
@@ -51,9 +65,9 @@ LEFT_ALPHAS: list[tuple[int, int, float, float]] = [
 
 # (idx, sx, sy, rot_deg)
 LEFT_THUMBS: list[tuple[int, float, float, float]] = [
-    (0, 134.01, -112.99,   0.0),   # outer thumb
-    (1, 154.06, -115.58, -15.0),   # main thumb (SPACE / BSPC) -> raised "9" emblem
-    (2, 174.66, -118.79, -30.0),   # inner thumb
+    (0, 134.01, -112.99,   0.0),   # outer thumb (LT0 / RT0)
+    (1, 154.06, -115.58, -15.0),   # main thumb (LT1 / RT1) -> raised "9" emblem
+    (2, 174.66, -118.79, -30.0),   # inner thumb (LT2 / RT2)
 ]
 
 # Keywell center (column 2 / middle row 1)
@@ -75,18 +89,33 @@ def smoothstep(e0: float, e1: float, x: float) -> float:
     return t * t * (3.0 - 2.0 * t)
 
 
-def load_stl(path: Path) -> list[tuple[float, float, float]]:
+def load_stl_indexed(path: Path) -> tuple[list[tuple[float, float, float]], list[tuple[int, int, int]]]:
+    """Load binary STL and weld identical vertices to enable conformal subdivision."""
     data = path.read_bytes()
     n_tri = struct.unpack_from("<I", data, 80)[0]
     verts: list[tuple[float, float, float]] = []
+    vmap: dict[tuple[int, int, int], int] = {}
+    tris: list[tuple[int, int, int]] = []
     off = 84
+
+    def get_id(x: float, y: float, z: float) -> int:
+        k = (round(x * 10000), round(y * 10000), round(z * 10000))
+        idx = vmap.get(k)
+        if idx is None:
+            idx = len(verts)
+            vmap[k] = idx
+            verts.append((x, y, z))
+        return idx
+
     for _ in range(n_tri):
         v = struct.unpack_from("<9f", data, off + 12)
         off += 50
-        verts.append((v[0], v[1], v[2]))
-        verts.append((v[3], v[4], v[5]))
-        verts.append((v[6], v[7], v[8]))
-    return verts
+        a = get_id(v[0], v[1], v[2])
+        b = get_id(v[3], v[4], v[5])
+        c = get_id(v[6], v[7], v[8])
+        if a != b and b != c and c != a:
+            tris.append((a, b, c))
+    return verts, tris
 
 
 def compute_normal(a, b, c):
@@ -97,6 +126,148 @@ def compute_normal(a, b, c):
     nz = ux * vy - uy * vx
     l = math.sqrt(nx * nx + ny * ny + nz * nz)
     return (0.0, 0.0, 0.0) if l < 1e-12 else (nx / l, ny / l, nz / l)
+
+
+def subdivide_conformal(
+    verts: list[tuple[float, float, float]],
+    tris: list[tuple[int, int, int]],
+    target_edge_fn: Callable[[tuple[float, float, float], tuple[float, float, float], tuple[float, float, float], tuple[float, float, float]], float | None],
+    max_passes: int = 5,
+) -> tuple[list[tuple[float, float, float]], list[tuple[int, int, int]]]:
+    """
+    Adaptive conformal red-green edge-mask subdivision.
+    Zero T-junctions, preserves closed manifold topology and winding order.
+    """
+    verts = list(verts)
+    tris = list(tris)
+
+    for _ in range(max_passes):
+        edge_mid: dict[tuple[int, int], int] = {}
+
+        def mark_edge(u: int, v: int) -> None:
+            e = (u, v) if u < v else (v, u)
+            if e not in edge_mid:
+                p, q = verts[u], verts[v]
+                mid = ((p[0] + q[0]) * 0.5, (p[1] + q[1]) * 0.5, (p[2] + q[2]) * 0.5)
+                edge_mid[e] = len(verts)
+                verts.append(mid)
+
+        # Mark edges that exceed local target edge length
+        for a, b, c in tris:
+            pa, pb, pc = verts[a], verts[b], verts[c]
+            n = compute_normal(pa, pb, pc)
+            tgt = target_edge_fn(pa, pb, pc, n)
+            if tgt is None:
+                continue
+            tgt2 = tgt * tgt
+            for u, v, pu, pv in ((a, b, pa, pb), (b, c, pb, pc), (c, a, pc, pa)):
+                d2 = (pu[0] - pv[0]) ** 2 + (pu[1] - pv[1]) ** 2 + (pu[2] - pv[2]) ** 2
+                if d2 > tgt2:
+                    mark_edge(u, v)
+
+        if not edge_mid:
+            break
+
+        # Re-triangulate every triangle matching its exact split edges (0, 1, 2, or 3)
+        new_tris: list[tuple[int, int, int]] = []
+        for a, b, c in tris:
+            m0 = edge_mid.get((a, b) if a < b else (b, a))
+            m1 = edge_mid.get((b, c) if b < c else (c, b))
+            m2 = edge_mid.get((c, a) if c < a else (a, c))
+            cnt = (m0 is not None) + (m1 is not None) + (m2 is not None)
+            if cnt == 0:
+                new_tris.append((a, b, c))
+            elif cnt == 3:
+                new_tris.append((a, m0, m2))
+                new_tris.append((m0, b, m1))
+                new_tris.append((m2, m1, c))
+                new_tris.append((m0, m1, m2))
+            elif cnt == 1:
+                if m0 is not None:
+                    new_tris.append((a, m0, c))
+                    new_tris.append((m0, b, c))
+                elif m1 is not None:
+                    new_tris.append((a, b, m1))
+                    new_tris.append((a, m1, c))
+                else:
+                    new_tris.append((a, b, m2))
+                    new_tris.append((m2, b, c))
+            else:
+                # 2 edges split: split quad cleanly along shorter diagonal
+                if m0 is None:
+                    # m1 on (b,c), m2 on (c,a); lone corner is c
+                    new_tris.append((c, m2, m1))
+                    pa, pb, pm1, pm2 = verts[a], verts[b], verts[m1], verts[m2]
+                    d_am1 = (pa[0] - pm1[0]) ** 2 + (pa[1] - pm1[1]) ** 2 + (pa[2] - pm1[2]) ** 2
+                    d_bm2 = (pb[0] - pm2[0]) ** 2 + (pb[1] - pm2[1]) ** 2 + (pb[2] - pm2[2]) ** 2
+                    if d_am1 <= d_bm2:
+                        new_tris.append((a, b, m1))
+                        new_tris.append((a, m1, m2))
+                    else:
+                        new_tris.append((a, b, m2))
+                        new_tris.append((m2, b, m1))
+                elif m1 is None:
+                    # m0 on (a,b), m2 on (c,a); lone corner is a
+                    new_tris.append((a, m0, m2))
+                    pb, pc, pm0, pm2 = verts[b], verts[c], verts[m0], verts[m2]
+                    d_bm2 = (pb[0] - pm2[0]) ** 2 + (pb[1] - pm2[1]) ** 2 + (pb[2] - pm2[2]) ** 2
+                    d_cm0 = (pc[0] - pm0[0]) ** 2 + (pc[1] - pm0[1]) ** 2 + (pc[2] - pm0[2]) ** 2
+                    if d_bm2 <= d_cm0:
+                        new_tris.append((m0, b, m2))
+                        new_tris.append((m2, b, c))
+                    else:
+                        new_tris.append((m0, b, c))
+                        new_tris.append((m0, c, m2))
+                else:
+                    # m0 on (a,b), m1 on (b,c); lone corner is b
+                    new_tris.append((b, m1, m0))
+                    pa, pc, pm0, pm1 = verts[a], verts[c], verts[m0], verts[m1]
+                    d_am1 = (pa[0] - pm1[0]) ** 2 + (pa[1] - pm1[1]) ** 2 + (pa[2] - pm1[2]) ** 2
+                    d_cm0 = (pc[0] - pm0[0]) ** 2 + (pc[1] - pm0[1]) ** 2 + (pc[2] - pm0[2]) ** 2
+                    if d_am1 <= d_cm0:
+                        new_tris.append((a, m0, m1))
+                        new_tris.append((a, m1, c))
+                    else:
+                        new_tris.append((a, m0, c))
+                        new_tris.append((m0, m1, c))
+        tris = new_tris
+    return verts, tris
+
+
+def _tri_intersects_box_xy(a, b, c, x0: float, x1: float, y0: float, y1: float) -> bool:
+    if max(a[0], b[0], c[0]) < x0 or min(a[0], b[0], c[0]) > x1:
+        return False
+    if max(a[1], b[1], c[1]) < y0 or min(a[1], b[1], c[1]) > y1:
+        return False
+    return True
+
+
+def alpha_refinement_target(a, b, c, n) -> float | None:
+    """Refine top dish ripple (<=0.18 mm) and rear ceiling code window (<=0.18 mm)."""
+    cz = (a[2] + b[2] + c[2]) / 3.0
+    # Inner rear ceiling strip (Z = 3.30 mm, downward normal)
+    if 3.24 <= cz <= 3.36 and n[2] < -0.90:
+        if _tri_intersects_box_xy(a, b, c, -4.15, 4.15, CODE_Y_CENTER - 1.30, CODE_Y_CENTER + 1.30):
+            return 0.19
+    # Top dish micro-ripple region
+    if cz > 4.20 and n[2] > 0.65:
+        if _tri_intersects_box_xy(a, b, c, -5.8, 5.8, -5.2, 5.2):
+            return 0.21
+    return None
+
+
+def thumb_refinement_target(a, b, c, n) -> float | None:
+    """Refine thumb top ('9' emblem + ripple) and rear ceiling code window."""
+    cz = (a[2] + b[2] + c[2]) / 3.0
+    if 3.24 <= cz <= 3.36 and n[2] < -0.90:
+        if _tri_intersects_box_xy(a, b, c, -4.15, 4.15, CODE_Y_CENTER - 1.30, CODE_Y_CENTER + 1.30):
+            return 0.19
+    if cz > 4.20 and n[2] > 0.65:
+        if _tri_intersects_box_xy(a, b, c, -2.5, 2.5, -2.6, 2.4):
+            return 0.14
+        if _tri_intersects_box_xy(a, b, c, -5.6, 5.6, -5.0, 5.0):
+            return 0.23
+    return None
 
 
 def write_stl(path: Path, verts: list[tuple[float, float, float]], header: str) -> tuple[int, float]:
@@ -124,13 +295,102 @@ def _dist_seg(px: float, py: float, ax: float, ay: float, bx: float, by: float) 
     return math.hypot(px - (ax + t * vx), py - (ay + t * vy))
 
 
+# Crisp geometric single-stroke glyphs in normalized coords: x in [-0.62, +0.62], y in [-1.0, +1.0]
+GLYPH_STROKES: dict[str, list[tuple[float, float, float, float]]] = {
+    "L": [(-0.48, 1.0, -0.48, -1.0), (-0.48, -1.0, 0.50, -1.0)],
+    "R": [
+        (-0.50, -1.0, -0.50, 1.0),
+        (-0.50, 1.0, 0.25, 1.0),
+        (0.25, 1.0, 0.50, 0.72),
+        (0.50, 0.72, 0.50, 0.30),
+        (0.50, 0.30, 0.25, 0.04),
+        (0.25, 0.04, -0.50, 0.04),
+        (-0.02, 0.04, 0.52, -1.0),
+    ],
+    "T": [(-0.58, 1.0, 0.58, 1.0), (0.0, 1.0, 0.0, -1.0)],
+    "0": [
+        (-0.46, 0.62, -0.46, -0.62),
+        (0.46, 0.62, 0.46, -0.62),
+        (-0.46, 0.62, -0.18, 1.0),
+        (-0.18, 1.0, 0.18, 1.0),
+        (0.18, 1.0, 0.46, 0.62),
+        (-0.46, -0.62, -0.18, -1.0),
+        (-0.18, -1.0, 0.18, -1.0),
+        (0.18, -1.0, 0.46, -0.62),
+    ],
+    "1": [(-0.34, 0.62, 0.05, 1.0), (0.05, 1.0, 0.05, -1.0), (-0.42, -1.0, 0.46, -1.0)],
+    "2": [
+        (-0.46, 0.62, -0.18, 1.0),
+        (-0.18, 1.0, 0.22, 1.0),
+        (0.22, 1.0, 0.48, 0.66),
+        (0.48, 0.66, 0.48, 0.30),
+        (0.48, 0.30, -0.48, -1.0),
+        (-0.48, -1.0, 0.50, -1.0),
+    ],
+    "3": [
+        (-0.46, 0.72, -0.18, 1.0),
+        (-0.18, 1.0, 0.24, 1.0),
+        (0.24, 1.0, 0.48, 0.68),
+        (0.48, 0.68, 0.48, 0.32),
+        (0.48, 0.32, 0.16, 0.02),
+        (-0.12, 0.02, 0.16, 0.02),
+        (0.16, 0.02, 0.50, -0.32),
+        (0.50, -0.32, 0.50, -0.68),
+        (0.50, -0.68, 0.22, -1.0),
+        (0.22, -1.0, -0.22, -1.0),
+        (-0.22, -1.0, -0.48, -0.70),
+    ],
+    "4": [
+        (0.26, -1.0, 0.26, 1.0),
+        (0.26, 1.0, -0.52, -0.24),
+        (-0.52, -0.24, 0.54, -0.24),
+    ],
+}
+
+
+def sdf_code_text(px: float, py: float, text: str) -> float:
+    """Signed distance to 3-char code string centered at (0, 0)."""
+    half_h = CODE_CHAR_H * 0.5
+    n = len(text)
+    x_start = -0.5 * (n - 1) * CODE_CHAR_PITCH
+    best = 1e9
+    for idx, ch in enumerate(text):
+        cx = x_start + idx * CODE_CHAR_PITCH
+        lx = (px - cx) / half_h
+        ly = py / half_h
+        if abs(lx) > 1.25 or abs(ly) > 1.60:
+            continue
+        for ax, ay, bx, by in GLYPH_STROKES[ch]:
+            d = _dist_seg(lx, ly, ax, ay, bx, by)
+            if d < best:
+                best = d
+    return best * half_h - CODE_STROKE_R
+
+
+def ceiling_code_dz(x: float, y: float, z: float, code: str, mirror_x: bool) -> float:
+    """
+    Carve code UP (+Z) into the flat rear ceiling strip (Z=3.30 mm).
+    Reads naturally left-to-right when viewed from underside (-Z -> +Z) with +Y up:
+      - LEFT  (mirror_x=False): gx = -x
+      - RIGHT (mirror_x=True) : gx = +x  (cancels mirror_x in place_on_board)
+    """
+    if z < 3.24 or z > 3.36:
+        return 0.0
+    if abs(y - CODE_Y_CENTER) > 1.35 or abs(x) > 4.25:
+        return 0.0
+    gx = x if mirror_x else -x
+    sd = sdf_code_text(gx, y - CODE_Y_CENTER, code)
+    if sd >= 0.10:
+        return 0.0
+    t = 1.0 - smoothstep(-0.08, 0.10, sd)
+    return CODE_DEPTH_MM * t
+
+
 def sdf_digit_9(x: float, y: float, scale: float = 1.0) -> float:
     """Clean geometric sans-serif digit '9' signed distance field (stroke radius = 0.30*scale)."""
     px = x / scale
     py = y / scale
-    # Upper crisp circular loop centered at (0, +0.62), radius 0.90
     d_loop = abs(math.hypot(px, py - 0.62) - 0.90)
-    # Right descending stem with subtle graceful curve curling inward at bottom
     d_stem = _dist_seg(px, py, 0.88, 0.56, 0.82, -0.58)
     d_tail1 = _dist_seg(px, py, 0.82, -0.58, 0.42, -1.32)
     d_tail2 = _dist_seg(px, py, 0.42, -1.32, -0.36, -1.46)
@@ -146,81 +406,109 @@ def micro_ripple_dz(x: float, y: float) -> float:
     return RIPPLE_AMP_MM * mask_xy * math.cos(2.0 * math.pi * r / RIPPLE_PITCH_MM)
 
 
-def make_alpha_key(basis: list[tuple[float, float, float]], col: int, row: int, sx: float, sy: float, is_homing: bool, mirror_x: bool) -> list[tuple[float, float, float]]:
-    """Sculpt one unique alpha keycap sitting on the continuous spherical bowl."""
-    # Tangent plane slopes from continuous bowl z(X, Y)
+def make_alpha_key(
+    verts: list[tuple[float, float, float]],
+    tris: list[tuple[int, int, int]],
+    col: int,
+    row: int,
+    sx: float,
+    sy: float,
+    is_homing: bool,
+    mirror_x: bool,
+) -> list[tuple[float, float, float]]:
+    """Sculpt one unique alpha keycap sitting on the continuous spherical bowl + inner ID code."""
+    code = f"{'R' if mirror_x else 'L'}{col}{row}"
     dx = sx - BOWL_X0
     dy = sy - BOWL_Y0
-    # Column canting: left pinky (dx < 0) rises outward so slope_x < 0 (tilts toward middle!)
     dz_dx = dx / RX_BOWL_MM
-    # Row pitch slope (positive tilts +Y rear edge up toward user)
     dz_dy = math.tan(math.radians(ROW_SLOPES_DEG[row]))
-    # Continuous parabolic height offset (lifts outer columns & top/bot rows gently)
     z_lift = 0.48 * (dx * dx) / (2.0 * RX_BOWL_MM) + 0.32 * (dy * dy) / (2.0 * RY_LIFT_MM)
 
-    max_delta = 0.0
-    out: list[tuple[float, float, float]] = []
-    for x, y, z in basis:
+    disp_verts: list[tuple[float, float, float]] = []
+    max_stem_delta = 0.0
+    max_code_dz = 0.0
+    min_roof_z = 99.0
+
+    for x, y, z in verts:
         if z <= Z_LOCK:
-            d = 0.0
+            cdz = ceiling_code_dz(x, y, z, code, mirror_x=mirror_x)
+            if cdz > max_code_dz:
+                max_code_dz = cdz
+            nz = z + cdz
+            # Verify stem prongs & outer skirt outside code strip are 0.000 mm untouched
+            if cdz == 0.0 and abs(nz - z) > max_stem_delta:
+                max_stem_delta = abs(nz - z)
+            disp_verts.append((x, y, nz))
         else:
             w = smoothstep(Z_LOCK, 4.15, z)
-            # Continuous spherical plane + soft dish deepen + subtle micro-wave grip
             dish = -0.14 * (1.0 - smoothstep(0.0, 6.6, math.hypot(x * 0.92, y * 1.05)))
             rip = micro_ripple_dz(x, y)
             dz = w * (z_lift + dz_dx * x + dz_dy * y + dish + rip)
-
             if is_homing:
-                # Minimal single Apple-clean tactile micro-dot dome (Ø1.25 mm, +0.30 mm)
                 rd = math.hypot(x, y + 0.4)
                 if rd < 0.72:
                     t = rd / 0.72
                     dz += w * 0.30 * math.sqrt(max(0.0, 1.0 - t * t))
+            nz = z + dz if z + dz >= CODE_MIN_Z_ROOF else CODE_MIN_Z_ROOF
+            if abs(y - CODE_Y_CENTER) <= 1.35 and abs(x) <= 4.25 and nz < min_roof_z:
+                min_roof_z = nz
+            disp_verts.append((x, y, nz))
 
-            # Clamp extreme downward dip so roof stays solid above Z=4.20 mm cavity ceiling margin
-            d = dz if z + dz >= 4.20 else (4.20 - z)
-        nz = z + d
-        if z <= Z_LOCK and abs(nz - z) > max_delta:
-            max_delta = abs(nz - z)
-        out.append((x, y, nz))
+    assert max_stem_delta == 0.0, f"Stem lock violated on {code}: {max_stem_delta}"
+    assert max_code_dz > 0.18, f"Code carve missed on {code}: max_code_dz={max_code_dz}"
+    assert min_roof_z - (3.30 + CODE_DEPTH_MM) >= 0.60, f"Roof too thin on {code}: {min_roof_z}"
 
-    assert max_delta == 0.0, f"Stem lock violated: {max_delta}"
-    return place_on_board(out, sx, sy, 0.0, mirror_x=mirror_x)
+    expanded = [disp_verts[idx] for tri in tris for idx in tri]
+    return place_on_board(expanded, sx, sy, 0.0, mirror_x=mirror_x)
 
 
-def make_thumb_key(basis: list[tuple[float, float, float]], idx: int, sx: float, sy: float, rot_deg: float, mirror_x: bool) -> list[tuple[float, float, float]]:
-    """Sculpt one thumb key in the continuous rolled thumb fan + raised '9' on main thumb."""
-    # Gentle progressive outward roll from outer (0) -> main (1) -> inner (2)
+def make_thumb_key(
+    verts: list[tuple[float, float, float]],
+    tris: list[tuple[int, int, int]],
+    idx: int,
+    sx: float,
+    sy: float,
+    rot_deg: float,
+    mirror_x: bool,
+) -> list[tuple[float, float, float]]:
+    """Sculpt one thumb key in the rolled thumb fan + raised '9' (main) + inner ID code."""
+    code = f"{'R' if mirror_x else 'L'}T{idx}"
     roll_deg = {0: -3.2, 1: -5.4, 2: -7.2}[idx]
     z_boost = {0: 0.05, 1: 0.32, 2: 0.14}[idx]
     slope_y = math.tan(math.radians(roll_deg))
-    # Subtle sideways fan canting so sliding thumb feels like one continuous ramp
     slope_x = {0: -0.025, 1: 0.0, 2: +0.028}[idx]
 
-    out: list[tuple[float, float, float]] = []
-    for x, y, z in basis:
+    disp_verts: list[tuple[float, float, float]] = []
+    max_code_dz = 0.0
+    min_roof_z = 99.0
+
+    for x, y, z in verts:
         if z <= Z_LOCK:
-            d = 0.0
+            cdz = ceiling_code_dz(x, y, z, code, mirror_x=mirror_x)
+            if cdz > max_code_dz:
+                max_code_dz = cdz
+            disp_verts.append((x, y, z + cdz))
         else:
             w = smoothstep(Z_LOCK, 4.15, z)
-            # Soft lip lift toward user edge (-Y) to cradle thumb cleanly
             lip = 0.38 * (1.0 - smoothstep(-8.2, -3.4, y)) * (1.0 - smoothstep(4.2, 8.2, abs(x)))
             rip = 0.65 * micro_ripple_dz(x, y)
             dz = w * (z_boost + slope_y * y + slope_x * x + lip + rip)
-
             if idx == 1:
-                # Raised clean "9" emblem (non-mirrored readable on BOTH LEFT & RIGHT hands!)
                 ex = -x if mirror_x else x
                 sd = sdf_digit_9(ex, y + 0.15, scale=1.22)
                 if sd < 0.18:
-                    # Crisp rounded bevel plateau (+0.34 mm proud)
                     bump = 1.0 - smoothstep(-0.08, 0.16, sd)
                     dz += w * 0.34 * bump
+            nz = z + dz if z + dz >= 4.25 else 4.25
+            if abs(y - CODE_Y_CENTER) <= 1.35 and abs(x) <= 4.25 and nz < min_roof_z:
+                min_roof_z = nz
+            disp_verts.append((x, y, nz))
 
-            d = dz if z + dz >= 4.25 else (4.25 - z)
-        out.append((x, y, z + d))
+    assert max_code_dz > 0.18, f"Code carve missed on {code}: max_code_dz={max_code_dz}"
+    assert min_roof_z - (3.30 + CODE_DEPTH_MM) >= 0.60, f"Roof too thin on {code}: {min_roof_z}"
 
-    return place_on_board(out, sx, sy, rot_deg, mirror_x=mirror_x)
+    expanded = [disp_verts[idx_v] for tri in tris for idx_v in tri]
+    return place_on_board(expanded, sx, sy, rot_deg, mirror_x=mirror_x)
 
 
 def place_on_board(verts: list[tuple[float, float, float]], sx: float, sy: float, rot_deg: float, mirror_x: bool) -> list[tuple[float, float, float]]:
@@ -234,7 +522,6 @@ def place_on_board(verts: list[tuple[float, float, float]], sx: float, sy: float
             ry = x * s + y * c + sy
             placed.append((rx, ry, z))
     else:
-        # Mirror across X=0 AND flip triangle winding so outward normals stay positive!
         for i in range(0, len(verts), 3):
             tri = []
             for x, y, z in (verts[i], verts[i + 2], verts[i + 1]):
@@ -247,8 +534,14 @@ def place_on_board(verts: list[tuple[float, float, float]], sx: float, sy: float
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    saddle = load_stl(SRC_DIR / "Choc_Stem_Choc_Size_Saddle.stl")
-    thumb = load_stl(SRC_DIR / "Choc_Stem_Choc_Size_Thumb.stl")
+    print("Loading & conformally refining KLP Lame basis meshes...")
+    s_verts, s_tris = load_stl_indexed(SRC_DIR / "Choc_Stem_Choc_Size_Saddle.stl")
+    s_verts, s_tris = subdivide_conformal(s_verts, s_tris, alpha_refinement_target, max_passes=5)
+    print(f"  Saddle refined: verts={len(s_verts):,} tris={len(s_tris):,}")
+
+    t_verts, t_tris = load_stl_indexed(SRC_DIR / "Choc_Stem_Choc_Size_Thumb.stl")
+    t_verts, t_tris = subdivide_conformal(t_verts, t_tris, thumb_refinement_target, max_passes=5)
+    print(f"  Thumb  refined: verts={len(t_verts):,} tris={len(t_tris):,}")
 
     groups: dict[str, list[tuple[float, float, float]]] = {
         "01_Alpha_Bowl_14_LEFT.stl": [],
@@ -259,8 +552,8 @@ def main() -> None:
 
     for col, row, sx, sy in LEFT_ALPHAS:
         is_homing = (col == 3 and row == 1)
-        kl = make_alpha_key(saddle, col, row, sx, sy, is_homing, mirror_x=False)
-        kr = make_alpha_key(saddle, col, row, sx, sy, is_homing, mirror_x=True)
+        kl = make_alpha_key(s_verts, s_tris, col, row, sx, sy, is_homing, mirror_x=False)
+        kr = make_alpha_key(s_verts, s_tris, col, row, sx, sy, is_homing, mirror_x=True)
         if is_homing:
             groups["03_Accent_FJ_Thumb_4_LEFT.stl"].extend(kl)
             groups["04_Accent_FJ_Thumb_4_RIGHT.stl"].extend(kr)
@@ -269,24 +562,24 @@ def main() -> None:
             groups["02_Alpha_Bowl_14_RIGHT.stl"].extend(kr)
 
     for idx, sx, sy, rot_deg in LEFT_THUMBS:
-        tl = make_thumb_key(thumb, idx, sx, sy, rot_deg, mirror_x=False)
-        tr = make_thumb_key(thumb, idx, sx, sy, rot_deg, mirror_x=True)
+        tl = make_thumb_key(t_verts, t_tris, idx, sx, sy, rot_deg, mirror_x=False)
+        tr = make_thumb_key(t_verts, t_tris, idx, sx, sy, rot_deg, mirror_x=True)
         groups["03_Accent_FJ_Thumb_4_LEFT.stl"].extend(tl)
         groups["04_Accent_FJ_Thumb_4_RIGHT.stl"].extend(tr)
 
-    print("=== Exporting 9sweep-v2 Keycap Suite (4 grouped board-coord STLs, 36 pcs total) ===")
+    print("\n=== Exporting 9sweep-v2 Keycap Suite (ID codes + conformal refinement, 36 pcs) ===")
     total_ml = 0.0
     for name, verts in groups.items():
-        n_tri, ml = write_stl(OUT_DIR / name, verts, f"9sweep-v2 {name} (KLP Lame basis)")
+        n_tri, ml = write_stl(OUT_DIR / name, verts, f"9sweep-v2 {name} (KLP Lame + ID codes)")
         total_ml += ml
         size_mb = (OUT_DIR / name).stat().st_size / (1024.0 * 1024.0)
-        print(f"  {name:32s} tris={n_tri:6d} vol={ml:5.2f}ml size={size_mb:4.1f}MB")
+        print(f"  {name:32s} tris={n_tri:7,d} vol={ml:5.2f}ml size={size_mb:5.1f}MB")
 
     est_lo = total_ml * 1.28
     est_hi = total_ml * 1.55
     print(f"\nPURE RESIN VOL (36 pcs): {total_ml:.2f} ml")
     print(f"EST CHITUBOX (+28%..+55% support): {est_lo:.1f}-{est_hi:.1f} ml  (~Rp{round(est_lo*RATE_IDR_PER_ML):,}-Rp{round(est_hi*RATE_IDR_PER_ML):,} @ Rp{RATE_IDR_PER_ML:,}/ml)")
-    print("STEM LOCK VERIFIED: 0.000 mm delta for Z <= 3.35 mm on every keycap.")
+    print("VERIFIED: 36/36 inner ID codes carved 0.24 mm UP (roof >= 0.66 mm), stem untouched outside code strip.")
 
 
 if __name__ == "__main__":

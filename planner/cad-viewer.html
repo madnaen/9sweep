@@ -193,10 +193,10 @@
     { key: "9sweep_foot_L2_tall.stl", group: "case", label: "Kaki Lipat L2 Tinggi (U-frame)", sub: "x4 | 10.0x11.7x2.6 mm | pin 1.75 mm", col: "#e85d1a", isCase: true },
     { key: "9sweep_mcu_cover_LEFT.stl", group: "case", label: "MCU + TRRS Cover LEFT", sub: "x1 | Apple clean + logo 9 timbul pojok kanan atas", col: "#8b95a5", isCase: true },
     { key: "9sweep_mcu_cover_RIGHT.stl", group: "case", label: "MCU + TRRS Cover RIGHT", sub: "x1 | Apple clean + logo 9 timbul pojok kanan atas", col: "#8b95a5", isCase: true },
-    { key: "v2_accent_LEFT.stl", group: "custom", label: "v2 Accent LEFT (F + Thumb Fan + 9)", sub: "4 pcs | Dot F + thumb roll + 9 timbul + ripple", col: "#e85d1a" },
-    { key: "v2_accent_RIGHT.stl", group: "custom", label: "v2 Accent RIGHT (J + Thumb Fan + 9)", sub: "4 pcs | Dot J + 9 non-mirror + ripple 12K", col: "#e85d1a" },
-    { key: "v2_alpha_LEFT.stl", group: "custom", label: "v2 Alpha Bowl LEFT (14 pcs)", sub: "14 pcs | Spherical bowl unik per tombol", col: "#f0ece3" },
-    { key: "v2_alpha_RIGHT.stl", group: "custom", label: "v2 Alpha Bowl RIGHT (14 pcs)", sub: "14 pcs | Mirror canting Dactyl-style", col: "#f0ece3" },
+    { key: "v2_accent_LEFT.stl", group: "custom", label: "v2 Accent LEFT (F + Thumb Fan + 9)", sub: "4 pcs | Kode dalam L31/LT0..2 + 9 timbul halus", col: "#e85d1a" },
+    { key: "v2_accent_RIGHT.stl", group: "custom", label: "v2 Accent RIGHT (J + Thumb Fan + 9)", sub: "4 pcs | Kode dalam R31/RT0..2 + 9 non-mirror", col: "#e85d1a" },
+    { key: "v2_alpha_LEFT.stl", group: "custom", label: "v2 Alpha Bowl LEFT (14 pcs)", sub: "14 pcs | Spherical bowl + kode L00..L42", col: "#f0ece3" },
+    { key: "v2_alpha_RIGHT.stl", group: "custom", label: "v2 Alpha Bowl RIGHT (14 pcs)", sub: "14 pcs | Mirror bowl + kode R00..R42", col: "#f0ece3" },
     { key: "06_Thumb_Main_Chevron_x2.stl", group: "custom", label: "v1 Thumb Main Chevron", sub: "x2 | Versi lama (fallback)", col: "#e85d1a" },
     { key: "03_R1_Homing_FJ_x2.stl", group: "custom", label: "03_R1_Homing_FJ", sub: "x2 | F & J + titik taktil", col: "#e85d1a" },
     { key: "05_Thumb_Outer_x4.stl", group: "custom", label: "05_Thumb_Outer", sub: "x4 | Thumb roll + dash deboss", col: "#e85d1a" },
@@ -233,7 +233,8 @@
 - 04_Accent_FJ_Thumb_4_RIGHT.stl : 1 set (4 pcs, warna aksen)
 
 Bahan: ABS (atau Hard Tough Resin 12K)
-Estimasi volume murni 20.93 ml (~27-32 ml termasuk support).
+Estimasi volume murni 20.88 ml (~27-32 ml termasuk support).
+Setiap keycap memiliki kode identitas cekung di langit-langit dalam (L00..L42, R00..R42, LT0..RT2).
 Mohon support tidak menempel di bagian dalam kaki stem Choc v1 dan jangan ubah skala.
 Boleh bantu screenshot estimasi total ml di Chitubox dan biayanya ya kak? Terima kasih.`;
 
@@ -328,49 +329,100 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
     const dv = new DataView(buf), nTri = dv.getUint32(80, true), data = new Float32Array(nTri * 18);
     let minx=1e9,miny=1e9,minz=1e9,maxx=-1e9,maxy=-1e9,maxz=-1e9,vol6=0,off=84,out=0;
     const fNormals = new Float32Array(nTri * 3);
-    const vBuckets = new Map();
-    const keyOf = (x,y,z) => `${Math.round(x*1000)},${Math.round(y*1000)},${Math.round(z*1000)}`;
+    const nVerts = nTri * 3;
+    const vUid = new Int32Array(nVerts);
+
+    // Fast typed-array spatial hash for unique vertices (zero string allocations, smooths 1M+ tris!)
+    let hashCap = 1024;
+    const targetCap = Math.ceil(nTri * 1.45);
+    while (hashCap < targetCap) hashCap <<= 1;
+    const hashMask = hashCap - 1;
+    const hHead = new Int32Array(hashCap); hHead.fill(-1);
+    const maxUniq = Math.max(1024, Math.ceil(nTri * 0.65) + 64);
+    let uCap = maxUniq;
+    let uNext = new Int32Array(uCap);
+    let uQx = new Int32Array(uCap), uQy = new Int32Array(uCap), uQz = new Int32Array(uCap);
+    let uCount = 0;
+
+    function growUniq() {
+      const nc = uCap << 1;
+      const nn = new Int32Array(nc); nn.set(uNext); uNext = nn;
+      const nx = new Int32Array(nc); nx.set(uQx); uQx = nx;
+      const ny = new Int32Array(nc); ny.set(uQy); uQy = ny;
+      const nz = new Int32Array(nc); nz.set(uQz); uQz = nz;
+      uCap = nc;
+    }
+
+    function internVert(x, y, z) {
+      const qx = Math.round(x * 200), qy = Math.round(y * 200), qz = Math.round(z * 200);
+      const h = (Math.imul(qx, 73856093) ^ Math.imul(qy, 19349663) ^ Math.imul(qz, 83492791)) & hashMask;
+      let id = hHead[h];
+      while (id !== -1) {
+        if (uQx[id] === qx && uQy[id] === qy && uQz[id] === qz) return id;
+        id = uNext[id];
+      }
+      if (uCount >= uCap) growUniq();
+      id = uCount++;
+      uQx[id] = qx; uQy[id] = qy; uQz[id] = qz;
+      uNext[id] = hHead[h];
+      hHead[h] = id;
+      return id;
+    }
+
     for (let i=0;i<nTri;i++) {
       const ax=dv.getFloat32(off+12,true),ay=dv.getFloat32(off+16,true),az=dv.getFloat32(off+20,true);
       const bx=dv.getFloat32(off+24,true),by=dv.getFloat32(off+28,true),bz=dv.getFloat32(off+32,true);
       const cx=dv.getFloat32(off+36,true),cy=dv.getFloat32(off+40,true),cz=dv.getFloat32(off+44,true);
       off+=50;
-      const n = norm3(cross3([bx-ax,by-ay,bz-az],[cx-ax,cy-ay,cz-az]));
-      fNormals[i*3]=n[0]; fNormals[i*3+1]=n[1]; fNormals[i*3+2]=n[2];
+      const ux=bx-ax, uy=by-ay, uz=bz-az, vx=cx-ax, vy=cy-ay, vz=cz-az;
+      let nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
+      const nl=Math.hypot(nx,ny,nz)||1; nx/=nl; ny/=nl; nz/=nl;
+      fNormals[i*3]=nx; fNormals[i*3+1]=ny; fNormals[i*3+2]=nz;
       vol6 += ax*(by*cz-bz*cy)+bx*(cy*az-cz*ay)+cx*(ay*bz-az*by);
       if(ax<minx)minx=ax;if(ax>maxx)maxx=ax;if(bx<minx)minx=bx;if(bx>maxx)maxx=bx;if(cx<minx)minx=cx;if(cx>maxx)maxx=cx;
       if(ay<miny)miny=ay;if(ay>maxy)maxy=ay;if(by<miny)miny=by;if(by>maxy)maxy=by;if(cy<miny)miny=cy;if(cy>maxy)maxy=cy;
       if(az<minz)minz=az;if(az>maxz)maxz=az;if(bz<minz)minz=bz;if(bz>maxz)maxz=bz;if(cz<minz)minz=cz;if(cz>maxz)maxz=cz;
-      const verts = [[ax,ay,az],[bx,by,bz],[cx,cy,cz]];
-      for (let k=0;k<3;k++) {
-        const v=verts[k];
-        if (nTri <= 120000) {
-          const bk=keyOf(v[0],v[1],v[2]);
-          let arr = vBuckets.get(bk);
-          if (!arr) { arr = []; vBuckets.set(bk, arr); }
-          arr.push(i);
-        }
-        data[out++]=v[0];data[out++]=v[1];data[out++]=v[2];data[out++]=n[0];data[out++]=n[1];data[out++]=n[2];
-      }
+      const vi = i*3;
+      vUid[vi] = internVert(ax,ay,az);
+      vUid[vi+1] = internVert(bx,by,bz);
+      vUid[vi+2] = internVert(cx,cy,cz);
+      data[out++]=ax;data[out++]=ay;data[out++]=az;data[out++]=nx;data[out++]=ny;data[out++]=nz;
+      data[out++]=bx;data[out++]=by;data[out++]=bz;data[out++]=nx;data[out++]=ny;data[out++]=nz;
+      data[out++]=cx;data[out++]=cy;data[out++]=cz;data[out++]=nx;data[out++]=ny;data[out++]=nz;
     }
-    // Smooth crease normals only for <= 120k triangles so massive 494k-tri bowl plates load instantaneously!
-    if (nTri <= 120000) {
-      const COS_CREASE = Math.cos(38 * Math.PI / 180);
-      for (let i=0;i<nTri;i++) {
-        const fnx=fNormals[i*3], fny=fNormals[i*3+1], fnz=fNormals[i*3+2];
-        for (let k=0;k<3;k++) {
-          const base = (i*3 + k)*6;
-          const arr = vBuckets.get(keyOf(data[base], data[base+1], data[base+2]));
-          if (!arr || arr.length <= 1) continue;
-          let sx=0, sy=0, sz=0;
-          for (let j=0;j<arr.length;j++) {
-            const ti = arr[j]*3;
-            const nx=fNormals[ti], ny=fNormals[ti+1], nz=fNormals[ti+2];
-            if (fnx*nx + fny*ny + fnz*nz >= COS_CREASE) { sx+=nx; sy+=ny; sz+=nz; }
-          }
-          const sn = norm3([sx, sy, sz]);
-          data[base+3]=sn[0]; data[base+4]=sn[1]; data[base+5]=sn[2];
+
+    // Build compact CSR adjacency table: unique vertex -> incident triangles
+    const vCounts = new Int32Array(uCount);
+    for (let k=0;k<nVerts;k++) vCounts[vUid[k]]++;
+    const vOff = new Int32Array(uCount + 1);
+    for (let u=0;u<uCount;u++) vOff[u+1] = vOff[u] + vCounts[u];
+    const vCursor = new Int32Array(vOff);
+    const vTris = new Int32Array(nVerts);
+    for (let i=0;i<nTri;i++) {
+      const vi = i*3;
+      vTris[vCursor[vUid[vi]]++] = i;
+      vTris[vCursor[vUid[vi+1]]++] = i;
+      vTris[vCursor[vUid[vi+2]]++] = i;
+    }
+
+    // Crease-aware smooth normals (38 deg threshold) across ALL mesh sizes
+    const COS_CREASE = Math.cos(38 * Math.PI / 180);
+    for (let i=0;i<nTri;i++) {
+      const fnx=fNormals[i*3], fny=fNormals[i*3+1], fnz=fNormals[i*3+2];
+      const vi = i*3;
+      for (let k=0;k<3;k++) {
+        const u = vUid[vi+k];
+        const s0 = vOff[u], s1 = vOff[u+1];
+        if (s1 - s0 <= 1) continue;
+        let sx=0, sy=0, sz=0;
+        for (let p=s0;p<s1;p++) {
+          const ti = vTris[p]*3;
+          const nx=fNormals[ti], ny=fNormals[ti+1], nz=fNormals[ti+2];
+          if (fnx*nx + fny*ny + fnz*nz >= COS_CREASE) { sx+=nx; sy+=ny; sz+=nz; }
         }
+        const sl = Math.hypot(sx,sy,sz)||1;
+        const base = (vi+k)*6;
+        data[base+3]=sx/sl; data[base+4]=sy/sl; data[base+5]=sz/sl;
       }
     }
     const cx0=recenter?(minx+maxx)/2:0,cy0=recenter?(miny+maxy)/2:0,cz0=recenter?(minz+maxz)/2:0;
