@@ -95,7 +95,7 @@ def make_round_puck(cx: float, cy: float, r: float = PUCK_R) -> cq.Shape:
         .circle(r)
         .extrude(SKIRT_H)
         .edges("<Z")
-        .chamfer(0.5)
+        .fillet(0.90)
     )
     recess = (
         cq.Workplane("XY")
@@ -119,9 +119,9 @@ def make_single_back_bay(cx: float) -> cq.Shape:
         .rect(BAY_W, body_len)
         .extrude(SKIRT_H)
         .edges("|Z")
-        .fillet(1.8)
+        .fillet(3.2)
         .edges("<Z")
-        .chamfer(0.45)
+        .fillet(0.90)
     )
 
     # Recessed fold-flat pocket (ceiling Z=-3.20 leaves 1.20 mm solid floor to PCB cavity)
@@ -216,7 +216,7 @@ def make_foot_l1() -> cq.Shape:
         .circle(LEG_HUB_R)
         .extrude(L1_W)
     )
-    foot = arm.union(hub).edges("<Y and |Z").fillet(0.9)
+    foot = arm.union(hub).edges("<Y and |Z").fillet(1.4)
 
     for gy in (-L1_LEN + 1.2,):
         groove = (
@@ -266,7 +266,7 @@ def make_foot_l2() -> cq.Shape:
         .rect(L2_INNER_W, cut_len)
         .extrude(LEG_THICK * 2.0)
     )
-    foot = foot.cut(u_cut).edges("<Y and |Z").fillet(1.1)
+    foot = foot.cut(u_cut).edges("<Y and |Z").fillet(1.8)
 
     for gy in (-L2_LEN + 1.2,):
         groove = (
@@ -407,7 +407,7 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
     z_base = 3.80
     wall = 1.25
 
-    # 1. Exact case-matched planform block (tall enough for continuous spline sweep)
+    # 1. Apple-proportioned planform (R=3.8 mm on 21.6 mm width = ~17.6% Magic Trackpad ratio!)
     block = (
         cq.Workplane("XY")
         .workplane(offset=z_base)
@@ -415,7 +415,7 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
         .rect(outer_w, outer_l)
         .extrude(9.0)
         .edges("|Z")
-        .fillet(2.0)
+        .fillet(3.8)
     )
 
     # 2. One continuous sweeping side profile in YZ:
@@ -443,7 +443,8 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
     )
 
     outer = block.intersect(profile_solid)
-    outer = outer.edges(">Z").fillet(1.4)
+    # Generous continuous Apple-style cushion crown roll-off (eliminates hard 90 deg shoulders!)
+    outer = outer.edges(">Z").fillet(2.6)
 
     # 3. Matching hollow interior following the exact same continuous roof curve (ceiling >= 7.55 over MJ-4PP-9!)
     inner_block = (
@@ -507,7 +508,7 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
     )
     cover = cover.union(collar_outer.cut(collar_inner)).union(lip_outer.cut(lip_inner))
 
-    # 5a. Precision closed USB-C stadium/pill cutout (9.80 x 4.00 mm) at rear (+Y=-53.8, Z=9.00)
+    # 5a. Precision closed USB-C stadium/pill cutout (9.80 x 4.00 mm) + MacBook-style subtle lead-in flare!
     usbc_cut = (
         cq.Workplane("XZ")
         .workplane(offset=-(y_rear - 3.5))
@@ -515,7 +516,14 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
         .slot2D(9.80, 4.00)
         .extrude(-6.0)
     )
-    cover = cover.cut(usbc_cut)
+    usbc_flare = (
+        cq.Workplane("XZ")
+        .workplane(offset=-(y_rear - 0.55))
+        .center(cx, 9.00)
+        .slot2D(10.80, 4.90)
+        .extrude(-1.6)
+    )
+    cover = cover.cut(usbc_cut).cut(usbc_flare)
 
     # 5b. Precision TRRS 3.5 mm jack side cutout on +X right flank (clears full 6.0x5.0 mm MJ-4PP-9 body!)
     trrs_side_cut = (
