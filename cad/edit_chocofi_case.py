@@ -359,53 +359,72 @@ def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
     return edited
 
 
-def build_mcu_cover(is_right: bool) -> cq.Shape:
-    """Minimalist low-profile sculpted hood for the Chocofi MCU bay.
+def _shield_pts(cx: float, cy: float, scale_x: float, scale_y: float, y_shift: float = 0.0) -> list[tuple[float, float]]:
+    """8-point tapered geometric shield polygon echoing Chocofi + KLP Lame curves."""
+    raw = [
+        (-7.8, 20.6),
+        (7.8, 20.6),
+        (10.9, 17.0),
+        (10.4, -11.5),
+        (6.4, -20.8),
+        (-6.4, -20.8),
+        (-10.4, -11.5),
+        (-10.9, 17.0),
+    ]
+    return [(cx + x * scale_x, cy + y * scale_y + y_shift) for x, y in raw]
 
-    Height math (verified against real hardware stack from PCB top Z=1.40):
-      PowerPro 401230 (4.0 mm) + clearance (0.4 mm) + SuperMini PCB (1.6 mm) + USB-C (3.2 mm)
-      = 9.2 mm above PCB (Z=10.60, 6.80 mm above top deck Z=3.80).
-      With 1.2 mm roof wall -> outer height 8.00 mm above deck (Z=11.80, BELOW keycaps ~12.6 mm!).
+
+def build_mcu_cover(is_right: bool) -> cq.Shape:
+    """Sculpted geometric shield hood for the Chocofi MCU bay (non-boxy, zero holes).
+
+    Matches the organic tapered lines of Chocofi + KLP Lame keycaps using a
+    B-Rep loft from an 8-point tapered shield base (Z=3.80) up to a smaller
+    sculpted crest (Z=11.80, 8.0 mm above deck -> still below keycaps ~12.6 mm!).
+    Features a solid RAISED emboss ("9" / bar / "SWEEP") so nothing looks hollow.
     """
     cx = 178.15
     cy = -74.9
-    outer_w = 21.2   # tight clean fit over 20.06 mm MCU bay opening (was chunky 22.8 mm)
-    outer_h = 41.2   # Y=[-95.5, -54.3]
     z_base = 3.80
-    cover_h = 8.00   # 1.2 mm lower than old 9.2 mm brick; sits BELOW Choc keycaps!
-    wall = 1.20
+    cover_h = 8.00   # Z=11.80 outer top; leaves 6.80 mm clean height inside for 401230 + SuperMini + USB-C
 
-    # Sleek low-profile hood with smooth rounded crown (fillet >Z softens the shoebox look)
+    base_pts = _shield_pts(cx, cy, 1.00, 1.00, 0.0)
+    top_pts = _shield_pts(cx, cy, 0.77, 0.86, 0.6)
+
     outer = (
         cq.Workplane("XY")
         .workplane(offset=z_base)
-        .center(cx, cy)
-        .rect(outer_w, outer_h)
-        .extrude(cover_h)
-        .edges("|Z")
-        .fillet(1.8)
-        .edges(">Z")
-        .fillet(1.6)
+        .polyline(base_pts)
+        .close()
+        .workplane(offset=cover_h)
+        .polyline(top_pts)
+        .close()
+        .loft(combine=True, ruled=True)
     )
+    # Soften horizontal crest rim and side ridges gently without losing geometric facets
+    outer = outer.edges(">Z").fillet(0.65)
 
+    # Tapered hollow interior matching outer slope (min wall >= 1.35 mm, ceiling Z=10.60)
+    in_base_pts = _shield_pts(cx, cy, 0.85, 0.90, 0.0)
+    in_top_pts = _shield_pts(cx, cy, 0.64, 0.76, 0.6)
     inner = (
         cq.Workplane("XY")
         .workplane(offset=z_base - 0.5)
-        .center(cx, cy)
-        .rect(outer_w - 2.0 * wall, outer_h - 2.0 * wall)
-        .extrude(cover_h - wall + 0.5)
-        .edges("|Z")
-        .fillet(0.9)
+        .polyline(in_base_pts)
+        .close()
+        .workplane(offset=(cover_h - 1.20) + 0.5)
+        .polyline(in_top_pts)
+        .close()
+        .loft(combine=True, ruled=True)
     )
     cover = outer.cut(inner)
 
-    # Monolithic underside collar + tapered snap skirt (fuses into solids=1)
+    # Monolithic underside collar + tapered snap skirt (fuses into solids=1, fits X=[168.12, 188.18])
     collar_outer = (
         cq.Workplane("XY")
         .workplane(offset=z_base)
         .center(cx, -75.0)
         .rect(20.1, 34.0)
-        .extrude(0.9)
+        .extrude(0.95)
         .edges("|Z")
         .fillet(0.8)
     )
@@ -414,7 +433,7 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
         .workplane(offset=z_base - 0.1)
         .center(cx, -75.0)
         .rect(17.5, 34.4)
-        .extrude(1.1)
+        .extrude(1.15)
     )
     lip_outer = (
         cq.Workplane("XY")
@@ -434,12 +453,12 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
     )
     cover = cover.union(collar_outer.cut(collar_inner)).union(lip_outer.cut(lip_inner))
 
-    # Full clean wide arch opening for USB-C plug at +Y end
+    # Wide rounded USB-C plug arch opening through the rear (+Y) sloped face
     usbc_cut = (
         cq.Workplane("XY")
         .workplane(offset=z_base - 0.5)
-        .center(cx, cy + outer_h * 0.5 - 0.8)
-        .rect(13.6, 5.0)
+        .center(cx, cy + 19.6)
+        .rect(13.6, 6.2)
         .extrude(6.8)
         .edges("|Y and >Z")
         .fillet(2.2)
@@ -457,51 +476,39 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
         )
         cover = cover.cut(slot)
 
-    # Two minimal clean parallel status/BLE hairline slots tucked on the lower third
-    for sy in (-85.5, -88.7):
-        slot_top = (
-            cq.Workplane("XY")
-            .workplane(offset=z_base + cover_h - wall - 0.4)
-            .center(cx, sy)
-            .rect(11.6, 1.05)
-            .extrude(wall + 1.0)
-            .edges("|Z")
-            .fillet(0.45)
-        )
-        cover = cover.cut(slot_top)
-
     cover_shape = cover.val()
     txt_cx = cx
     if is_right:
         cover_shape = cq.Workplane(obj=cover_shape).mirror("YZ", basePointVector=(0.0, 0.0, 0.0)).val()
         txt_cx = -cx
 
-    # Iconic boutique mark: large bold "9" stacked above crisp "SWEEP" (0.42 mm deboss, leaves 0.78 mm solid roof)
+    # Solid RAISED emboss ("9" / thin divider / "SWEEP") fused onto roof (starts 0.15 mm inside crest!)
     mark_9 = (
         cq.Workplane("XY")
-        .workplane(offset=z_base + cover_h - 0.42)
-        .center(txt_cx, -65.5)
-        .text("9", fontsize=11.5, distance=0.8, font="Arial", kind="bold", halign="center", valign="center")
+        .workplane(offset=z_base + cover_h - 0.15)
+        .center(txt_cx, -67.8)
+        .text("9", fontsize=11.0, distance=0.70, font="Arial", kind="bold", halign="center", valign="center")
     ).val()
-    cover_shape = cover_shape.cut(mark_9)
-
     mark_bar = (
         cq.Workplane("XY")
-        .workplane(offset=z_base + cover_h - 0.36)
-        .center(txt_cx, -72.8)
-        .rect(8.6, 0.55)
-        .extrude(0.6)
+        .workplane(offset=z_base + cover_h - 0.15)
+        .center(txt_cx, -75.2)
+        .rect(7.6, 0.65)
+        .extrude(0.57)
     ).val()
-    cover_shape = cover_shape.cut(mark_bar)
-
     mark_sweep = (
         cq.Workplane("XY")
-        .workplane(offset=z_base + cover_h - 0.40)
-        .center(txt_cx, -76.5)
-        .text("SWEEP", fontsize=3.4, distance=0.8, font="Arial", kind="bold", halign="center", valign="center")
+        .workplane(offset=z_base + cover_h - 0.15)
+        .center(txt_cx, -79.2)
+        .text("SWEEP", fontsize=3.1, distance=0.63, font="Arial", kind="bold", halign="center", valign="center")
     ).val()
-    cover_shape = cover_shape.cut(mark_sweep)
 
+    cover_shape = (
+        cq.Workplane(obj=cover_shape)
+        .union(cq.Workplane(obj=mark_9))
+        .union(cq.Workplane(obj=mark_bar))
+        .union(cq.Workplane(obj=mark_sweep))
+    ).val()
     return cover_shape
 
 
