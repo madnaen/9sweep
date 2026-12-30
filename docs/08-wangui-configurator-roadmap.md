@@ -74,7 +74,23 @@ Bisa banget dibuat **tanpa nunggu custom USB/BLE protocol**, langsung jalan dari
 
 ---
 
-## 5. Urutan Pengerjaan yang Disarankan
+## 5. Updater Firmware 1-Klik (`UF2` via GitHub Releases)
+
+**Bisa banget dan sangat aman**, karena `nRF52840 SuperMini / Pro Micro` memakai **UF2 mass-storage bootloader**:
+
+1. **Build Otomatis di GitHub Actions:** setiap rilis di `madnaen/9sweep` mem-build `9sweep_left.uf2`, `9sweep_right.uf2`, dan `settings_reset.uf2` ke **GitHub Releases** lengkap dengan checksum `SHA-256`.
+2. **Alur 1-Klik di `9sweep GUI`:**
+   - Cek & unduh versi firmware terbaru (verifikasi `SHA-256`).
+   - Panduan layar singkat: colok USB-C -> double-tap tombol `RST` (atau tekan `FN + BOOT`).
+   - Deteksi otomatis drive bootloader (`NICENANO` / UF2 mount) lalu salin file `.uf2` yang sesuai (`LEFT` atau `RIGHT`).
+   - Tombol **Recovery (`settings_reset.uf2`)** tersedia kalau kedua sisi split gagal *pair* Bluetooth.
+3. **Catatan jujur batas hardware:**
+   - Update firmware tetap lewat **kabel USB-C** (bootloader UF2 bawaan tidak mendukung OTA firmware lewat Bluetooth secara default).
+   - Perubahan **keymap harian tanpa flash ulang** nantinya bisa memanfaatkan **ZMK Studio** (live edit via USB/BLE) sambil tetap menyimpan *backup* `.keymap` di Git.
+
+---
+
+## 6. Urutan Pengerjaan yang Disarankan
 
 1. **Selesaikan dulu hardware + `firmware/zmk-config/`:** pastikan 36 tombol & BLE berfungsi normal di keyboard fisik.
 2. **Tentukan format schema keymap tunggal** (misal `keymap.json`) yang dipakai bersama oleh web planner, Kara `.kr`, dan generator `.keymap` ZMK.
@@ -87,7 +103,7 @@ Bisa banget dibuat **tanpa nunggu custom USB/BLE protocol**, langsung jalan dari
 
 ---
 
-## 6. Catatan Terkait
+## 7. Catatan Terkait
 
 - Repo utama: `https://github.com/madnaen/9sweep`
 - Referensi layer saat ini: `planner/plan.json` dan `docs/04-database-schema.md`
