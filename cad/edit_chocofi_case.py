@@ -341,11 +341,8 @@ def build_bottom(base_left: cq.Shape, is_right: bool) -> cq.Shape:
 
 
 def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
-    """Edit top.step directly while preserving ALL 18 switch cutouts (13.9x13.9 mm).
-
-    Also cleanly closes the unused wireless TRRS jack cutout (X=188..190.7, Y=-104..-95)
-    and the open front deck triangle ahead of the MCU cover (Y=-110..-95) flush with
-    top.step's deck (Z=1.60..3.80) and outer top bevel.
+    """Edit top.step directly while preserving ALL 18 switch cutouts (13.9x13.9 mm)
+    AND the full upstream TRRS jack cutout (MJ-4PP-9) + ResetSW bay for true hybrid builds.
     """
     # Micro registration ribs framing the exact straight flanks of the 21.6 mm MCU visor (X=[167.35, 188.95])
     rail_l = (
@@ -367,40 +364,7 @@ def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
         .fillet(0.3)
     )
 
-    # Flush wireless deck infill pulled back to Y=-96.5 to give ResetSW (179.5..186.0, -93.85) clean clearance!
-    infill_pts = [
-        (168.1, -96.5),
-        (189.9, -96.5),
-        (189.9, -110.2),
-        (184.0, -110.2),
-        (168.1, -101.2),
-    ]
-    front_fill = (
-        cq.Workplane("XY")
-        .workplane(offset=1.60)
-        .polyline(infill_pts)
-        .close()
-        .extrude(2.20)
-    )
-
-    # Flush outer wall plug for the TRRS jack cutout (clear of ResetSW at X<=186.0!)
-    trrs_plug = (
-        cq.Workplane("XY")
-        .workplane(offset=1.50)
-        .center(189.55, -99.8)
-        .rect(2.38, 10.0)
-        .extrude(2.30)
-        .edges(">X and >Z")
-        .chamfer(0.90)
-    )
-
-    edited = (
-        cq.Workplane(obj=top_left)
-        .union(rail_l)
-        .union(rail_r)
-        .union(front_fill)
-        .union(trrs_plug)
-    ).val()
+    edited = cq.Workplane(obj=top_left).union(rail_l).union(rail_r).val()
     if is_right:
         edited = cq.Workplane(obj=edited).mirror("YZ", basePointVector=(0.0, 0.0, 0.0)).val()
     return edited
@@ -523,15 +487,18 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
     )
     cover = cover.union(collar_outer.cut(collar_inner)).union(lip_outer.cut(lip_inner))
 
-    # 5. Generous rounded USB-C plug arch opening flush at rear (+Y) face (Z=3.30..11.00, W=14.0 mm)
+    # 5. Precision closed USB-C stadium/pill cutout (9.80 x 4.00 mm, R=1.95 mm)
+    #    Centered at (X=cx, Z=9.00) -> matches SuperMini nRF52840 above PowerPro 401230 (4 mm LiPo):
+    #    PCB top 1.40 + 4.00 LiPo + 0.40 gap + 1.60 MCU PCB = 7.40; USB-C shell 7.40..10.56 (center 8.98).
+    usbc_w = 9.80
+    usbc_h = 4.00
+    usbc_zc = 9.00
     usbc_cut = (
-        cq.Workplane("XY")
-        .workplane(offset=z_base - 0.5)
-        .center(cx, y_rear - 0.5)
-        .rect(14.0, 5.4)
-        .extrude(7.7)
-        .edges("|Y and >Z")
-        .fillet(2.4)
+        cq.Workplane("XZ")
+        .workplane(offset=-(y_rear - 3.5))  # XZ normal is -Y -> start inside at Y=-57.3, extrude toward +Y past -53.8
+        .center(cx, usbc_zc)
+        .slot2D(usbc_w, usbc_h)
+        .extrude(-6.0)
     )
     cover = cover.cut(usbc_cut)
 
