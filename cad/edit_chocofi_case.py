@@ -390,7 +390,10 @@ def build_bottom(base_left: cq.Shape, is_right: bool) -> cq.Shape:
     edited = edited_wp.val()
 
     # Mirror entire LEFT geometry to RIGHT before debossing text so it reads cleanly on both!
-    deboss_cx, deboss_cy = 136.0, -90.0
+    # Visually centered on the bottom plate's area-weighted centroid (136.5, -85.1):
+    # "9sweep" sits at Y=-81.8 and URL at Y=-88.6 (block center ~ -85.1, balanced between
+    # the rear hinges at Y=-67.8 and the front middle puck at Y=-108.5).
+    deboss_cx, deboss_cy = 136.5, -81.8
     if is_right:
         edited = cq.Workplane(obj=edited).mirror("YZ", basePointVector=(0.0, 0.0, 0.0)).val()
         deboss_cx = -deboss_cx
