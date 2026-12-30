@@ -8,9 +8,9 @@ Semua preset sudah memakai **Continuous Spherical Bowl** (kalibrasi tilt `0 / 3.
 
 | Preset | Lokasi STL | Alpha Surface | `T0` (Luar) | `T1` (Utama) | `T2` (Dalam) | Resin Murni |
 |---|---|---|---|---|---|---:|
-| **`clean`** *(rekomendasi harian)* | `variants/clean/` (4 plate lengkap) | Polos mulus (tanpa ripple) | Dash cekung `-0.26 mm` | **`9` cekung `-0.28 mm`** | Dash cekung `-0.26 mm` | `20.86 ml` |
-| **`tactile`** *(paling beda tiap jempol)* | `variants/tactile/` (accent plates)* | Ripple tipis `0.028 mm` | Dash cekung `-0.26 mm` | **`9` cekung `-0.28 mm`** | Chevron cekung `-0.28 mm` | `~20.87 ml` |
-| **`signature`** *(default folder ini)* | `./` (4 plate lengkap) | Ripple `0.055 mm` | Polos | **`9` timbul `+0.34 mm`** | Polos | `20.88 ml` |
+| **`clean`** *(rekomendasi harian)* | `variants/clean/` (4 plate lengkap) | Polos mulus (tanpa ripple) | Dash cekung `-0.26 mm` | **`9` cekung `-0.28 mm`** | Dash cekung `-0.26 mm` | `27.02 ml` |
+| **`tactile`** *(paling beda tiap jempol)* | `variants/tactile/` (accent plates)* | Ripple tipis `0.028 mm` | Dash cekung `-0.26 mm` | **`9` cekung `-0.28 mm`** | Chevron cekung `-0.28 mm` | `~27.03 ml` |
+| **`signature`** *(default folder ini)* | `./` (4 plate lengkap) | Ripple `0.055 mm` | Polos | **`9` timbul `+0.34 mm`** | Polos | `27.04 ml` |
 
 *\*Plate alpha `tactile` (`ripple 0.028 mm`) bisa langsung di-generate lewat CLI di bawah tanpa bikin repo penuh duplikat file besar.*
 
@@ -59,6 +59,6 @@ Kode diukir **cekung `0.24 mm` ke atas** di strip belakang langit-langit dalam (
 | `03_Accent_FJ_Thumb_4_LEFT.stl` | 4 pcs (1 plate) | Aksen (Vermilion / Slate) | `L31` dot + `LT0..LT2` (`LT1` = `9`) |
 | `04_Accent_FJ_Thumb_4_RIGHT.stl` | 4 pcs (1 plate) | Aksen (Vermilion / Slate) | `R31` dot + `RT0..RT2` (`RT1` = `9`) |
 
-- **Volume resin murni:** `20.86 - 20.88 ml`
-- **Estimasi Chitubox (+28%..+55% support):** `26.7-32.4 ml` (`~Rp93.500 - Rp113.300` @ Rp3.500/ml)
+- **Volume resin murni:** `27.02 - 27.04 ml`
+- **Estimasi Chitubox (+28%..+55% support):** `34.6-41.9 ml` (`~Rp121.000 - Rp146.700` @ Rp3.500/ml)
 - **Catatan seller:** Jangan ubah skala dan jangan taruh support di dalam kaki stem Choc v1 maupun area teks kode langit-langit dalam. Boleh di-rotate `35-45°` di slicer untuk hasil permukaan paling halus.

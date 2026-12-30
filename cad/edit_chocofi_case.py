@@ -415,6 +415,39 @@ def build_bottom(base_left: cq.Shape, is_right: bool) -> cq.Shape:
     ).mirror("YZ", basePointVector=(deboss_cx, deboss_cy - 6.8, 0.0)).val()
     edited = edited.cut(url_cut)
 
+    # Split easter egg in Morse code right below the URL (Y = -94.0, 0.42 mm deboss -> 0.58 mm floor):
+    #   LEFT  = "3" (...--)   |   RIGHT = "6" (-....)   -> together "36" (36 keys!)
+    morse_seq = "-...." if is_right else "...--"
+    dot_d = 1.15
+    dash_w = 3.20
+    gap = 1.35
+    total_w = sum(dot_d if ch == "." else dash_w for ch in morse_seq) + gap * (len(morse_seq) - 1)
+    morse_y = deboss_cy - 12.2  # -94.0
+    cursor = -total_w * 0.5
+    for ch in morse_seq:
+        w = dot_d if ch == "." else dash_w
+        cx_sym = cursor + w * 0.5
+        if ch == ".":
+            sym = (
+                cq.Workplane("XY")
+                .workplane(offset=Z_BOT_OUTER - 0.1)
+                .center(deboss_cx + cx_sym, morse_y)
+                .circle(dot_d * 0.5)
+                .extrude(0.52)
+            )
+        else:
+            sym = (
+                cq.Workplane("XY")
+                .workplane(offset=Z_BOT_OUTER - 0.1)
+                .center(deboss_cx + cx_sym, morse_y)
+                .slot2D(dash_w, dot_d)
+                .extrude(0.52)
+            )
+        # Mirror across deboss_cx so Morse reads left-to-right when viewed from underneath (-Z -> +Z)
+        sym = sym.mirror("YZ", basePointVector=(deboss_cx, morse_y, 0.0)).val()
+        edited = edited.cut(sym)
+        cursor += w + gap
+
     return edited
 
 
@@ -530,6 +563,17 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
     inner = inner_block.intersect(inner_prof)
 
     cover = outer.cut(inner)
+
+    # Hidden crescent moon easter egg carved 0.36 mm UP into the curved interior ceiling of the visor.
+    # Intersecting with inner.translate(+0.36 Z) preserves an exact constant 0.36 mm relief following
+    # the visor arch (leaves >= 0.74 mm solid roof, zero outer visibility, zero internal clearance loss).
+    moon_y = -76.0
+    moon_outer = cq.Workplane("XY").workplane(offset=8.5).center(cx, moon_y).circle(3.3).extrude(4.0)
+    moon_inner = cq.Workplane("XY").workplane(offset=8.4).center(cx + 1.35, moon_y + 0.55).circle(2.75).extrude(4.2)
+    moon_prism = moon_outer.cut(moon_inner)
+    inner_up = inner.val().translate((0.0, 0.0, 0.36))
+    moon_cut = moon_prism.intersect(cq.Workplane(obj=inner_up))
+    cover = cover.cut(moon_cut)
 
     # 4. Monolithic underside collar + tapered snap skirt (36.0 mm long inside MCU bay, clears ResetSW & MJ-4PP-9!)
     collar_outer = (

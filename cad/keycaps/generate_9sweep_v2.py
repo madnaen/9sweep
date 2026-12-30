@@ -454,7 +454,11 @@ def make_alpha_key(
     dy = sy - BOWL_Y0
     dz_dx = dx / RX_BOWL_MM
     dz_dy = math.tan(math.radians(ROW_SLOPES_DEG[row]))
-    z_lift = 0.48 * (dx * dx) / (2.0 * RX_BOWL_MM) + 0.32 * (dy * dy) / (2.0 * RY_LIFT_MM)
+    # Ensure edge slope never plunges steeply downward across the Z=3.35..4.55 transition:
+    # keeping target_dz >= ~-0.35 mm guarantees d(nz)/dz > 0.55 everywhere (zero wall foldover/spikes!)
+    slope_drop_x = abs(dz_dx) * 8.75
+    slope_drop_y = abs(dz_dy) * 8.25
+    z_lift = 0.25 + 0.72 * (slope_drop_x + slope_drop_y) + 0.35 * (dx * dx) / (2.0 * RX_BOWL_MM) + 0.25 * (dy * dy) / (2.0 * RY_LIFT_MM)
 
     disp_verts: list[tuple[float, float, float]] = []
     max_stem_delta = 0.0
@@ -472,7 +476,7 @@ def make_alpha_key(
                 max_stem_delta = abs(nz - z)
             disp_verts.append((x, y, nz))
         else:
-            w = smoothstep(Z_LOCK, 4.15, z)
+            w = smoothstep(Z_LOCK, 4.55, z)
             dish = -0.14 * (1.0 - smoothstep(0.0, 6.6, math.hypot(x * 0.92, y * 1.05)))
             rip = micro_ripple_dz(x, y, ripple_amp)
             dz = w * (z_lift + dz_dx * x + dz_dy * y + dish + rip)
@@ -481,8 +485,13 @@ def make_alpha_key(
                 if rd < 0.72:
                     t = rd / 0.72
                     dz += w * 0.30 * math.sqrt(max(0.0, 1.0 - t * t))
-            nz = z + dz if z + dz >= CODE_MIN_Z_ROOF else CODE_MIN_Z_ROOF
-            if abs(y - CODE_Y_CENTER) <= 1.35 and abs(x) <= 4.25 and nz < min_roof_z:
+            nz = z + dz
+            # Guard ONLY the top roof directly above the recessed code strip (never slam outer walls up!)
+            if z >= CODE_MIN_Z_ROOF and abs(y - CODE_Y_CENTER) <= 1.60 and abs(x) <= 4.60 and nz < CODE_MIN_Z_ROOF:
+                nz = CODE_MIN_Z_ROOF
+            if (abs(x) > 6.8 or abs(y) > 6.2) and z < 4.20:
+                assert nz - z >= -0.45, f"Outer wall dip too steep on {code} at z={z:.2f}: dz={nz-z:.2f}"
+            if z >= 4.0 and abs(y - CODE_Y_CENTER) <= 1.35 and abs(x) <= 4.25 and nz < min_roof_z:
                 min_roof_z = nz
             disp_verts.append((x, y, nz))
 
@@ -510,9 +519,10 @@ def make_thumb_key(
     """Sculpt one thumb key in the rolled thumb fan + selectable tactile motifs + inner ID code."""
     code = f"{'R' if mirror_x else 'L'}T{idx}"
     roll_deg = {0: -3.2, 1: -5.4, 2: -7.2}[idx]
-    z_boost = {0: 0.05, 1: 0.32, 2: 0.14}[idx]
     slope_y = math.tan(math.radians(roll_deg))
     slope_x = {0: -0.025, 1: 0.0, 2: +0.028}[idx]
+    # Lift thumb keys gently so the outer skirt stays strictly monotonic (zero wall foldover!)
+    z_boost = {0: 0.45, 1: 0.78, 2: 0.92}[idx]
 
     side_motif = thumb_outer if idx == 0 else (thumb_inner if idx == 2 else "none")
     disp_verts: list[tuple[float, float, float]] = []
@@ -526,7 +536,7 @@ def make_thumb_key(
                 max_code_dz = cdz
             disp_verts.append((x, y, z + cdz))
         else:
-            w = smoothstep(Z_LOCK, 4.15, z)
+            w = smoothstep(Z_LOCK, 4.55, z)
             lip = 0.38 * (1.0 - smoothstep(-8.2, -3.4, y)) * (1.0 - smoothstep(4.2, 8.2, abs(x)))
             rip = 0.65 * micro_ripple_dz(x, y, ripple_amp)
             dz = w * (z_boost + slope_y * y + slope_x * x + lip + rip)
@@ -544,8 +554,13 @@ def make_thumb_key(
                 d1 = _dist_seg(x, y, -2.7, -1.5, 0.0, 0.6)
                 d2 = _dist_seg(x, y, 0.0, 0.6, 2.7, -1.5)
                 dz += w * (-0.28 * math.exp(-((min(d1, d2) / 0.48) ** 2)))
-            nz = z + dz if z + dz >= 4.25 else 4.25
-            if abs(y - CODE_Y_CENTER) <= 1.35 and abs(x) <= 4.25 and nz < min_roof_z:
+            nz = z + dz
+            # Guard ONLY the top roof directly above the recessed code strip (never slam outer walls up!)
+            if z >= 4.25 and abs(y - CODE_Y_CENTER) <= 1.60 and abs(x) <= 4.60 and nz < 4.25:
+                nz = 4.25
+            if (abs(x) > 6.8 or abs(y) > 6.2) and z < 4.25:
+                assert nz - z >= -0.45, f"Outer wall dip too steep on {code} at z={z:.2f}: dz={nz-z:.2f}"
+            if z >= 4.0 and abs(y - CODE_Y_CENTER) <= 1.35 and abs(x) <= 4.25 and nz < min_roof_z:
                 min_roof_z = nz
             disp_verts.append((x, y, nz))
 

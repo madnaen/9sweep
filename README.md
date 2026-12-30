@@ -15,7 +15,7 @@ Custom 36-key split ergonomic keyboard build built on top of the open-source **[
 |   `-- keycaps/
 |       |-- klp-lame/              # STL basis KLP Lame (Choc Stem + Choc Size)
 |       |-- generate_9sweep_v2.py  # Generator spherical bowl kontinu + thumb fan + ripple 12K + 9
-|       |-- 9sweep-v2/             # 4 file plate STL siap cetak (36 pcs / 20.88 ml murni, kode dalam)
+|       |-- 9sweep-v2/             # 4 file plate STL siap cetak (36 pcs / 27.04 ml murni, kode dalam)
 |       |-- generate_9sweep_lame.py # Generator v1 (fallback per baris)
 |       `-- 9sweep-lame-v1/        # 6 STL v1 (40 pcs total) + panduan order
 `-- planner/
@@ -54,7 +54,7 @@ Mengedit langsung `cad/chocofi/bottom.step` dan `top.step` sambil menjaga siluet
 .venv-cad/bin/python cad/keycaps/generate_9sweep_v2.py
 ```
 
-Turunan `KLP Lame` khusus Resin SLA 12K dengan **3 pilihan preset** (`--preset clean | tactile | signature`): **continuous spherical bowl** 15 tombol per sisi (kalibrasi tilt `0 / 3.86 / 7.80°` + *column canting* `Rx=460 mm`), 1 micro-dot `F/J`, **continuous thumb fan**, logo **`9`** non-mirror (`recessed` / `raised`), opsi motif `dash`/`chevron` di `T0/T2`, opsi **micro-wave grip** (`0 / 0.028 / 0.055 mm`), dan **kode identitas cekung** `L00..L42`, `R00..R42`, `LT0..RT2` di langit-langit dalam (`0.24 mm`, sisa atap `>= 0.66 mm`, `20.86-20.88 ml` murni, `~Rp93.5k-113.3k` di `@Rp3.500/ml`).
+Turunan `KLP Lame` khusus Resin SLA 12K dengan **3 pilihan preset** (`--preset clean | tactile | signature`): **continuous spherical bowl** 15 tombol per sisi (kalibrasi tilt `0 / 3.86 / 7.80°` + *column canting* `Rx=460 mm`), 1 micro-dot `F/J`, **continuous thumb fan**, logo **`9`** non-mirror (`recessed` / `raised`), opsi motif `dash`/`chevron` di `T0/T2`, opsi **micro-wave grip** (`0 / 0.028 / 0.055 mm`), dan **kode identitas cekung** `L00..L42`, `R00..R42`, `LT0..RT2` di langit-langit dalam (`0.24 mm`, sisa atap `>= 0.66 mm`, `27.02-27.04 ml` murni, `~Rp121k-147k` di `@Rp3.500/ml`).
 
 ## Regenerasi Keycaps `9sweep-lame v1` (Fallback)
 
