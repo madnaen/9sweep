@@ -40,7 +40,7 @@ node planner/server.mjs
 
 ## Regenerasi Case `naen-case-v2` (CadQuery B-Rep)
 
-Mengedit langsung `cad/chocofi/bottom.step` dan `top.step` tanpa merusak toleransi baut, lantai dalam, dan cutout switch `13.9x13.9 mm`. Menambahkan 2 engsel belakang tipis arah depan-belakang (`15.6 x 20.6 x 2.6 mm`, jarak `68.0 mm`, kaki `L1: 6.37°` dan `L2: 12.56°`, pin kawat `1.0-1.2 mm`), puck stabilizer `Ø9.6 mm` dengan recess bumpon `Ø8.1 mm`, deboss `NAEN-SWEEP`, serta cover pelindung MCU dengan arch USB-C dan ventilasi chevron (`~47.2 g` total PETG):
+Mengedit langsung `cad/chocofi/bottom.step` dan `top.step` tanpa merusak toleransi baut, lantai dalam, dan cutout switch `13.9x13.9 mm`. Menambahkan 2 engsel belakang micro arah depan-belakang (`13.0 x 14.0 x 2.2 mm`, jarak `68.0 mm`, kaki `L1: 3.96° / 4.45 mm` dan `L2: 7.81° / 8.90 mm`, pin kawat `0.9-1.0 mm`), puck stabilizer `Ø8.0 mm` dengan recess bumpon `Ø6.6 mm`, deboss `NAEN-SWEEP`, serta cover pelindung MCU dengan arch USB-C dan ventilasi chevron (`~45.6 g` total PETG):
 
 ```bash
 .venv-cad/bin/python cad/edit_chocofi_case.py

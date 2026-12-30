@@ -5,12 +5,13 @@ Builds the sleek naen-sweep v2 case with standard FRONT-TO-BACK typing tilt feet
 WITHOUT altering upstream PCB/switch tolerances:
   - Keeps bottom.step inner floor (Z=-2.0), rim (Z=0.4), and all 6 screw bosses intact.
   - Keeps top.step outer profile and all 18 Kailh Choc v1 cutouts (13.9x13.9 mm) intact.
-  - Adds TWO tiny, sleek back-edge flip-out kickstand bays (+2.6 mm underside,
-    15.6 mm wide x 20.0 mm long each, spaced 68 mm apart along the back/+Y edge).
+  - Adds TWO micro low-profile back-edge flip-out kickstand bays (+2.2 mm underside,
+    13.0 mm wide x 14.0 mm long each, spaced 68 mm apart along the back/+Y edge).
   - Hinge axle runs left-to-right (X axis). Legs fold forward (-Y) flat inside the
     pocket and flip down/back (-Z/+Y, 98 deg) against an angled self-locking hard stop.
-  - Nested 2-level slim flip-out feet (L1: ~6.5 deg, L2: ~12.4 deg) sharing a thin
-    Ø1.35 mm hinge pin bore (fits Ø1.0-1.2 mm paperclip / stiff wire / M1.2 pin).
+  - Nested 2-level micro flip-out feet (L1: ~3.9 deg / 4.4 mm lift, L2: ~7.8 deg / 8.9 mm
+    lift) matching real low-profile keyboards (Keychron K3 / NuPhy Air style), sharing
+    a Ø1.12 mm hinge pin bore (fits Ø0.9-1.0 mm small paperclip / brass wire).
   - Compact circular stabilizer pucks (+2.6 mm, Ø8 mm bumpon recess) keep Level 0
     folded-flat completely dead-level with minimal added bulk.
   - Exports a sleek snap-on protective MCU cover bridge (open USB-C arch, chevron vents,
@@ -38,44 +39,44 @@ OUT_DIR = ROOT / "cad" / "naen-case-v2"
 #   +Y is back/top edge (row R0 / USB-C), -Y is front/user edge (thumb cluster)
 #   floor top Z=-2.00 (1.00 mm thick)
 Z_BOT_OUTER = -3.00
-Z_SKIRT_BOT = -5.60  # +2.60 mm slim underside height
-SKIRT_H = Z_BOT_OUTER - Z_SKIRT_BOT  # 2.60 mm
+Z_SKIRT_BOT = -5.20  # +2.20 mm micro low-profile underside height
+SKIRT_H = Z_BOT_OUTER - Z_SKIRT_BOT  # 2.20 mm
 
-# --- Two tiny back-edge corner hinge bays (front-to-back typing tilt!) ---
+# --- Two micro back-edge corner hinge bays (front-to-back typing tilt!) ---
 HINGE_XS = (104.0, 172.0)  # 68.0 mm wide stance left-to-right
-BAY_Y_MAX = -52.2          # clears Y_max=-52 at X=172 and Y_max=-48 at X=104
-BAY_Y_MIN = -72.8          # 20.6 mm compact total length front-to-back
-BAY_W = 15.6               # sleek outer width (X) per hinge
-POCKET_W = 12.0            # leaves slim 1.8 mm cheek walls per side
+BAY_Y_MAX = -52.8          # clears Y_max=-52 at X=172 and Y_max=-48 at X=104
+BAY_Y_MIN = -66.8          # 14.0 mm compact total length front-to-back!
+BAY_W = 13.0               # micro outer width (X) per hinge
+POCKET_W = 10.0            # leaves crisp 1.5 mm cheek walls per side
 
-# Thin continuous axle pin along X axis (fits 1.0-1.2 mm paperclip / stiff wire)
+# Micro axle pin along X axis (fits Ø0.9-1.0 mm small paperclip / wire)
 PIN_Y = -55.0
-PIN_Z = -4.40
-PIN_BORE_HOUSING = 1.35
-PIN_BORE_LEG = 1.32
+PIN_Z = -4.20
+PIN_BORE_HOUSING = 1.12
+PIN_BORE_LEG = 1.08
 
-# Tiny slim foot dimensions (symmetric, printed flat on bed along XY)
-LEG_THICK = 2.20       # Z span when folded: -5.50..-3.30 (0.10 mm clear above desk Z=-5.60)
-LEG_HUB_R = 1.10
+# Micro low-profile foot dimensions (symmetric, printed flat on bed along XY)
+LEG_THICK = 1.80       # Z span when folded: -5.10..-3.30 (0.10 mm clear above desk Z=-5.20)
+LEG_HUB_R = 0.90
 OPEN_ANGLE_DEG = 98.0  # splayed 8 deg past vertical (+Y/back) for self-locking under weight
 
-L1_LEN = 8.5           # ~6.5 deg typing tilt (low everyday angle)
-L1_W = 5.6             # slim single blade inside L2 U-frame
+L1_LEN = 5.5           # ~3.9 deg low tilt (~4.45 mm lift, NuPhy/Logitech style)
+L1_W = 4.6             # tiny single blade inside L2 U-frame
 
-L2_LEN = 16.0          # ~12.4 deg typing tilt (high angle)
-L2_OUTER_W = 11.4      # 0.30 mm clearance per side inside 12.0 mm pocket
-L2_INNER_W = 6.4       # 0.40 mm clearance per side around 5.6 mm L1 leg -> 2.5 mm slim arms
-L2_BAR_LEN = 4.0       # slim end footbar (leaves 3.5 mm gap to lift L1 independently)
+L2_LEN = 10.0          # ~7.8 deg high tilt (~8.90 mm lift, Keychron K3 style)
+L2_OUTER_W = 9.4       # 0.30 mm clearance per side inside 10.0 mm pocket
+L2_INNER_W = 5.4       # 0.40 mm clearance per side around 4.6 mm L1 leg -> 2.0 mm slim arms
+L2_BAR_LEN = 2.6       # micro end footbar (leaves 1.9 mm gap to lift L1)
 
-# Tiny circular silicone bumpon pucks (fits standard Ø8 mm stick-on rubber feet)
-PUCK_R = 4.8
-BUMPON_R = 4.05
-BUMPON_DEPTH = 0.45
+# Micro circular silicone bumpon pucks
+PUCK_R = 4.0
+BUMPON_R = 3.3
+BUMPON_DEPTH = 0.40
 
 # Front reference line (midpoint of outer pinky + inner thumb front pucks) for tilt calc
 FRONT_PUCKS = [
     (86.0, -108.5, PUCK_R),   # outer pinky front corner
-    (128.0, -116.5, 4.4),     # center front stabilizer
+    (128.0, -116.5, 3.8),     # center front stabilizer
     (172.0, -128.5, PUCK_R),  # inner thumb front corner
 ]
 FRONT_REF_Y = 0.5 * (-108.5 + -128.5)  # -118.5
@@ -125,7 +126,7 @@ def make_single_back_bay(cx: float) -> cq.Shape:
 
     # Recessed fold-flat pocket (ceiling Z=-3.20 leaves 1.20 mm solid floor to PCB cavity)
     pocket_y_min = BAY_Y_MIN + 0.8
-    pocket_y_max = PIN_Y + 1.35
+    pocket_y_max = PIN_Y + 1.15
     pocket = (
         cq.Workplane("XY")
         .workplane(offset=Z_SKIRT_BOT - 0.4)
@@ -136,14 +137,13 @@ def make_single_back_bay(cx: float) -> cq.Shape:
     bay = bay.cut(pocket)
 
     # Build angled hard-stop sweep cut in XY first (x -> Y, y -> Z), then map to YZ at X=cx!
-    # In local (Y, Z) coordinates: open leg direction = (+sin(8), -cos(8)), dorsal normal (+Y) = (+cos(8), +sin(8))
     ang = math.radians(OPEN_ANGLE_DEG - 90.0)
     dy, dz = math.sin(ang), -math.cos(ang)
     ny, nz = math.cos(ang), math.sin(ang)
     dorsal_off = 0.5 * LEG_THICK + 0.05
 
-    p_top = (PIN_Y + (-1.8) * dy + dorsal_off * ny, PIN_Z + (-1.8) * dz + dorsal_off * nz)
-    p_bot = (PIN_Y + 2.6 * dy + dorsal_off * ny, PIN_Z + 2.6 * dz + dorsal_off * nz)
+    p_top = (PIN_Y + (-1.5) * dy + dorsal_off * ny, PIN_Z + (-1.5) * dz + dorsal_off * nz)
+    p_bot = (PIN_Y + 2.2 * dy + dorsal_off * ny, PIN_Z + 2.2 * dz + dorsal_off * nz)
     pts_yz = [
         (PIN_Y - 0.6, -3.20),
         (p_top[0], min(-3.20, p_top[1])),
@@ -166,12 +166,12 @@ def make_single_back_bay(cx: float) -> cq.Shape:
     )
     bay = bay.cut(cq.Workplane(obj=sweep_solid))
 
-    # Rounded clearance around the slim pivot hub (cylinder axis along X)
+    # Rounded clearance around the micro pivot hub (cylinder axis along X)
     eye_clear = (
         cq.Workplane("YZ")
         .workplane(offset=cx - POCKET_W * 0.5)
         .center(PIN_Y, PIN_Z)
-        .circle(LEG_HUB_R + 0.35)
+        .circle(LEG_HUB_R + 0.25)
         .extrude(POCKET_W)
     )
     bay = bay.cut(eye_clear)
@@ -180,11 +180,11 @@ def make_single_back_bay(cx: float) -> cq.Shape:
     notch = (
         cq.Workplane("XY")
         .workplane(offset=Z_SKIRT_BOT - 0.2)
-        .center(cx, BAY_Y_MIN + 0.5)
-        .rect(6.0, 2.6)
-        .extrude(1.8)
+        .center(cx, BAY_Y_MIN + 0.45)
+        .rect(4.8, 2.2)
+        .extrude(1.4)
         .edges("|Z")
-        .fillet(1.1)
+        .fillet(0.9)
     )
     bay = bay.cut(notch)
 
@@ -216,15 +216,15 @@ def make_foot_l1() -> cq.Shape:
         .circle(LEG_HUB_R)
         .extrude(L1_W)
     )
-    foot = arm.union(hub).edges("<Y and |Z").fillet(1.2)
+    foot = arm.union(hub).edges("<Y and |Z").fillet(0.9)
 
-    for gy in (-L1_LEN + 1.6, -L1_LEN + 2.9):
+    for gy in (-L1_LEN + 1.2,):
         groove = (
             cq.Workplane("XY")
             .workplane(offset=-LEG_THICK * 0.5 - 0.1)
             .center(0.0, gy)
-            .rect(L1_W - 1.4, 0.6)
-            .extrude(0.35)
+            .rect(L1_W - 1.2, 0.55)
+            .extrude(0.30)
         )
         foot = foot.cut(groove)
 
@@ -266,15 +266,15 @@ def make_foot_l2() -> cq.Shape:
         .rect(L2_INNER_W, cut_len)
         .extrude(LEG_THICK * 2.0)
     )
-    foot = foot.cut(u_cut).edges("<Y and |Z").fillet(1.4)
+    foot = foot.cut(u_cut).edges("<Y and |Z").fillet(1.1)
 
-    for gy in (-L2_LEN + 1.6, -L2_LEN + 2.9):
+    for gy in (-L2_LEN + 1.2,):
         groove = (
             cq.Workplane("XY")
             .workplane(offset=-LEG_THICK * 0.5 - 0.1)
             .center(0.0, gy)
-            .rect(L2_OUTER_W - 2.0, 0.6)
-            .extrude(0.35)
+            .rect(L2_OUTER_W - 1.8, 0.55)
+            .extrude(0.30)
         )
         foot = foot.cut(groove)
 
