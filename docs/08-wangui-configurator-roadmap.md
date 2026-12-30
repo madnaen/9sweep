@@ -1,0 +1,63 @@
+# 9sweep Companion App Roadmap (Wang `.wg` + WanGUI)
+
+Dokumen pengingat ide lanjutan untuk membangun **software konfigurator 9sweep sendiri** menggunakan **Wang (`.wg`)** dan **WanGUI** begitu hardware & firmware dasar (`ZMK`) sudah berjalan.
+
+**Status:** Ide / Backlog (dibuat `2026-12-31`)
+**Tujuan Utama:** Ganti mode keyboard, edit keymap/layer, cek status profil, dan export config **langsung dari aplikasi ringan buatan sendiri** (native, cepat, hemat RAM, tidak perlu buka website berat).
+
+---
+
+## 1. Kenapa Pakai Wang + WanGUI
+
+- Ringan dan native (sejalan dengan filosofi hardware `9sweep` yang minimalis).
+- Bisa jadi aplikasi pendamping *open-source* unik untuk `github.com/madnaen/9sweep` (tidak sekadar pakai ZMK Studio / Vial biasa).
+- Terpisah bersih dari firmware: bisa dipakai juga oleh pengguna split keyboard 36 tombol lain.
+
+---
+
+## 2. Daftar Fitur MVP (Yang Wajib Ada Dulu)
+
+1. **Switcher Mode / Layout Cepat:**
+   - Ganti mode dasar (`QWERTY` / `Colemak-DH` / `Gaming` / `Coding`).
+   - Switch profil layer (`Base`, `Nav`, `Num`, `Sym`, `Fn`, `BLE/System`).
+2. **Visual 36-Key Map (3x5 + 3 Thumb per Sisi):**
+   - Klik tombol untuk ganti keycode, *tap-hold* (home row mods), atau combo.
+   - Tanda khusus untuk `L31` (F) / `R31` (J) dan thumb utama (`LT1` / `RT1`).
+3. **Export / Sync ke Firmware:**
+   - Tahap awal (paling aman): generate/update file `firmware/zmk-config/config/chocofi.keymap` lalu push untuk auto-build `.uf2` di GitHub Actions.
+   - Tahap lanjut (opsional): komunikasi langsung ke keyboard via **USB/BLE** (misal ZMK Studio protocol atau serial custom untuk mode wired) supaya perubahan terasa instan tanpa flash ulang.
+4. **Live Key Tester:**
+   - Tampilkan tombol mana yang sedang ditekan di layar (berguna banget saat baru selesai solder / cek switch hotswap).
+5. **Profil & Backup JSON:**
+   - Simpan & muat ulang preset keymap (`work.json`, `gaming.json`, `default.json`).
+
+---
+
+## 3. Ide Fitur Bonus (Setelah MVP Jalan)
+
+- Indikator baterai split kiri & kanan (saat BLE aktif).
+- Preview cepat kombinasi layer/tap-hold dan cheat-sheet shortcut di overlay ringan.
+- Import langsung dari `planner/plan.json` (biar layout yang sudah dirancang di web planner bisa langsung masuk ke aplikasi WanGUI).
+- Integrasi cek logika dengan model `kara/9sweep.kr` (validasi konflik combo/layer sebelum di-build).
+
+---
+
+## 4. Urutan Pengerjaan yang Disarankan
+
+1. **Selesaikan dulu hardware + `firmware/zmk-config/`:** pastikan 36 tombol & BLE berfungsi normal di keyboard fisik.
+2. **Tentukan format schema keymap tunggal** (misal `keymap.json`) yang dipakai bersama oleh web planner, Kara `.kr`, dan generator `.keymap` ZMK.
+3. **Bangun prototipe WanGUI paling kecil:**
+   - Tampilkan 36 tombol dari `keymap.json`.
+   - 1 tombol ganti mode (`QWERTY` <-> `Colemak-DH` <-> `Gaming`).
+   - 1 tombol `Export ZMK .keymap`.
+4. **Tambahkan editor tombol + live key tester + backup preset.**
+5. **Eksperimen live sync (tanpa re-flash)** kalau protokol ZMK Studio / USB serial sudah stabil dipakai.
+
+---
+
+## 5. Catatan Terkait
+
+- Repo utama: `https://github.com/madnaen/9sweep`
+- Referensi layer saat ini: `planner/plan.json` dan `docs/04-database-schema.md`
+- Referensi keycap ID fisik (buat mapping layout): `cad/keycaps/9sweep-v2/README.md` (`L00..L42`, `R00..R42`, `LT0..RT2`)
+- **Reminder:** Cek API & versi terbaru **Wang (`.wg`) + WanGUI** saat mulai fase ini, jangan asumsikan signature API sebelum dibaca langsung dari dokumentasi/repo resminya.
