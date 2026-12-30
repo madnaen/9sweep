@@ -20,10 +20,12 @@ Dokumen pengingat ide lanjutan untuk membangun **software konfigurator 9sweep se
 1. **Switcher Mode / Konsep Keymap Cepat (1 Klik):**
    - **Layout huruf:** `QWERTY` / `Colemak-DH` / `Gaming` / `Coding`.
    - **Konsep / filosofi input 36 tombol:**
-     - `Classic (Layer + Combo ringan)`: ala Seniply, tahan jempol untuk layer (`NAV`, `NUM`, `SYM`, `FN`), baris huruf bersih tanpa delay + combo esensial (`Q+W = Esc`, `U+I = Tab`, `F+J = Caps Word`). *(Default pemula paling aman.)*
+     - `9sweep Native (3-Zone Sweep)`: baris huruf murni (nol delay/typo), `NAV` + `Mac Mod` kumpul di 1 tangan, simbol coding *mirror pairs* (`()`, `[]`, `{}`, `<>`, `=>`, `->`), 4 combo aman (`Q+W = Esc`, `U+I = Tab`, `J+K = Backspace`, `F+J = Caps Word`), plus toggle instan `Typing/Coding <-> Gaming`. *(Kandidat default khas `9sweep`.)*
+     - `Classic (Layer + Combo ringan)`: ala Seniply, tahan jempol untuk layer (`NAV`, `NUM`, `SYM`, `FN`), baris huruf bersih tanpa delay + combo esensial.
      - `Miryoku (Home Row Mods)`: tahan `A/S/D/F` & `J/K/L/;` jadi modifier `Ctrl/Alt/Cmd/Shift` dengan slider tuning `tapping-term-ms` & `require-prior-idle-ms`.
      - `Callum (One-Shot Mods)`: modifier sekali pencet lalu lepas di layer `NAV`/`SYM` (nol delay & anti salah tekan saat ngetik cepat).
      - `Combo-Heavy`: combo 2 tombol bersebelahan untuk `Esc`, `Enter`, `Backspace`, `Tab`, `Caps Word`.
+     - `Chording / Auto-Word` *(opsional eksperimen, mirip CharaChorder / Plover)*: tekan beberapa huruf barengan jadi 1 kata utuh (misal `M + N` -> `makan`, `Y + G` -> `yang`, `D + G` -> `dengan`) atau *text expansion* snippet kode.
    - **Switch profil layer:** `Base`, `Nav`, `Num`, `Sym`, `Fn`, `BLE/System`.
 2. **Visual 36-Key Map (3x5 + 3 Thumb per Sisi):**
    - Klik tombol untuk ganti keycode, *tap-hold* (home row mods), atau combo.
@@ -38,8 +40,16 @@ Dokumen pengingat ide lanjutan untuk membangun **software konfigurator 9sweep se
 
 ---
 
-## 3. Ide Fitur Bonus (Setelah MVP Jalan)
+## 3. Ide Fitur Pintar di Laptop / WanGUI (Bukan di Chip `nRF52840`)
 
+Chip `nRF52840` cuma punya `256 KB` RAM / `1 MB` Flash, jadi fitur pintar ditaruh di aplikasi pendamping **WanGUI** (nol biaya hardware, nol boros baterai):
+
+- **Auto-Tuner `tapping-term` & `timeout-ms`:** pantau pola salah tekan / *backspace* sesaat setelah combo atau *tap-hold*, lalu sarankan tuning angka timing otomatis.
+- **Heatmap Penggunaan Tombol:** tampilkan warna panas tombol mana yang paling sering dipakai untuk optimasi posisi `SYM`/`NAV` khusus tangan sendiri.
+- **Dictionary Chording / Auto-Word (Indonesia + Coding):** editor daftar chord singkat (terinspirasi **CharaChorder / Plover / ZMK Text Expansion**) yang bisa di-compile jadi *combo macro* ZMK atau dijalankan di OS companion.
+  - Catatan batas: di `nRF52840` ZMK, chord aman untuk puluhan-ratusan kata inti paling sering; kamus ribuan kata + prediksi AI lebih cocok jalan di laptop (WanGUI / OS helper).
+- **Natural-Language Layer Generator:** ketik *"buatkan layer buat Neovim + tmux"* atau *"mode Figma"*, lalu WanGUI generate `.keymap` ZMK dan cek konflik combo lewat `karac`.
+- **1 Tombol / Combo "AI Trigger":** misal `FN + A` untuk panggil asisten AI di MacBook.
 - Indikator baterai split kiri & kanan (saat BLE aktif).
 - Preview cepat kombinasi layer/tap-hold dan cheat-sheet shortcut di overlay ringan.
 - Import langsung dari `planner/plan.json` (biar layout yang sudah dirancang di web planner bisa langsung masuk ke aplikasi WanGUI).
