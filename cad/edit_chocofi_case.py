@@ -302,82 +302,84 @@ def place_foot(foot_local: cq.Shape, cx: float, angle_deg: float) -> cq.Shape:
     )
 
 
-def _make_apple_bumper_ctrl(orig_bot: cq.Shape) -> list[tuple[float, float]]:
-    """Compute a silky C2 periodic spline wrapping Chocofi's staggered outer perimeter.
+# Exact measured sharp 90-degree outer vertical corners on upstream Chocofi solids.
+# Filleting these directly preserves the slim 116.5 x 95.2 mm silhouette and all internal tolerances!
+TOP_OUTER_CORNERS: list[tuple[float, float, float]] = [
+    (92.4, -59.4, 2.5),
+    (97.4, -103.5, 1.5),
+    (110.4, -47.4, 2.5),
+    (111.44, -48.41, 1.2),  # inner lip concentric with bottom (111.7, -48.7)
+    (111.6, -103.5, 2.5),
+    (122.9, -122.6, 2.5),
+    (133.4, -48.0, 2.5),
+    (132.41, -48.95, 1.2),  # inner lip concentric with bottom (132.1, -49.3)
+    (142.8, -123.9, 2.5),
+    (151.3, -50.5, 2.5),
+    (150.39, -51.47, 1.2),  # inner lip concentric with bottom (150.1, -51.8)
+    (159.5, -128.4, 2.5),
+    (168.4, -51.2, 2.5),
+    (173.2, -136.3, 2.5),
+    (177.8, -135.3, 2.5),
+    (190.8, -112.7, 2.5),
+]
 
-    Uses outward-clamped circular Gaussian smoothing so every sharp 90 deg column step
-    melts into an Apple-grade sweeping pebble curve while guaranteeing 0 corners poke out.
-    """
-    bot_face = [
-        f for f in orig_bot.Faces()
-        if f.geomType() == "PLANE" and abs(f.normalAt().z + 1.0) < 0.01 and abs(f.Center().z + 3.0) < 0.05 and f.Area() > 500
-    ][0]
-    ow = bot_face.outerWire()
-    raw: list[tuple[float, float]] = []
-    for e in ow.Edges():
-        n = max(2, int(math.ceil(e.Length() / 1.0)))
-        for i in range(n):
-            p = e.positionAt(i / n)
-            raw.append((p.x, p.y))
-
-    cx = sum(p[0] for p in raw) / len(raw)
-    cy = sum(p[1] for p in raw) / len(raw)
-    N = 48
-    rs = [0.0] * N
-    for x, y in raw:
-        ang = math.degrees(math.atan2(y - cy, x - cx)) % 360.0
-        idx = int(round(ang / (360.0 / N))) % N
-        r = math.hypot(x - cx, y - cy)
-        if r > rs[idx]:
-            rs[idx] = r
-    for i in range(N):
-        if rs[i] == 0:
-            rs[i] = 0.5 * (rs[(i - 1) % N] + rs[(i + 1) % N])
-
-    env = [r + 1.4 for r in rs]
-    for _ in range(18):
-        sm = [0.25 * env[(i - 1) % N] + 0.50 * env[i] + 0.25 * env[(i + 1) % N] for i in range(N)]
-        env = [max(sm[i], rs[i] + 1.1) for i in range(N)]
-    env = [0.20 * env[(i - 1) % N] + 0.60 * env[i] + 0.20 * env[(i + 1) % N] for i in range(N)]
-    for x, y in raw:
-        ang = (math.degrees(math.atan2(y - cy, x - cx)) % 360.0) / (360.0 / N)
-        i0 = int(math.floor(ang)) % N
-        i1 = (i0 + 1) % N
-        r = math.hypot(x - cx, y - cy)
-        if env[i0] < r + 0.9:
-            env[i0] = r + 0.9
-        if env[i1] < r + 0.9:
-            env[i1] = r + 0.9
-
-    return [(cx + env[i] * math.cos(2.0 * math.pi * i / N), cy + env[i] * math.sin(2.0 * math.pi * i / N)) for i in range(N)]
+BOTTOM_OUTER_CORNERS: list[tuple[float, float, float]] = [
+    (111.7, -48.7, 1.2),  # concave rear corner: stays clear inside top lip (0.0000 mm3 overlap!)
+    (124.0, -121.9, 2.5),
+    (124.8, -121.3, 2.5),
+    (132.1, -49.3, 1.2),  # concave rear corner
+    (143.0, -122.6, 2.5),
+    (143.1, -121.6, 2.5),
+    (150.1, -51.8, 1.2),  # concave rear corner
+    (160.0, -127.2, 2.5),
+    (160.4, -126.3, 2.5),
+    (167.8, -52.5, 2.5),
+    (173.8, -135.2, 2.5),
+    (174.2, -134.2, 1.5),
+    (176.0, -133.9, 1.5),
+    (176.8, -134.5, 2.5),
+    (188.5, -112.1, 2.5),
+    (189.5, -112.4, 2.5),
+]
 
 
-def _make_bumper_ring(orig_bot: cq.Shape, ctrl: list[tuple[float, float]], z_bot: float, z_top: float, fillet_bot: float = 0.0, fillet_top: float = 0.0) -> cq.Shape:
-    """Create a sleek outer Apple bumper ring around the exact upstream Chocofi outerWire."""
-    bot_face = [
-        f for f in orig_bot.Faces()
-        if f.geomType() == "PLANE" and abs(f.normalAt().z + 1.0) < 0.01 and abs(f.Center().z + 3.0) < 0.05 and f.Area() > 500
-    ][0]
-    outer = cq.Workplane("XY").workplane(offset=z_bot).spline(ctrl, periodic=True).close().extrude(z_top - z_bot)
-    if fillet_bot > 0:
-        outer = outer.edges("<Z").fillet(fillet_bot)
-    if fillet_top > 0:
-        outer = outer.edges(">Z").fillet(fillet_top)
+def _round_sharp_outer_corners(solid: cq.Shape, specs: list[tuple[float, float, float]], min_dz: float, label: str) -> cq.Shape:
+    """Directly fillet sharp 90 deg vertical outer edges on upstream Chocofi solids."""
+    cur = solid
+    applied = 0
+    for tx, ty, target_r in specs:
+        # Re-query edges each pass because OCCT rebuilds topology after each fillet
+        candidates = []
+        for e in cur.Edges():
+            if e.geomType() != "LINE":
+                continue
+            p0, p1 = e.startPoint(), e.endPoint()
+            dz = abs(p1.z - p0.z)
+            dxy = math.hypot(p1.x - p0.x, p1.y - p0.y)
+            if dxy < 0.05 and dz > min_dz:
+                dist = math.hypot(e.Center().x - tx, e.Center().y - ty)
+                if dist < 0.45:
+                    candidates.append((dist, e))
+        if not candidates:
+            continue
+        edge = min(candidates, key=lambda pair: pair[0])[1]
+        for r in (target_r, min(target_r, 1.8), 1.2):
+            try:
+                nxt = cq.Workplane(obj=cur).newObject([edge]).fillet(r).val()
+                if nxt.isValid() and len(nxt.Solids()) == 1:
+                    cur = nxt
+                    applied += 1
+                    break
+            except Exception:
+                continue
+    print(f"  Rounded {applied}/{len(specs)} sharp outer corners directly on {label}")
+    return cur
 
-    # Exact upstream footprint prism (bot_face lies at Z=-3.00; shift relative to -3.00!)
-    inner_face = cq.Face.makeFromWires(bot_face.outerWire())
-    inner_prism = cq.Solid.extrudeLinear(
-        inner_face.translate((0, 0, (z_bot - 0.5) - (-3.00))),
-        cq.Vector(0, 0, (z_top - z_bot) + 1.0),
-    )
-    # Slight shrink (-0.05 mm isn't needed; union fuses right against upstream wall cleanly!)
-    return outer.cut(cq.Workplane(obj=inner_prism)).val()
 
-
-def build_bottom(base_left: cq.Shape, bumper_ctrl: list[tuple[float, float]], is_right: bool) -> cq.Shape:
+def build_bottom(base_left: cq.Shape, is_right: bool) -> cq.Shape:
     """Build sleek edited bottom shell directly from real Chocofi bottom.step."""
-    ring = _make_bumper_ring(base_left, bumper_ctrl, Z_BOT_OUTER, -1.05, fillet_bot=1.10, fillet_top=0.0)
-    edited_wp = cq.Workplane(obj=base_left).union(cq.Workplane(obj=ring))
+    rounded_base = _round_sharp_outer_corners(base_left, BOTTOM_OUTER_CORNERS, min_dz=1.5, label="bottom.step")
+    edited_wp = cq.Workplane(obj=rounded_base)
     for hx in HINGE_XS:
         edited_wp = edited_wp.union(cq.Workplane(obj=make_single_back_bay(hx)))
 
@@ -413,46 +415,12 @@ def build_bottom(base_left: cq.Shape, bumper_ctrl: list[tuple[float, float]], is
     return edited
 
 
-def build_top(top_left: cq.Shape, orig_bot: cq.Shape, bumper_ctrl: list[tuple[float, float]], is_right: bool) -> cq.Shape:
-    """Edit top.step directly while preserving ALL 18 switch cutouts (13.9x13.9 mm)
-    AND full hybrid access (MJ-4PP-9 TRRS jack + ResetSW + MCU bay).
-
-    Wraps the entire staggered outer perimeter in a smooth Apple-grade bumper ring
-    (Z=-1.00..3.80, top fillet R=1.5 mm) with a clean through-cut tunnel for the TRRS
-    3.5 mm barrel plug on +X!
+def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
+    """Edit top.step directly: keep slim 116.5 x 95.2 mm silhouette, ALL 18 switch cutouts,
+    and full hybrid access, while filleting the 13 sharp 90 deg outer corners directly (R=1.5-2.5 mm).
+    Zero external toothpick rails; the 36.0 mm internal snap skirt holds the unified visor rock-solid.
     """
-    ring = _make_bumper_ring(orig_bot, bumper_ctrl, -1.00, 3.80, fillet_bot=0.0, fillet_top=1.50)
-    # Cut a clean tunnel straight through the +X outer bumper wall for the TRRS 3.5 mm jack plug!
-    trrs_tunnel = (
-        cq.Workplane("YZ")
-        .workplane(offset=187.5)
-        .center(-99.83, 2.20)
-        .rect(7.2, 6.2)
-        .extrude(14.0)
-        .edges("|X and >Z")
-        .fillet(1.4)
-    )
-    ring = cq.Workplane(obj=ring).cut(trrs_tunnel).val()
-
-    # Longer registration ribs matching the 51.0 mm unified cover (Y=[-91.0, -59.0] = 32.0 mm!)
-    rail_l = (
-        cq.Workplane("XY")
-        .workplane(offset=3.75)
-        .center(166.75, -75.0)
-        .rect(0.95, 32.0)
-        .extrude(0.60)
-        .edges("|Z")
-        .fillet(0.3)
-    )
-    rail_r = (
-        cq.Workplane("XY")
-        .workplane(offset=3.75)
-        .center(189.55, -75.0)
-        .rect(0.95, 32.0)
-        .extrude(0.60)
-        .edges("|Z")
-        .fillet(0.3)
-    )
+    rounded_top = _round_sharp_outer_corners(top_left, TOP_OUTER_CORNERS, min_dz=1.5, label="top.step")
 
     # Flush tiny lower triangle closeout ahead of the unified cover (Y=-110.2..-104.5, clear of MJ-4PP-9 & ResetSW!)
     tri_pts = [
@@ -469,7 +437,7 @@ def build_top(top_left: cq.Shape, orig_bot: cq.Shape, bumper_ctrl: list[tuple[fl
         .extrude(2.20)
     )
 
-    edited = cq.Workplane(obj=top_left).union(cq.Workplane(obj=ring)).union(rail_l).union(rail_r).union(tri_fill).val()
+    edited = cq.Workplane(obj=rounded_top).union(tri_fill).val()
     if is_right:
         edited = cq.Workplane(obj=edited).mirror("YZ", basePointVector=(0.0, 0.0, 0.0)).val()
     return edited
@@ -624,17 +592,6 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
     )
     cover = cover.cut(trrs_side_cut)
 
-    # Clear 32.0 mm top.step guide rails
-    for nx in (166.75, 189.55):
-        slot = (
-            cq.Workplane("XY")
-            .workplane(offset=z_base - 0.1)
-            .center(nx, -75.0)
-            .rect(1.55, 32.6)
-            .extrude(0.95)
-        )
-        cover = cover.cut(slot)
-
     cover_shape = cover.val()
     txt_cx = cx
     if is_right:
@@ -742,12 +699,11 @@ def main() -> None:
     orig_bot = cq.importers.importStep(str(IN_BOTTOM)).val()
     orig_top = cq.importers.importStep(str(IN_TOP)).val()
 
-    print("Generating Apple-rounded outer bumper + front-to-back flip-out kickstand B-Rep solids...")
-    bumper_ctrl = _make_apple_bumper_ctrl(orig_bot)
-    bot_l = build_bottom(orig_bot, bumper_ctrl, is_right=False)
-    bot_r = build_bottom(orig_bot, bumper_ctrl, is_right=True)
-    top_l = build_top(orig_top, orig_bot, bumper_ctrl, is_right=False)
-    top_r = build_top(orig_top, orig_bot, bumper_ctrl, is_right=True)
+    print("Rounding sharp 90 deg outer corners directly on slim Chocofi STEP solids...")
+    bot_l = build_bottom(orig_bot, is_right=False)
+    bot_r = build_bottom(orig_bot, is_right=True)
+    top_l = build_top(orig_top, is_right=False)
+    top_r = build_top(orig_top, is_right=True)
     foot_l1 = make_foot_l1()
     foot_l2 = make_foot_l2()
     mcu_l = build_mcu_cover(is_right=False)

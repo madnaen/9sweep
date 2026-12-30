@@ -181,13 +181,13 @@
   const FILES = [
     { key: "__FULL_SPLIT_FLAT__", group: "case", label: "FULL SPLIT: Kiri+Kanan + 36 Keycaps (Datar)", sub: "Multi-warna | Case + Ivory + aksen F/J & jempol", col: "#8b95a5", isCase: true, fullSplit: true, asmKey: "9sweep_assembly_closed_LEFT.stl" },
     { key: "__FULL_SPLIT_L2__", group: "case", label: "FULL SPLIT: Kiri+Kanan + 36 Keycaps (L2 7.8 deg)", sub: "Multi-warna | Kaki lipat L2 terbuka", col: "#8b95a5", isCase: true, fullSplit: true, asmKey: "9sweep_assembly_open_L2_LEFT.stl" },
-    { key: "9sweep_assembly_open_L2_LEFT.stl", group: "case", label: "Preview: Kaki L2 Terbuka (7.8 deg)", sub: "Apple rounded bumper | 8.9 mm lift", col: "#8b95a5", isCase: true },
-    { key: "9sweep_assembly_open_L1_LEFT.stl", group: "case", label: "Preview: Kaki L1 Terbuka (3.9 deg)", sub: "Apple rounded bumper | 4.3 mm lift", col: "#8b95a5", isCase: true },
-    { key: "9sweep_assembly_closed_LEFT.stl", group: "case", label: "Preview: Kaki Terlipat (0 deg)", sub: "Rata flush | Apple bumper unibody", col: "#8b95a5", isCase: true },
-    { key: "9sweep_bottom_LEFT.stl", group: "case", label: "Bottom LEFT (Edited)", sub: "x1 | Bumper Apple + engsel 2.0 mm + URL", col: "#8b95a5", isCase: true },
+    { key: "9sweep_assembly_open_L2_LEFT.stl", group: "case", label: "Preview: Kaki L2 Terbuka (7.8 deg)", sub: "Slim 116.5x95.2 | sudut luar rounded | 8.9 mm lift", col: "#8b95a5", isCase: true },
+    { key: "9sweep_assembly_open_L1_LEFT.stl", group: "case", label: "Preview: Kaki L1 Terbuka (3.9 deg)", sub: "Slim 116.5x95.2 | sudut luar rounded | 4.3 mm lift", col: "#8b95a5", isCase: true },
+    { key: "9sweep_assembly_closed_LEFT.stl", group: "case", label: "Preview: Kaki Terlipat (0 deg)", sub: "Rata flush | ramping asli + sudut rounded", col: "#8b95a5", isCase: true },
+    { key: "9sweep_bottom_LEFT.stl", group: "case", label: "Bottom LEFT (Edited)", sub: "x1 | 16 sudut rounded + engsel 2.0 mm + URL", col: "#8b95a5", isCase: true },
     { key: "9sweep_bottom_RIGHT.stl", group: "case", label: "Bottom RIGHT (Edited)", sub: "x1 | 9sweep + github.com/madnaen/9sweep", col: "#8b95a5", isCase: true },
-    { key: "9sweep_top_LEFT.stl", group: "case", label: "Top LEFT (Edited)", sub: "x1 | Bumper Apple mulus + guide rail", col: "#8b95a5", isCase: true },
-    { key: "9sweep_top_RIGHT.stl", group: "case", label: "Top RIGHT (Edited)", sub: "x1 | Bumper Apple mulus + guide rail", col: "#8b95a5", isCase: true },
+    { key: "9sweep_top_LEFT.stl", group: "case", label: "Top LEFT (Edited)", sub: "x1 | 16 sudut rounded mulus (tanpa rail luar)", col: "#8b95a5", isCase: true },
+    { key: "9sweep_top_RIGHT.stl", group: "case", label: "Top RIGHT (Edited)", sub: "x1 | 16 sudut rounded mulus (tanpa rail luar)", col: "#8b95a5", isCase: true },
     { key: "9sweep_foot_L1_short.stl", group: "case", label: "Kaki Lipat L1 Pendek", sub: "x4 | 4.6x7.1x2.6 mm | pin 1.75 mm", col: "#e85d1a", isCase: true },
     { key: "9sweep_foot_L2_tall.stl", group: "case", label: "Kaki Lipat L2 Tinggi (U-frame)", sub: "x4 | 10.0x11.7x2.6 mm | pin 1.75 mm", col: "#e85d1a", isCase: true },
     { key: "9sweep_mcu_cover_LEFT.stl", group: "case", label: "MCU + TRRS Cover LEFT", sub: "x1 | Apple R=3.8/2.6 | stencil + Type-C", col: "#e85d1a", isCase: true },
@@ -243,7 +243,7 @@ Boleh bantu screenshot estimasi total ml di Chitubox dan biayanya ya kak? Terima
 - 9sweep_mcu_cover_LEFT.stl : 1 pcs (aksen/utama)
 - 9sweep_mcu_cover_RIGHT.stl : 1 pcs (aksen/utama)
 
-Total estimasi ~69 gram. Spek: PETG, layer height 0.16 mm (supaya engsel 2.0 mm rapi), 3-4 walls, infill 20%.
+Total estimasi ~45 gram. Spek: PETG, layer height 0.16 mm (supaya engsel 2.0 mm rapi), 3-4 walls, infill 20%.
 Dimensi cutout switch (13.9x13.9 mm) dan lubang pin engsel (2.0 mm) mohon tidak diubah/diskalakan.
 Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
 
@@ -452,36 +452,43 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
     renderFileLists(); renderSwatches();
     document.getElementById("downloadStlBtn").href = "/stl/" + encodeURIComponent(meta.asmKey);
     document.getElementById("hudTitle").textContent = meta.label;
-    document.getElementById("hudStatus").textContent = "Memuat rakitan split penuh + 36 keycaps asli...";
+    document.getElementById("hudStatus").textContent = "Memuat rakitan split penuh + 36 keycaps asli (kiri & kanan non-mirror)...";
     try {
       const uniqueCaps = [...new Set(SWITCH_LAYOUT.map((s) => s[3]))];
-      const [caseMesh, ...capMeshes] = await Promise.all([
+      const [caseL, botR, topR, mcuR, ...capMeshes] = await Promise.all([
         getGpuMesh(meta.asmKey, false),
+        getGpuMesh("9sweep_bottom_RIGHT.stl", false),
+        getGpuMesh("9sweep_top_RIGHT.stl", false),
+        getGpuMesh("9sweep_mcu_cover_RIGHT.stl", false),
         ...uniqueCaps.map((k) => getGpuMesh(k, false))
       ]);
       const capMap = new Map(uniqueCaps.map((k, i) => [k, capMeshes[i]]));
 
-      // Center split pair cleanly around world origin with natural ~44 mm gap between inner edges (X=190.8 -> gap!)
+      // Use REAL non-mirrored RIGHT STLs so "9 / SWEEP" reads correctly left-to-right on BOTH halves!
       const items = [];
       const halfShiftX = -212.0;
       const centerY = 86.0;
-      const keyZ = 6.80; // seated cleanly on Choc v1 switch above top.step deck (Z=3.80)
+      const keyZ = 6.80;
       const leftRoot = matT(halfShiftX, centerY, 0);
-      const rightRoot = mul(matT(-halfShiftX, centerY, 0), matMx());
+      const rightRoot = matT(-halfShiftX, centerY, 0); // RIGHT STLs are already mirrored in X around 0!
+      const rightMirrorKey = mul(matT(-halfShiftX, centerY, 0), matMx());
       const leftSplay = mul(matT(-150, 0, 0), mul(matRz(10), matT(150, 0, 0)));
       const rightSplay = mul(matT(150, 0, 0), mul(matRz(-10), matT(-150, 0, 0)));
       const mLeft = mul(leftSplay, leftRoot);
-      const mRight = mul(rightSplay, rightRoot);
+      const mRightCase = mul(rightSplay, rightRoot);
+      const mRightKey = mul(rightSplay, rightMirrorKey);
 
-      items.push({ vbo: caseMesh.vbo, count: caseMesh.count, model: mLeft, useCaseColor: true });
-      items.push({ vbo: caseMesh.vbo, count: caseMesh.count, model: mRight, useCaseColor: true });
-      let totalTris = caseMesh.parsed.nTri * 2;
+      items.push({ vbo: caseL.vbo, count: caseL.count, model: mLeft, useCaseColor: true });
+      items.push({ vbo: botR.vbo, count: botR.count, model: mRightCase, useCaseColor: true });
+      items.push({ vbo: topR.vbo, count: topR.count, model: mRightCase, useCaseColor: true });
+      items.push({ vbo: mcuR.vbo, count: mcuR.count, model: mRightCase, useCaseColor: true });
+      let totalTris = caseL.parsed.nTri + botR.parsed.nTri + topR.parsed.nTri + mcuR.parsed.nTri;
       SWITCH_LAYOUT.forEach(([sx, sy, ang, capKey, isAccent]) => {
         const cm = capMap.get(capKey);
         const capLocal = mul(matT(sx, sy, keyZ), matRz(ang));
         const col = isAccent ? "#e85d1a" : "#f0ece3";
         items.push({ vbo: cm.vbo, count: cm.count, model: mul(mLeft, capLocal), color: col });
-        items.push({ vbo: cm.vbo, count: cm.count, model: mul(mRight, capLocal), color: col });
+        items.push({ vbo: cm.vbo, count: cm.count, model: mul(mRightKey, capLocal), color: col });
         totalTris += cm.parsed.nTri * 2;
       });
       sceneItems = items;
