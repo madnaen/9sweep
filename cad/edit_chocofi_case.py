@@ -457,8 +457,8 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
         )
         cover = cover.cut(slot)
 
-    # Two minimal clean parallel status/BLE hairline slots (no bulky text or noisy diagonals)
-    for sy in (-86.0, -89.4):
+    # Two minimal clean parallel status/BLE hairline slots tucked on the lower third
+    for sy in (-85.5, -88.7):
         slot_top = (
             cq.Workplane("XY")
             .workplane(offset=z_base + cover_h - wall - 0.4)
@@ -471,8 +471,37 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
         cover = cover.cut(slot_top)
 
     cover_shape = cover.val()
+    txt_cx = cx
     if is_right:
         cover_shape = cq.Workplane(obj=cover_shape).mirror("YZ", basePointVector=(0.0, 0.0, 0.0)).val()
+        txt_cx = -cx
+
+    # Iconic boutique mark: large bold "9" stacked above crisp "SWEEP" (0.42 mm deboss, leaves 0.78 mm solid roof)
+    mark_9 = (
+        cq.Workplane("XY")
+        .workplane(offset=z_base + cover_h - 0.42)
+        .center(txt_cx, -65.5)
+        .text("9", fontsize=11.5, distance=0.8, font="Arial", kind="bold", halign="center", valign="center")
+    ).val()
+    cover_shape = cover_shape.cut(mark_9)
+
+    mark_bar = (
+        cq.Workplane("XY")
+        .workplane(offset=z_base + cover_h - 0.36)
+        .center(txt_cx, -72.8)
+        .rect(8.6, 0.55)
+        .extrude(0.6)
+    ).val()
+    cover_shape = cover_shape.cut(mark_bar)
+
+    mark_sweep = (
+        cq.Workplane("XY")
+        .workplane(offset=z_base + cover_h - 0.40)
+        .center(txt_cx, -76.5)
+        .text("SWEEP", fontsize=3.4, distance=0.8, font="Arial", kind="bold", halign="center", valign="center")
+    ).val()
+    cover_shape = cover_shape.cut(mark_sweep)
+
     return cover_shape
 
 
