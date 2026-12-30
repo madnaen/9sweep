@@ -17,9 +17,14 @@ Dokumen pengingat ide lanjutan untuk membangun **software konfigurator 9sweep se
 
 ## 2. Daftar Fitur MVP (Yang Wajib Ada Dulu)
 
-1. **Switcher Mode / Layout Cepat:**
-   - Ganti mode dasar (`QWERTY` / `Colemak-DH` / `Gaming` / `Coding`).
-   - Switch profil layer (`Base`, `Nav`, `Num`, `Sym`, `Fn`, `BLE/System`).
+1. **Switcher Mode / Konsep Keymap Cepat (1 Klik):**
+   - **Layout huruf:** `QWERTY` / `Colemak-DH` / `Gaming` / `Coding`.
+   - **Konsep / filosofi input 36 tombol:**
+     - `Classic (Layer + Combo ringan)`: ala Seniply, tahan jempol untuk layer (`NAV`, `NUM`, `SYM`, `FN`), baris huruf bersih tanpa delay + combo esensial (`Q+W = Esc`, `U+I = Tab`, `F+J = Caps Word`). *(Default pemula paling aman.)*
+     - `Miryoku (Home Row Mods)`: tahan `A/S/D/F` & `J/K/L/;` jadi modifier `Ctrl/Alt/Cmd/Shift` dengan slider tuning `tapping-term-ms` & `require-prior-idle-ms`.
+     - `Callum (One-Shot Mods)`: modifier sekali pencet lalu lepas di layer `NAV`/`SYM` (nol delay & anti salah tekan saat ngetik cepat).
+     - `Combo-Heavy`: combo 2 tombol bersebelahan untuk `Esc`, `Enter`, `Backspace`, `Tab`, `Caps Word`.
+   - **Switch profil layer:** `Base`, `Nav`, `Num`, `Sym`, `Fn`, `BLE/System`.
 2. **Visual 36-Key Map (3x5 + 3 Thumb per Sisi):**
    - Klik tombol untuk ganti keycode, *tap-hold* (home row mods), atau combo.
    - Tanda khusus untuk `L31` (F) / `R31` (J) dan thumb utama (`LT1` / `RT1`).
