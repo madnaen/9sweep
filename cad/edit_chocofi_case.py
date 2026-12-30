@@ -1,14 +1,17 @@
 """Direct B-Rep editor for Chocofi case (cad/chocofi/bottom.step & top.step).
 
-Builds the sleek naen-sweep v2 case WITHOUT altering upstream PCB/switch tolerances:
+Builds the sleek naen-sweep v2 case with standard FRONT-TO-BACK typing tilt feet
+(depan-belakang, lifting the back/R0 edge toward the user like a normal keyboard),
+WITHOUT altering upstream PCB/switch tolerances:
   - Keeps bottom.step inner floor (Z=-2.0), rim (Z=0.4), and all 6 screw bosses intact.
   - Keeps top.step outer profile and all 18 Kailh Choc v1 cutouts (13.9x13.9 mm) intact.
-  - Adds TWO slim, low-profile corner flip-out kickstand bays (+2.6 mm underside,
-    16.0 mm wide each, spaced 39 mm apart like a real modern keyboard) instead of
-    a bulky center slab.
-  - Nested 2-level slim flip-out feet (L1: ~8.2 deg, L2: ~14.5 deg) sharing a thin
+  - Adds TWO tiny, sleek back-edge flip-out kickstand bays (+2.6 mm underside,
+    15.6 mm wide x 20.0 mm long each, spaced 68 mm apart along the back/+Y edge).
+  - Hinge axle runs left-to-right (X axis). Legs fold forward (-Y) flat inside the
+    pocket and flip down/back (-Z/+Y, 98 deg) against an angled self-locking hard stop.
+  - Nested 2-level slim flip-out feet (L1: ~6.5 deg, L2: ~12.4 deg) sharing a thin
     Ø1.35 mm hinge pin bore (fits Ø1.0-1.2 mm paperclip / stiff wire / M1.2 pin).
-  - Compact Ø9.5 mm stabilizer pucks (+2.6 mm, Ø8 mm bumpon recess) keep Level 0
+  - Compact circular stabilizer pucks (+2.6 mm, Ø8 mm bumpon recess) keep Level 0
     folded-flat completely dead-level with minimal added bulk.
   - Exports a sleek snap-on protective MCU cover bridge (open USB-C arch, chevron vents,
     and NAEN SWEEP badge) sized cleanly for the open top.step MCU bay.
@@ -32,43 +35,50 @@ OUT_DIR = ROOT / "cad" / "naen-case-v2"
 
 # --- Measured upstream Chocofi coordinates (LEFT half) ---
 # bottom.step: X=[74.36, 190.82], Y=[-136.62, -41.44], Z=[-3.00, 0.40]
-#   floor top Z=-2.00 (1.00 mm thick), straight inner edge X=190.72 along Y=[-112.71, -54.30]
-# top.step:    X=[74.36, 190.82], Y=[-136.62, -41.44], Z=[-1.00, 3.80]
-#   MCU bay:   X=[168.12, 188.18], Y=[-96.54, -53.81]
+#   +Y is back/top edge (row R0 / USB-C), -Y is front/user edge (thumb cluster)
+#   floor top Z=-2.00 (1.00 mm thick)
 Z_BOT_OUTER = -3.00
-Z_SKIRT_BOT = -5.60  # +2.60 mm slim underside height (32% thinner than v2-draft)
+Z_SKIRT_BOT = -5.60  # +2.60 mm slim underside height
 SKIRT_H = Z_BOT_OUTER - Z_SKIRT_BOT  # 2.60 mm
 
-# --- Two slim Keychron-style corner hinge bays (spaced wide for stability) ---
-HINGE_YS = (-63.5, -102.5)  # 39.0 mm stance front-to-back
-BAY_X_MIN = 155.8
-BAY_X_MAX = 189.2
-BAY_W = 16.0          # sleek outer width per corner hinge
-POCKET_W = 12.2       # leaves slim 1.9 mm cheek walls per side
+# --- Two tiny back-edge corner hinge bays (front-to-back typing tilt!) ---
+HINGE_XS = (104.0, 172.0)  # 68.0 mm wide stance left-to-right
+BAY_Y_MAX = -52.2          # clears Y_max=-52 at X=172 and Y_max=-48 at X=104
+BAY_Y_MIN = -72.8          # 20.6 mm compact total length front-to-back
+BAY_W = 15.6               # sleek outer width (X) per hinge
+POCKET_W = 12.0            # leaves slim 1.8 mm cheek walls per side
 
-# Thin continuous axle pin along Y axis (fits 1.0-1.2 mm paperclip / stiff wire)
-PIN_X = 186.2
+# Thin continuous axle pin along X axis (fits 1.0-1.2 mm paperclip / stiff wire)
+PIN_Y = -55.0
 PIN_Z = -4.40
 PIN_BORE_HOUSING = 1.35
 PIN_BORE_LEG = 1.32
 
-# Slim foot dimensions (symmetric, printed flat on bed along XY)
+# Tiny slim foot dimensions (symmetric, printed flat on bed along XY)
 LEG_THICK = 2.20       # Z span when folded: -5.50..-3.30 (0.10 mm clear above desk Z=-5.60)
 LEG_HUB_R = 1.10
-OPEN_ANGLE_DEG = 98.0  # splayed 8 deg past vertical (+X) for self-locking under weight
+OPEN_ANGLE_DEG = 98.0  # splayed 8 deg past vertical (+Y/back) for self-locking under weight
 
-L1_LEN = 16.5          # ~8.2 deg tenting
-L1_W = 5.8             # slim single blade inside L2 U-frame
+L1_LEN = 8.5           # ~6.5 deg typing tilt (low everyday angle)
+L1_W = 5.6             # slim single blade inside L2 U-frame
 
-L2_LEN = 29.0          # ~14.5 deg tenting
-L2_OUTER_W = 11.6      # 0.30 mm clearance per side inside 12.2 mm pocket
-L2_INNER_W = 6.6       # 0.40 mm clearance per side around 5.8 mm L1 leg -> 2.5 mm slim arms
-L2_BAR_LEN = 5.0       # slim end footbar (leaves 7.5 mm gap to lift L1 independently)
+L2_LEN = 16.0          # ~12.4 deg typing tilt (high angle)
+L2_OUTER_W = 11.4      # 0.30 mm clearance per side inside 12.0 mm pocket
+L2_INNER_W = 6.4       # 0.40 mm clearance per side around 5.6 mm L1 leg -> 2.5 mm slim arms
+L2_BAR_LEN = 4.0       # slim end footbar (leaves 3.5 mm gap to lift L1 independently)
 
 # Tiny circular silicone bumpon pucks (fits standard Ø8 mm stick-on rubber feet)
-PUCK_R = 5.0
-BUMPON_R = 4.15
+PUCK_R = 4.8
+BUMPON_R = 4.05
 BUMPON_DEPTH = 0.45
+
+# Front reference line (midpoint of outer pinky + inner thumb front pucks) for tilt calc
+FRONT_PUCKS = [
+    (86.0, -108.5, PUCK_R),   # outer pinky front corner
+    (128.0, -116.5, 4.4),     # center front stabilizer
+    (172.0, -128.5, PUCK_R),  # inner thumb front corner
+]
+FRONT_REF_Y = 0.5 * (-108.5 + -128.5)  # -118.5
 
 # PETG density estimate (effective with 3-4 walls + 20% infill)
 PETG_DENSITY = 1.27
@@ -76,39 +86,36 @@ PETG_FILL_FACTOR = 0.78
 PETG_RATE_IDR = 480
 
 
-def make_round_puck(cx: float, cy: float, r: float = PUCK_R, z_top: float = Z_BOT_OUTER, z_bot: float = Z_SKIRT_BOT) -> cq.Shape:
+def make_round_puck(cx: float, cy: float, r: float = PUCK_R) -> cq.Shape:
     puck = (
         cq.Workplane("XY")
-        .workplane(offset=z_bot)
+        .workplane(offset=Z_SKIRT_BOT)
         .center(cx, cy)
         .circle(r)
-        .extrude(z_top - z_bot)
+        .extrude(SKIRT_H)
         .edges("<Z")
         .chamfer(0.5)
     )
     recess = (
         cq.Workplane("XY")
-        .workplane(offset=z_bot - 0.1)
+        .workplane(offset=Z_SKIRT_BOT - 0.1)
         .center(cx, cy)
-        .circle(min(BUMPON_R, r - 0.7))
+        .circle(min(BUMPON_R, r - 0.65))
         .extrude(BUMPON_DEPTH + 0.1)
     )
     return puck.cut(recess).val()
 
 
-def make_single_slim_bay(cy: float) -> cq.Shape:
-    """One sleek low-profile corner kickstand bay (16.0 x 33.4 x 2.6 mm)."""
-    body_w = BAY_X_MAX - BAY_X_MIN
-    body_cx = 0.5 * (BAY_X_MIN + BAY_X_MAX)
-    y_min = cy - BAY_W * 0.5
-    p_y_min = cy - POCKET_W * 0.5
-    p_y_max = cy + POCKET_W * 0.5
+def make_single_back_bay(cx: float) -> cq.Shape:
+    """One tiny sleek back-edge kickstand bay (15.6 x 20.6 x 2.6 mm), hinge axis along X."""
+    body_len = BAY_Y_MAX - BAY_Y_MIN
+    body_cy = 0.5 * (BAY_Y_MIN + BAY_Y_MAX)
 
     bay = (
         cq.Workplane("XY")
         .workplane(offset=Z_SKIRT_BOT)
-        .center(body_cx, cy)
-        .rect(body_w, BAY_W)
+        .center(cx, body_cy)
+        .rect(BAY_W, body_len)
         .extrude(SKIRT_H)
         .edges("|Z")
         .fillet(1.8)
@@ -117,105 +124,112 @@ def make_single_slim_bay(cy: float) -> cq.Shape:
     )
 
     # Recessed fold-flat pocket (ceiling Z=-3.20 leaves 1.20 mm solid floor to PCB cavity)
-    pocket_x_min = 156.6
-    pocket_x_max = 187.55
+    pocket_y_min = BAY_Y_MIN + 0.8
+    pocket_y_max = PIN_Y + 1.35
     pocket = (
         cq.Workplane("XY")
         .workplane(offset=Z_SKIRT_BOT - 0.4)
-        .center(0.5 * (pocket_x_min + pocket_x_max), cy)
-        .rect(pocket_x_max - pocket_x_min, POCKET_W)
+        .center(cx, 0.5 * (pocket_y_min + pocket_y_max))
+        .rect(POCKET_W, pocket_y_max - pocket_y_min)
         .extrude((-3.20 - Z_SKIRT_BOT) + 0.4)
     )
     bay = bay.cut(pocket)
 
-    # Angled hard-stop wedge on +X rear shoulder so open legs self-lock squarely at 98 deg
+    # Build angled hard-stop sweep cut in XY first (x -> Y, y -> Z), then map to YZ at X=cx!
+    # In local (Y, Z) coordinates: open leg direction = (+sin(8), -cos(8)), dorsal normal (+Y) = (+cos(8), +sin(8))
     ang = math.radians(OPEN_ANGLE_DEG - 90.0)
-    dx, dz = math.sin(ang), -math.cos(ang)
-    nx, nz = math.cos(ang), math.sin(ang)
+    dy, dz = math.sin(ang), -math.cos(ang)
+    ny, nz = math.cos(ang), math.sin(ang)
     dorsal_off = 0.5 * LEG_THICK + 0.05
 
-    p_top = (PIN_X + (-1.8) * dx + dorsal_off * nx, PIN_Z + (-1.8) * dz + dorsal_off * nz)
-    p_bot = (PIN_X + 2.6 * dx + dorsal_off * nx, PIN_Z + 2.6 * dz + dorsal_off * nz)
-    stop_pts = [
-        (185.6, -3.20),
+    p_top = (PIN_Y + (-1.8) * dy + dorsal_off * ny, PIN_Z + (-1.8) * dz + dorsal_off * nz)
+    p_bot = (PIN_Y + 2.6 * dy + dorsal_off * ny, PIN_Z + 2.6 * dz + dorsal_off * nz)
+    pts_yz = [
+        (PIN_Y - 0.6, -3.20),
         (p_top[0], min(-3.20, p_top[1])),
         (p_bot[0], p_bot[1]),
-        (185.6, Z_SKIRT_BOT - 0.4),
+        (PIN_Y - 0.6, Z_SKIRT_BOT - 0.4),
     ]
-    sweep_cut = (
-        cq.Workplane("XZ")
-        .workplane(offset=-p_y_min)
-        .polyline(stop_pts)
+    # Extrude in XY along +Z by POCKET_W, then rotate so local X->Y, Y->Z, Z->X
+    sweep_solid = (
+        cq.Workplane("XY")
+        .workplane(offset=-POCKET_W * 0.5)
+        .polyline(pts_yz)
         .close()
-        .extrude(-POCKET_W)
+        .extrude(POCKET_W)
+        .val()
+        # First rotate +90 around X: (x, y, z) -> (x, -z, y)
+        # Then rotate +90 around Z: (x, -z, y) -> (z, x, y)  => local (u,v,w) -> global (X=w, Y=u, Z=v)
+        .rotate((0, 0, 0), (1, 0, 0), 90.0)
+        .rotate((0, 0, 0), (0, 0, 1), 90.0)
+        .translate((cx, 0.0, 0.0))
     )
-    bay = bay.cut(sweep_cut)
+    bay = bay.cut(cq.Workplane(obj=sweep_solid))
 
-    # Rounded clearance around the slim pivot hub
+    # Rounded clearance around the slim pivot hub (cylinder axis along X)
     eye_clear = (
-        cq.Workplane("XZ")
-        .workplane(offset=-p_y_min)
-        .center(PIN_X, PIN_Z)
+        cq.Workplane("YZ")
+        .workplane(offset=cx - POCKET_W * 0.5)
+        .center(PIN_Y, PIN_Z)
         .circle(LEG_HUB_R + 0.35)
-        .extrude(-POCKET_W)
+        .extrude(POCKET_W)
     )
     bay = bay.cut(eye_clear)
 
-    # Small rounded fingernail pry notch at the front (-X) edge
+    # Small rounded fingernail pry notch at the front (-Y) edge of the pocket
     notch = (
         cq.Workplane("XY")
         .workplane(offset=Z_SKIRT_BOT - 0.2)
-        .center(BAY_X_MIN + 0.6, cy)
-        .rect(2.8, 6.2)
+        .center(cx, BAY_Y_MIN + 0.5)
+        .rect(6.0, 2.6)
         .extrude(1.8)
         .edges("|Z")
-        .fillet(1.2)
+        .fillet(1.1)
     )
     bay = bay.cut(notch)
 
-    # Thin continuous axle pin bore through both slim cheek walls
+    # Thin continuous axle pin bore along X through both slim cheek walls
     bore = (
-        cq.Workplane("XZ")
-        .workplane(offset=-(y_min - 1.0))
-        .center(PIN_X, PIN_Z)
+        cq.Workplane("YZ")
+        .workplane(offset=cx - (BAY_W * 0.5 + 1.0))
+        .center(PIN_Y, PIN_Z)
         .circle(PIN_BORE_HOUSING * 0.5)
-        .extrude(-(BAY_W + 2.0))
+        .extrude(BAY_W + 2.0)
     )
     bay = bay.cut(bore)
     return bay.val()
 
 
 def make_foot_l1() -> cq.Shape:
-    """Slim inner flip-out foot (L1: ~8.2 deg tenting), local origin at pin axis."""
+    """Tiny slim inner flip-out foot (L1: ~6.5 deg tilt), extends along -Y from pin axis."""
     arm = (
         cq.Workplane("XY")
         .workplane(offset=-LEG_THICK * 0.5)
-        .center(-L1_LEN * 0.5, 0.0)
-        .rect(L1_LEN, L1_W)
+        .center(0.0, -L1_LEN * 0.5)
+        .rect(L1_W, L1_LEN)
         .extrude(LEG_THICK)
     )
     hub = (
-        cq.Workplane("XZ")
+        cq.Workplane("YZ")
         .workplane(offset=-L1_W * 0.5)
         .center(0.0, 0.0)
         .circle(LEG_HUB_R)
         .extrude(L1_W)
     )
-    foot = arm.union(hub).edges("<X and |Z").fillet(1.3)
+    foot = arm.union(hub).edges("<Y and |Z").fillet(1.2)
 
-    # Subtle grip grooves on foot tip underside
-    for gx in (-L1_LEN + 1.8, -L1_LEN + 3.2):
+    for gy in (-L1_LEN + 1.6, -L1_LEN + 2.9):
         groove = (
             cq.Workplane("XY")
             .workplane(offset=-LEG_THICK * 0.5 - 0.1)
-            .center(gx, 0.0)
-            .rect(0.65, L1_W - 1.4)
+            .center(0.0, gy)
+            .rect(L1_W - 1.4, 0.6)
             .extrude(0.35)
         )
         foot = foot.cut(groove)
 
     bore = (
-        cq.Workplane("XZ")
+        cq.Workplane("YZ")
         .workplane(offset=-(L1_W * 0.5 + 1.0))
         .center(0.0, 0.0)
         .circle(PIN_BORE_LEG * 0.5)
@@ -225,16 +239,16 @@ def make_foot_l1() -> cq.Shape:
 
 
 def make_foot_l2() -> cq.Shape:
-    """Slim outer U-frame flip-out foot (L2: ~14.5 deg tenting), local origin at pin axis."""
+    """Tiny slim outer U-frame flip-out foot (L2: ~12.4 deg tilt), extends along -Y from pin axis."""
     outer = (
         cq.Workplane("XY")
         .workplane(offset=-LEG_THICK * 0.5)
-        .center(-L2_LEN * 0.5, 0.0)
-        .rect(L2_LEN, L2_OUTER_W)
+        .center(0.0, -L2_LEN * 0.5)
+        .rect(L2_OUTER_W, L2_LEN)
         .extrude(LEG_THICK)
     )
     hub = (
-        cq.Workplane("XZ")
+        cq.Workplane("YZ")
         .workplane(offset=-L2_OUTER_W * 0.5)
         .center(0.0, 0.0)
         .circle(LEG_HUB_R)
@@ -242,30 +256,30 @@ def make_foot_l2() -> cq.Shape:
     )
     foot = outer.union(hub)
 
-    # Cut inner U-opening for L1 foot
+    # Inner U-opening for L1 foot
     cut_len = (L2_LEN - L2_BAR_LEN) + 2.4
-    cut_cx = 2.4 - cut_len * 0.5
+    cut_cy = 2.4 - cut_len * 0.5
     u_cut = (
         cq.Workplane("XY")
         .workplane(offset=-LEG_THICK)
-        .center(cut_cx, 0.0)
-        .rect(cut_len, L2_INNER_W)
+        .center(0.0, cut_cy)
+        .rect(L2_INNER_W, cut_len)
         .extrude(LEG_THICK * 2.0)
     )
-    foot = foot.cut(u_cut).edges("<X and |Z").fillet(1.6)
+    foot = foot.cut(u_cut).edges("<Y and |Z").fillet(1.4)
 
-    for gx in (-L2_LEN + 1.8, -L2_LEN + 3.2):
+    for gy in (-L2_LEN + 1.6, -L2_LEN + 2.9):
         groove = (
             cq.Workplane("XY")
             .workplane(offset=-LEG_THICK * 0.5 - 0.1)
-            .center(gx, 0.0)
-            .rect(0.65, L2_OUTER_W - 2.0)
+            .center(0.0, gy)
+            .rect(L2_OUTER_W - 2.0, 0.6)
             .extrude(0.35)
         )
         foot = foot.cut(groove)
 
     bore = (
-        cq.Workplane("XZ")
+        cq.Workplane("YZ")
         .workplane(offset=-(L2_OUTER_W * 0.5 + 1.0))
         .center(0.0, 0.0)
         .circle(PIN_BORE_LEG * 0.5)
@@ -274,33 +288,34 @@ def make_foot_l2() -> cq.Shape:
     return foot.cut(bore).val()
 
 
-def place_foot(foot_local: cq.Shape, cy: float, angle_deg: float) -> cq.Shape:
+def place_foot(foot_local: cq.Shape, cx: float, angle_deg: float) -> cq.Shape:
+    """Place foot at (cx, PIN_Y, PIN_Z) rotated around +X by angle_deg.
+
+    0 deg  -> extends along -Y (folded forward flat inside pocket).
+    90 deg -> points straight down -Z.
+    98 deg -> splayed 8 deg backward (+Y) locking against the rear angled stop wall!
+    """
     return (
         foot_local
-        .rotate((0, 0, 0), (0, -1, 0), angle_deg)
-        .translate((PIN_X, cy, PIN_Z))
+        .rotate((0, 0, 0), (1, 0, 0), angle_deg)
+        .translate((cx, PIN_Y, PIN_Z))
     )
 
 
 def build_bottom(base_left: cq.Shape, is_right: bool) -> cq.Shape:
     """Build sleek edited bottom shell directly from real Chocofi bottom.step."""
     edited_wp = cq.Workplane(obj=base_left)
-    for hy in HINGE_YS:
-        edited_wp = edited_wp.union(cq.Workplane(obj=make_single_slim_bay(hy)))
+    for hx in HINGE_XS:
+        edited_wp = edited_wp.union(cq.Workplane(obj=make_single_back_bay(hx)))
 
-    # Compact circular rubber-foot pucks (exact same Z=-5.60 desk plane!)
-    puck_coords = [
-        (83.5, -67.0, PUCK_R),   # pinky back
-        (83.5, -102.5, PUCK_R),  # pinky front
-        (166.0, -121.0, 4.6),    # thumb stabilizer
-    ]
-    for px, py, pr in puck_coords:
+    # Matching tiny front rubber-foot pucks (exact same Z=-5.60 desk plane!)
+    for px, py, pr in FRONT_PUCKS:
         edited_wp = edited_wp.union(cq.Workplane(obj=make_round_puck(px, py, r=pr)))
 
     edited = edited_wp.val()
 
     # Mirror entire LEFT geometry to RIGHT before debossing text so it reads cleanly on both!
-    deboss_cx, deboss_cy = 124.0, -82.5
+    deboss_cx, deboss_cy = 136.0, -90.0
     if is_right:
         edited = cq.Workplane(obj=edited).mirror("YZ", basePointVector=(0.0, 0.0, 0.0)).val()
         deboss_cx = -deboss_cx
@@ -382,7 +397,6 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
     )
     cover = outer.cut(inner)
 
-    # Monolithic underside collar + tapered snap skirt (fuses into solids=1)
     collar_outer = (
         cq.Workplane("XY")
         .workplane(offset=z_base)
@@ -417,7 +431,6 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
     )
     cover = cover.union(collar_outer.cut(collar_inner)).union(lip_outer.cut(lip_inner))
 
-    # Open USB-C arch cutout at +Y end
     usbc_cut = (
         cq.Workplane("XY")
         .workplane(offset=z_base - 0.5)
@@ -439,7 +452,6 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
         )
         cover = cover.cut(slot)
 
-    # 3 crisp diagonal chevron ventilation slits (BLE friendly)
     for vy in (-82.5, -86.2, -89.9):
         for side in (-1.0, 1.0):
             slit = (
@@ -502,25 +514,25 @@ def report_solid(label: str, shape: cq.Shape, print_qty: int = 1) -> float:
 
 
 def check_sweep_interference(bottom_left: cq.Shape, foot_l1: cq.Shape, foot_l2: cq.Shape) -> None:
-    print("\n=== Sweep & Hard-Stop Verification (LEFT, both corners) ===")
-    for hy in HINGE_YS:
-        v_nested = place_foot(foot_l1, hy, 0.0).intersect(place_foot(foot_l2, hy, 0.0)).Volume()
-        v_nested_open = place_foot(foot_l1, hy, OPEN_ANGLE_DEG).intersect(place_foot(foot_l2, hy, OPEN_ANGLE_DEG)).Volume()
-        print(f"  corner y={hy:6.1f}: L1/L2 overlap closed={v_nested:.4f} mm3 | open={v_nested_open:.4f} mm3")
-        for ang in (0.0, 30.0, 60.0, 90.0, OPEN_ANGLE_DEG, 102.0):
-            v1 = bottom_left.intersect(place_foot(foot_l1, hy, ang)).Volume()
-            v2 = bottom_left.intersect(place_foot(foot_l2, hy, ang)).Volume()
+    print("\n=== Sweep & Hard-Stop Verification (LEFT, back/+Y edge hinges) ===")
+    for hx in HINGE_XS:
+        v_nested = place_foot(foot_l1, hx, 0.0).intersect(place_foot(foot_l2, hx, 0.0)).Volume()
+        v_nested_open = place_foot(foot_l1, hx, OPEN_ANGLE_DEG).intersect(place_foot(foot_l2, hx, OPEN_ANGLE_DEG)).Volume()
+        print(f"  hinge x={hx:5.1f}: L1/L2 overlap closed={v_nested:.4f} mm3 | open={v_nested_open:.4f} mm3")
+        for ang in (0.0, 30.0, 60.0, 90.0, OPEN_ANGLE_DEG, 108.0):
+            v1 = bottom_left.intersect(place_foot(foot_l1, hx, ang)).Volume()
+            v2 = bottom_left.intersect(place_foot(foot_l2, hx, ang)).Volume()
             tag = " [LOCKED]" if ang > OPEN_ANGLE_DEG else ""
             print(f"    ang={ang:5.1f} deg -> L1_hit={v1:.4f} mm3 | L2_hit={v2:.4f} mm3{tag}")
 
     for name, length in (("L1", L1_LEN), ("L2", L2_LEN)):
         rad = math.radians(OPEN_ANGLE_DEG - 90.0)
-        tip_x = PIN_X + length * math.sin(rad)
+        tip_y = PIN_Y + length * math.sin(rad)
         tip_z = PIN_Z - length * math.cos(rad)
         lift = Z_SKIRT_BOT - tip_z
-        span = tip_x - 83.5
-        tent_deg = math.degrees(math.atan2(lift, span))
-        print(f"  {name} open ({OPEN_ANGLE_DEG:.0f} deg): lift={lift:.2f} mm, span={span:.1f} mm -> tenting={tent_deg:.2f} deg")
+        span = tip_y - FRONT_REF_Y
+        tilt_deg = math.degrees(math.atan2(lift, span))
+        print(f"  {name} open ({OPEN_ANGLE_DEG:.0f} deg): lift={lift:.2f} mm, span={span:.1f} mm -> typing_tilt={tilt_deg:.2f} deg")
 
 
 def verify_upstream_preserved(orig_bot: cq.Shape, edit_bot: cq.Shape, orig_top: cq.Shape, edit_top: cq.Shape) -> None:
@@ -530,7 +542,7 @@ def verify_upstream_preserved(orig_bot: cq.Shape, edit_bot: cq.Shape, orig_top: 
         assert edit_bot.isInside((bx, by, -0.5), 1e-4), f"Screw boss missing at ({bx}, {by})!"
     print(f"  All {len(bosses)} screw bosses intact: OK")
 
-    for cx, cy in [(124.0, -82.5), (170.0, -63.5), (175.0, -102.5), (160.0, -102.5), (110.0, -75.0)]:
+    for cx, cy in [(136.0, -90.0), (104.0, -62.0), (172.0, -65.0), (120.0, -75.0)]:
         assert not orig_bot.isInside((cx, cy, -1.5), 1e-4) and not edit_bot.isInside((cx, cy, -1.5), 1e-4), (
             f"PCB cavity blocked at ({cx}, {cy})!"
         )
@@ -550,7 +562,7 @@ def main() -> None:
     orig_bot = cq.importers.importStep(str(IN_BOTTOM)).val()
     orig_top = cq.importers.importStep(str(IN_TOP)).val()
 
-    print("Generating sleek edited B-Rep solids...")
+    print("Generating front-to-back flip-out kickstand B-Rep solids...")
     bot_l = build_bottom(orig_bot, is_right=False)
     bot_r = build_bottom(orig_bot, is_right=True)
     top_l = build_top(orig_top, is_right=False)
@@ -586,16 +598,16 @@ def main() -> None:
         ("naen_assembly_open_L2_LEFT", 0.0, OPEN_ANGLE_DEG),
     ):
         parts = [bot_l, top_l, mcu_l]
-        for hy in HINGE_YS:
-            parts.append(place_foot(foot_l1, hy, a1))
-            parts.append(place_foot(foot_l2, hy, a2))
+        for hx in HINGE_XS:
+            parts.append(place_foot(foot_l1, hx, a1))
+            parts.append(place_foot(foot_l2, hx, a2))
         comp = cq.Compound.makeCompound(parts)
         out_stl = OUT_DIR / f"{asm_name}.stl"
         cq.exporters.export(cq.Workplane(obj=comp), str(out_stl), tolerance=0.08, angularTolerance=0.2)
         print(f"  {asm_name:28s} -> {out_stl.stat().st_size / 1024.0:6.0f} KB")
 
     total_idr = int(round(total_g * PETG_RATE_IDR))
-    print(f"\nTOTAL EST. PRINT (LEFT+RIGHT + 8 slim feet + 2 MCU covers): ~{total_g:.1f} g  (~Rp{total_idr:,} @ Rp{PETG_RATE_IDR}/g)")
+    print(f"\nTOTAL EST. PRINT (LEFT+RIGHT + 8 tiny feet + 2 MCU covers): ~{total_g:.1f} g  (~Rp{total_idr:,} @ Rp{PETG_RATE_IDR}/g)")
 
 
 if __name__ == "__main__":
