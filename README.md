@@ -10,10 +10,6 @@ naen-sweep/
 |-- hardware-refs/chocofi/         # Gerber resmi Chocofi (PCB & plate) + LICENSE CERN-OHL-P v2
 |-- cad/
 |   |-- chocofi/                   # STL & STEP case Chocofi v1 (13.9x13.9 mm cutout)
-|   |-- generate_naen_kickstand.py # Generator kaki lipat 2-level ala keyboard umum (~11.7 g PETG)
-|   |-- naen-kickstand-v1/         # Bracket + kaki lipat L1 (15mm) & L2 (25mm) watertight
-|   |-- generate_naen_case.py      # Generator tenting cradle wedge opsional dari bottom.stl
-|   |-- naen-case-v1/              # 4 STL cradle wedge PETG opsional (10° & 18° L/R)
 |   `-- keycaps/
 |       |-- klp-lame/              # STL basis KLP Lame (Choc Stem + Choc Size)
 |       |-- generate_naen_lame.py  # Skrip modifier geometri parametrik (stem Z <= 3.35 mm utuh)

@@ -108,16 +108,6 @@
     </div>
 
     <div>
-      <p class="group-label">Kaki Lipat 2-Level (naen-kickstand v1)</p>
-      <div class="file-list" id="listKick"></div>
-    </div>
-
-    <div>
-      <p class="group-label">Tenting Wedges (Opsional)</p>
-      <div class="file-list" id="listWedge"></div>
-    </div>
-
-    <div>
       <p class="group-label">Pembanding Resmi &amp; Case 3D</p>
       <div class="file-list" id="listRef"></div>
     </div>
@@ -175,14 +165,6 @@
     { key: "04_R2_BotRow_x10.stl", group: "custom", label: "04_R2_BotRow", sub: "x10 | Calibrated -7.0 deg", col: "#f0ece3" },
     { key: "orig_Saddle.stl", group: "ref", label: "KLP Lame Asli (Saddle)", sub: "Resmi 0.00 deg", col: "#b8bcc2" },
     { key: "orig_Saddle_Tilted.stl", group: "ref", label: "KLP Lame Asli (Tilted)", sub: "Resmi +20.29 deg", col: "#9aa0a6" },
-    { key: "naen_kickstand_assembled_preview.stl", group: "kick", label: "Preview Rakit (L1 Lipat + L2 Buka)", sub: "Lihat cara kerja engsel & stopper 90°", col: "#e85d1a" },
-    { key: "naen_kickstand_bracket.stl", group: "kick", label: "Kickstand Bracket (x2)", sub: "56x16x8.2 mm | bevel + detent + stopper", col: "#e85d1a" },
-    { key: "naen_kickstand_leg_L1_15mm.stl", group: "kick", label: "Kaki Level 1 - 15mm (x2)", sub: "Grip ridges + pull lip (~8° tent / ~10° tilt)", col: "#f0ece3" },
-    { key: "naen_kickstand_leg_L2_25mm.stl", group: "kick", label: "Kaki Level 2 - 25mm (x2)", sub: "Grip ridges + pull lip (~13° tent / ~17° tilt)", col: "#f0ece3" },
-    { key: "naen_wedge_10deg_LEFT.stl", group: "wedge", label: "Wedge 10° LEFT", sub: "121.8x100.5x27.1 mm | ~53g PETG", col: "#383b40" },
-    { key: "naen_wedge_10deg_RIGHT.stl", group: "wedge", label: "Wedge 10° RIGHT", sub: "121.8x100.5x27.1 mm | ~53g PETG", col: "#383b40" },
-    { key: "naen_wedge_18deg_LEFT.stl", group: "wedge", label: "Wedge 18° LEFT", sub: "121.8x100.5x45.2 mm | ~86g PETG", col: "#383b40" },
-    { key: "naen_wedge_18deg_RIGHT.stl", group: "wedge", label: "Wedge 18° RIGHT", sub: "121.8x100.5x45.2 mm | ~86g PETG", col: "#383b40" },
     { key: "case_top.stl", group: "ref", label: "Case Chocofi top.stl", sub: "v1 cutout 13.9x13.9 mm", col: "#2a2b2e" },
     { key: "case_bottom.stl", group: "ref", label: "Case Chocofi bottom.stl", sub: "v1 base 3.4 mm", col: "#2a2b2e" }
   ];
@@ -208,19 +190,14 @@ Bahan: ABS (atau Hard Tough Resin)
 Mohon support tidak menempel di bagian dalam kaki stem Choc v1 supaya presisi di switch.
 Boleh bantu screenshot estimasi total ml di Chitubox dan biayanya ya kak? Terima kasih.`;
 
-  const CHAT_CASE = `Halo kak, mau cetak case split keyboard + kaki lipat 2-level (PETG):
-1. Case utama (4 pcs):
-   - top.stl: 1x normal + 1x MIRROR (kiri & kanan)
-   - bottom.stl: 1x normal + 1x MIRROR (kiri & kanan)
-2. Kaki lipat 2-level (6 pcs, total ~12g, tanpa support):
-   - naen_kickstand_bracket.stl : 2 pcs
-   - naen_kickstand_leg_L1_15mm.stl : 2 pcs
-   - naen_kickstand_leg_L2_25mm.stl : 2 pcs
+  const CHAT_CASE = `Halo kak, mau cetak case split keyboard (2 file STL: top.stl dan bottom.stl).
+Total yang dibutuhkan 4 pcs:
+- top.stl: 1x normal + 1x MIRROR (kiri & kanan)
+- bottom.stl: 1x normal + 1x MIRROR (kiri & kanan)
 
-Spek case: PETG, layer 0.16-0.20 mm, 3-4 walls, infill 20%.
-Spek kaki lipat: PETG, layer 0.16 mm, 4 walls, infill 40% (kuat untuk engsel).
+Spek: PETG, layer height 0.16-0.20 mm, 3-4 walls, infill 20%.
 Dimensi cutout switch standar v1 (13.9x13.9 mm) mohon tidak diubah.
-Boleh bantu estimasi berat (gram) dan biayanya ya kak? Terima kasih.`;
+Boleh bantu estimasi total berat (gram) dan biayanya ya kak? Terima kasih.`;
 
   let toastTimer = null;
   function showToast(msg) {
@@ -344,11 +321,11 @@ Boleh bantu estimasi berat (gram) dan biayanya ya kak? Terima kasih.`;
       vertCount = parsed.nTri * 3; radius = parsed.rad;
       document.getElementById("stTris").textContent = parsed.nTri.toLocaleString("id-ID");
       document.getElementById("stSize").textContent = `${parsed.dx.toFixed(1)} x ${parsed.dy.toFixed(1)} x ${parsed.dz.toFixed(1)}`;
-      if (meta.group === "wedge" || meta.group === "kick" || meta.key.startsWith("case_")) {
+      if (meta.key.startsWith("case_")) {
         const solidCm3 = parsed.ml;
-        const estG = meta.group === "wedge" ? solidCm3 * 1.27 * 0.30 : solidCm3 * 1.27 * (meta.group === "kick" ? 0.85 : 0.78);
+        const estG = solidCm3 * 1.27 * 0.78;
         document.getElementById("stVol").textContent = `${solidCm3.toFixed(1)} cm3`;
-        document.getElementById("stCost").textContent = `~${estG.toFixed(1)}g / Rp${Math.round(estG*480).toLocaleString("id-ID")}`;
+        document.getElementById("stCost").textContent = `~${estG.toFixed(0)}g / Rp${Math.round(estG*480).toLocaleString("id-ID")}`;
       } else {
         document.getElementById("stVol").textContent = `${parsed.ml.toFixed(2)} ml`;
         document.getElementById("stCost").textContent = `Rp${Math.round(parsed.ml*1.35*3500).toLocaleString("id-ID")} /pcs`;
@@ -360,19 +337,14 @@ Boleh bantu estimasi berat (gram) dan biayanya ya kak? Terima kasih.`;
 
   function renderFileLists() {
     const lc = document.getElementById("listCustom");
-    const lk = document.getElementById("listKick");
-    const lw = document.getElementById("listWedge");
     const lr = document.getElementById("listRef");
-    lc.innerHTML = ""; lk.innerHTML = ""; lw.innerHTML = ""; lr.innerHTML = "";
+    lc.innerHTML = ""; lr.innerHTML = "";
     FILES.forEach((f) => {
       const b = document.createElement("button"); b.type="button"; b.className="file-btn";
       b.setAttribute("aria-pressed", String(f.key===activeKey));
       b.innerHTML = `<span class="file-name">${f.label}</span><span class="file-sub">${f.sub}</span>`;
       b.addEventListener("click", () => loadSTL(f));
-      if (f.group === "custom") lc.appendChild(b);
-      else if (f.group === "kick") lk.appendChild(b);
-      else if (f.group === "wedge") lw.appendChild(b);
-      else lr.appendChild(b);
+      (f.group==="custom" ? lc : lr).appendChild(b);
     });
   }
 
