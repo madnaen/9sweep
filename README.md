@@ -1,6 +1,6 @@
 # naen-sweep
 
-Custom 36-key split ergonomic keyboard build built on top of the open-source **[Chocofi](https://github.com/pashutk/chocofi)** PCB (reversible, Kailh Choc v1 hotswap, hybrid USB-C / BLE via `nRF52840`), featuring custom parametrically sculpted **`naen-lame v1`** keycaps, a local BOM & CAD web planner (`planner/`), and future **Kara (`.kr`)** hardware-in-the-loop verification.
+Custom 36-key split ergonomic keyboard build built on top of the open-source **[Chocofi](https://github.com/pashutk/chocofi)** PCB (reversible, Kailh Choc v1 hotswap, hybrid USB-C / BLE via `nRF52840`), featuring a B-Rep edited case with integrated 2-level foldable kickstand feet (`cad/naen-case-v2/`), custom parametrically sculpted **`naen-lame v1`** keycaps, a local BOM & CAD web planner (`planner/`), and future **Kara (`.kr`)** hardware-in-the-loop verification.
 
 ## Isi Repositori
 
@@ -9,7 +9,9 @@ naen-sweep/
 |-- docs/                          # Blueprint & spesifikasi teknis (C.L.E.A.R.)
 |-- hardware-refs/chocofi/         # Gerber resmi Chocofi (PCB & plate) + LICENSE CERN-OHL-P v2
 |-- cad/
-|   |-- chocofi/                   # STL & STEP case Chocofi v1 (13.9x13.9 mm cutout)
+|   |-- chocofi/                   # STL & STEP case Chocofi v1 asli (13.9x13.9 mm cutout)
+|   |-- edit_chocofi_case.py       # Skrip CadQuery B-Rep editor langsung dari bottom.step & top.step
+|   |-- naen-case-v2/              # Case v2 (LEFT/RIGHT terpisah, kaki lipat L1/L2, cover MCU) + preview
 |   `-- keycaps/
 |       |-- klp-lame/              # STL basis KLP Lame (Choc Stem + Choc Size)
 |       |-- generate_naen_lame.py  # Skrip modifier geometri parametrik (stem Z <= 3.35 mm utuh)
@@ -36,13 +38,21 @@ node planner/server.mjs
 - **Cara Kerja & Playground** (live typing + combo + matriks 4x5): `http://127.0.0.1:4173/playground`
 - **CAD STL Viewer** (WebGL asli + compare `Saddle_Tilted`): `http://127.0.0.1:4173/cad`
 
+## Regenerasi Case `naen-case-v2` (CadQuery B-Rep)
+
+Mengedit langsung `cad/chocofi/bottom.step` dan `top.step` tanpa merusak toleransi baut, lantai dalam, dan cutout switch `13.9x13.9 mm`. Menambahkan bay engsel lipat 2 level (`L1: 9.31°`, `L2: 16.80°`, pin filamen `1.75 mm` / `M2`), pad stabilizer dengan recess bumpon `Ø8.5 mm`, deboss `NAEN-SWEEP`, serta cover pelindung MCU dengan arch USB-C dan ventilasi chevron:
+
+```bash
+.venv-cad/bin/python cad/edit_chocofi_case.py
+```
+
 ## Regenerasi Keycaps `naen-lame v1`
 
 ```bash
 python3 cad/keycaps/generate_naen_lame.py
 ```
 
-Skrip mengunci penuh zona bawah dan kaki stem Kailh Choc v1 (`Z <= 3.35 mm`, `0.000 mm` berubah) dan memodifikasi permukaan atas dengan *Wave Well* per baris (`R0 -5.5°`, `R1 0°`, `R2 +5.0°`), homing taktil `F/J`, *Thumb Roll*, serta *chevron deboss* di tombol jempol utama.
+Skrip mengunci penuh zona bawah dan kaki stem Kailh Choc v1 (`Z <= 3.35 mm`, `0.000 mm` berubah) dan memodifikasi permukaan atas terkalibrasi dari `Saddle.stl` & `Saddle_Tilted.stl` (`R0 +8.5°`, `R1 0.0°`, `R2 -7.0°`), homing taktil `F/J`, *Thumb Roll*, serta *chevron deboss* di tombol jempol utama.
 
 ## Dokumentasi
 

@@ -103,12 +103,17 @@
 
   <aside>
     <div>
+      <p class="group-label">Case naen-sweep v2 (Flip-Out Feet)</p>
+      <div class="file-list" id="listCase"></div>
+    </div>
+
+    <div>
       <p class="group-label">Keycaps naen-lame v1 (Terkalibrasi)</p>
       <div class="file-list" id="listCustom"></div>
     </div>
 
     <div>
-      <p class="group-label">Pembanding Resmi &amp; Case 3D</p>
+      <p class="group-label">Pembanding Resmi (Asli)</p>
       <div class="file-list" id="listRef"></div>
     </div>
 
@@ -129,7 +134,7 @@
 
     <div class="action-col">
       <p class="group-label" style="margin-bottom:2px;">Aksi Cepat Order</p>
-      <a class="btn btn-sm btn-shop" id="downloadStlBtn" href="/stl/06_Thumb_Main_Chevron_x2.stl" download>Download STL Aktif</a>
+      <a class="btn btn-sm btn-shop" id="downloadStlBtn" href="/stl/naen_assembly_open_L2_LEFT.stl" download>Download STL Aktif</a>
       <button type="button" class="btn btn-sm" id="copyResinBtn">Salin Chat Toko Resin 12K</button>
       <button type="button" class="btn btn-sm" id="copyCaseBtn">Salin Chat Toko Case PETG</button>
     </div>
@@ -157,6 +162,17 @@
 <script>
 (() => {
   const FILES = [
+    { key: "naen_assembly_open_L2_LEFT.stl", group: "case", label: "Preview: Kaki L2 Terbuka (16.8 deg)", sub: "Rakitan lengkap | L2 98 deg self-lock", col: "#64748b", isCase: true },
+    { key: "naen_assembly_open_L1_LEFT.stl", group: "case", label: "Preview: Kaki L1 Terbuka (9.3 deg)", sub: "Rakitan lengkap | L1 98 deg self-lock", col: "#64748b", isCase: true },
+    { key: "naen_assembly_closed_LEFT.stl", group: "case", label: "Preview: Kaki Terlipat (0 deg)", sub: "Rata flush | +3.8 mm pocket bawah", col: "#2a2b2e", isCase: true },
+    { key: "naen_bottom_LEFT.stl", group: "case", label: "Bottom LEFT (Edited)", sub: "x1 | Engsel terintegrasi + deboss", col: "#2a2b2e", isCase: true },
+    { key: "naen_bottom_RIGHT.stl", group: "case", label: "Bottom RIGHT (Edited)", sub: "x1 | Teks non-mirror + bumpon recess", col: "#2a2b2e", isCase: true },
+    { key: "naen_top_LEFT.stl", group: "case", label: "Top LEFT (Edited)", sub: "x1 | Cutout 13.9x13.9 utuh + guide rail", col: "#2a2b2e", isCase: true },
+    { key: "naen_top_RIGHT.stl", group: "case", label: "Top RIGHT (Edited)", sub: "x1 | Mirror + guide rail MCU", col: "#2a2b2e", isCase: true },
+    { key: "naen_foot_L1_short.stl", group: "case", label: "Kaki Lipat L1 Pendek", sub: "x2 | 9.31 deg | pin 1.75 mm / M2", col: "#e85d1a", isCase: true },
+    { key: "naen_foot_L2_tall.stl", group: "case", label: "Kaki Lipat L2 Tinggi (U-frame)", sub: "x2 | 16.80 deg | muat L1 di dalam", col: "#e85d1a", isCase: true },
+    { key: "naen_mcu_cover_LEFT.stl", group: "case", label: "MCU Cover LEFT", sub: "x1 | Arch USB-C + chevron vent", col: "#e85d1a", isCase: true },
+    { key: "naen_mcu_cover_RIGHT.stl", group: "case", label: "MCU Cover RIGHT", sub: "x1 | Arch USB-C + teks NAEN-SWEEP", col: "#e85d1a", isCase: true },
     { key: "06_Thumb_Main_Chevron_x2.stl", group: "custom", label: "06_Thumb_Main_Chevron", sub: "x2 | SPC/BSPC + chevron deboss", col: "#e85d1a" },
     { key: "03_R1_Homing_FJ_x2.stl", group: "custom", label: "03_R1_Homing_FJ", sub: "x2 | F & J + titik taktil", col: "#e85d1a" },
     { key: "05_Thumb_Outer_x4.stl", group: "custom", label: "05_Thumb_Outer", sub: "x4 | Thumb roll + dash deboss", col: "#e85d1a" },
@@ -165,8 +181,8 @@
     { key: "04_R2_BotRow_x10.stl", group: "custom", label: "04_R2_BotRow", sub: "x10 | Calibrated -7.0 deg", col: "#f0ece3" },
     { key: "orig_Saddle.stl", group: "ref", label: "KLP Lame Asli (Saddle)", sub: "Resmi 0.00 deg", col: "#b8bcc2" },
     { key: "orig_Saddle_Tilted.stl", group: "ref", label: "KLP Lame Asli (Tilted)", sub: "Resmi +20.29 deg", col: "#9aa0a6" },
-    { key: "case_top.stl", group: "ref", label: "Case Chocofi top.stl", sub: "v1 cutout 13.9x13.9 mm", col: "#2a2b2e" },
-    { key: "case_bottom.stl", group: "ref", label: "Case Chocofi bottom.stl", sub: "v1 base 3.4 mm", col: "#2a2b2e" }
+    { key: "case_top.stl", group: "ref", label: "Chocofi Asli top.stl", sub: "Pembanding v1 (belum diedit)", col: "#64748b", isCase: true },
+    { key: "case_bottom.stl", group: "ref", label: "Chocofi Asli bottom.stl", sub: "Pembanding v1 (3.4 mm)", col: "#64748b", isCase: true }
   ];
 
   const SWATCHES = [
@@ -190,14 +206,19 @@ Bahan: ABS (atau Hard Tough Resin)
 Mohon support tidak menempel di bagian dalam kaki stem Choc v1 supaya presisi di switch.
 Boleh bantu screenshot estimasi total ml di Chitubox dan biayanya ya kak? Terima kasih.`;
 
-  const CHAT_CASE = `Halo kak, mau cetak case split keyboard (2 file STL: top.stl dan bottom.stl).
-Total yang dibutuhkan 4 pcs:
-- top.stl: 1x normal + 1x MIRROR (kiri & kanan)
-- bottom.stl: 1x normal + 1x MIRROR (kiri & kanan)
+  const CHAT_CASE = `Halo kak, mau cetak case split keyboard naen-sweep v2 (8 file STL terpisah, TIDAK perlu di-mirror manual):
+- naen_bottom_LEFT.stl : 1 pcs (warna utama)
+- naen_bottom_RIGHT.stl : 1 pcs (warna utama)
+- naen_top_LEFT.stl : 1 pcs (warna utama)
+- naen_top_RIGHT.stl : 1 pcs (warna utama)
+- naen_foot_L1_short.stl : 2 pcs (aksen/utama)
+- naen_foot_L2_tall.stl : 2 pcs (aksen/utama)
+- naen_mcu_cover_LEFT.stl : 1 pcs (aksen/utama)
+- naen_mcu_cover_RIGHT.stl : 1 pcs (aksen/utama)
 
-Spek: PETG, layer height 0.16-0.20 mm, 3-4 walls, infill 20%.
-Dimensi cutout switch standar v1 (13.9x13.9 mm) mohon tidak diubah.
-Boleh bantu estimasi total berat (gram) dan biayanya ya kak? Terima kasih.`;
+Total estimasi ~60 gram. Spek: PETG, layer height 0.16-0.20 mm, 3-4 walls, infill 20%.
+Dimensi cutout switch (13.9x13.9 mm) dan lubang pin engsel (2.2 mm) mohon tidak diubah/diskalakan.
+Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
 
   let toastTimer = null;
   function showToast(msg) {
@@ -321,11 +342,11 @@ Boleh bantu estimasi total berat (gram) dan biayanya ya kak? Terima kasih.`;
       vertCount = parsed.nTri * 3; radius = parsed.rad;
       document.getElementById("stTris").textContent = parsed.nTri.toLocaleString("id-ID");
       document.getElementById("stSize").textContent = `${parsed.dx.toFixed(1)} x ${parsed.dy.toFixed(1)} x ${parsed.dz.toFixed(1)}`;
-      if (meta.key.startsWith("case_")) {
+      if (meta.isCase) {
         const solidCm3 = parsed.ml;
         const estG = solidCm3 * 1.27 * 0.78;
         document.getElementById("stVol").textContent = `${solidCm3.toFixed(1)} cm3`;
-        document.getElementById("stCost").textContent = `~${estG.toFixed(0)}g / Rp${Math.round(estG*480).toLocaleString("id-ID")}`;
+        document.getElementById("stCost").textContent = `~${estG.toFixed(1)}g / Rp${Math.round(estG*480).toLocaleString("id-ID")}`;
       } else {
         document.getElementById("stVol").textContent = `${parsed.ml.toFixed(2)} ml`;
         document.getElementById("stCost").textContent = `Rp${Math.round(parsed.ml*1.35*3500).toLocaleString("id-ID")} /pcs`;
@@ -336,15 +357,17 @@ Boleh bantu estimasi total berat (gram) dan biayanya ya kak? Terima kasih.`;
   }
 
   function renderFileLists() {
+    const lk = document.getElementById("listCase");
     const lc = document.getElementById("listCustom");
     const lr = document.getElementById("listRef");
-    lc.innerHTML = ""; lr.innerHTML = "";
+    lk.innerHTML = ""; lc.innerHTML = ""; lr.innerHTML = "";
     FILES.forEach((f) => {
       const b = document.createElement("button"); b.type="button"; b.className="file-btn";
       b.setAttribute("aria-pressed", String(f.key===activeKey));
       b.innerHTML = `<span class="file-name">${f.label}</span><span class="file-sub">${f.sub}</span>`;
       b.addEventListener("click", () => loadSTL(f));
-      (f.group==="custom" ? lc : lr).appendChild(b);
+      const target = f.group === "case" ? lk : (f.group === "custom" ? lc : lr);
+      target.appendChild(b);
     });
   }
 
