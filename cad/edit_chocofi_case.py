@@ -334,12 +334,12 @@ def build_bottom(base_left: cq.Shape, is_right: bool) -> cq.Shape:
 
 def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
     """Edit top.step directly while preserving ALL 18 switch cutouts (13.9x13.9 mm)."""
-    # Subtle micro registration ribs framing the sleek curved MCU canopy (X=[166.75, 189.55])
+    # Micro registration ribs framing the exact straight flanks of the 21.6 mm MCU visor (X=[167.35, 188.95])
     rail_l = (
         cq.Workplane("XY")
         .workplane(offset=3.75)
-        .center(166.15, -75.0)
-        .rect(0.9, 14.0)
+        .center(166.75, -75.0)
+        .rect(0.9, 18.0)
         .extrude(0.50)
         .edges("|Z")
         .fillet(0.3)
@@ -347,8 +347,8 @@ def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
     rail_r = (
         cq.Workplane("XY")
         .workplane(offset=3.75)
-        .center(190.15, -75.0)
-        .rect(0.9, 14.0)
+        .center(189.55, -75.0)
+        .rect(0.9, 18.0)
         .extrude(0.50)
         .edges("|Z")
         .fillet(0.3)
@@ -359,80 +359,94 @@ def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
     return edited
 
 
-def _organic_loop_pts(cx: float, cy: float, sx: float, sy: float, y_shift: float = 0.0, n: int = 24) -> list[tuple[float, float]]:
-    """Smooth superellipse + subtle teardrop curve (zero boxy corners, clears 17.8 mm MCU)."""
-    pts: list[tuple[float, float]] = []
-    rx = 11.4 * sx
-    ry = 21.8 * sy
-    for i in range(n):
-        t = 2.0 * math.pi * i / n
-        ct = math.cos(t)
-        st = math.sin(t)
-        # p=3.0 gives sleek flowing rounded flanks that still clear the 17.8x33 mm SuperMini
-        p = 3.0
-        ux = math.copysign(abs(ct) ** (2.0 / p), ct)
-        uy = math.copysign(abs(st) ** (2.0 / p), st)
-        taper = 1.0 + 0.04 * uy - 0.06 * max(0.0, -uy) ** 1.8
-        pts.append((cx + rx * ux * taper, cy + ry * uy + y_shift))
-    return pts
-
-
-def _make_smooth_canopy(cx: float, cy: float, z0: float, rings: list[tuple[float, float, float, float]]) -> cq.Workplane:
-    """Loft a C2-smooth curved canopy through (dz, sx, sy, y_shift) spline cross-sections."""
-    wp = cq.Workplane("XY").workplane(offset=z0 + rings[0][0]).spline(
-        _organic_loop_pts(cx, cy, rings[0][1], rings[0][2], rings[0][3]), periodic=True
-    ).close()
-    for dz, sx, sy, ysh in rings[1:]:
-        wp = wp.workplane(offset=dz).spline(
-            _organic_loop_pts(cx, cy, sx, sy, ysh), periodic=True
-        ).close()
-    return wp.loft(combine=True, ruled=False)
-
-
 def build_mcu_cover(is_right: bool) -> cq.Shape:
-    """Smooth organic spline canopy hood for the Chocofi MCU bay (zero boxy facets).
+    """Factory-matched curved visor cover hugging top.step's exact MCU bay.
 
-    Multi-section C2 NURBS loft (ruled=False) with flowing rounded flanks, gentle
-    teardrop taper, and real clearance for SuperMini nRF52840 (17.8x33 mm) +
-    PowerPro 401230 (4 mm LiPo) + USB-C port.
-    Height: 8.00 mm roof above deck (Z=11.80) + raised solid "9 / SWEEP" emboss
-    (Z=12.35, still below Choc v1 + KLP Lame keycaps ~12.6 mm).
+    Footprint matches the straight bay opening (X=[168.12, 188.18], Y=[-96.5, -53.8])
+    with R=2.0 mm corners so it looks molded from the same case — NOT an oval/egg.
+    Dynamic curvature lives in the TOP profile: a smooth sweeping arch rising from
+    Z=10.30 at the front (-Y, thumb side) to Z=11.90 at the rear (+Y, USB-C end),
+    echoing the R2 -> R1 -> R0 wave of KLP Lame keycaps right beside it!
     """
     cx = 178.15
-    cy = -74.9
+    y_front = -95.5
+    y_rear = -53.8
+    cy = 0.5 * (y_front + y_rear)  # -74.65
+    outer_w = 21.6                 # X=[167.35, 188.95], hugs 20.06 mm bay cleanly
+    outer_l = y_rear - y_front     # 41.7 mm
     z_base = 3.80
-    cover_h = 8.00
+    wall = 1.25
 
-    # Stays full width past MCU PCB height (Z=7.6), then sweeps smoothly inward to crown
-    outer = _make_smooth_canopy(
-        cx, cy, z_base,
-        [
-            (0.0, 1.00, 1.00, 0.0),   # Z=3.80 base
-            (3.8, 0.99, 0.99, 0.1),   # Z=7.60 full rounded shoulder clearing MCU PCB
-            (2.4, 0.90, 0.93, 0.3),   # Z=10.00 smooth curve inward above MCU
-            (1.2, 0.78, 0.85, 0.4),   # Z=11.20 crown transition
-            (0.6, 0.65, 0.76, 0.5),   # Z=11.80 smooth top plateau for crisp emboss
-        ],
+    # 1. Exact case-matched planform block (tall enough for arc-sculpting cut)
+    block = (
+        cq.Workplane("XY")
+        .workplane(offset=z_base)
+        .center(cx, cy)
+        .rect(outer_w, outer_l)
+        .extrude(9.0)
+        .edges("|Z")
+        .fillet(2.0)
     )
 
-    # Matching smooth hollow cavity (clears 17.8 mm SuperMini up to Z=7.6, ceiling Z=10.60)
-    inner = _make_smooth_canopy(
-        cx, cy, z_base - 0.5,
-        [
-            (0.0, 0.89, 0.92, 0.0),   # Z=3.30 open bottom
-            (4.3, 0.88, 0.91, 0.1),   # Z=7.60
-            (2.1, 0.78, 0.84, 0.3),   # Z=9.70
-            (0.9, 0.64, 0.74, 0.4),   # Z=10.60 ceiling (6.80 mm above deck!)
-        ],
+    # 2. Smooth sweeping side-profile directly in YZ (local x=Y, y=Z, extrude along +X!)
+    roof_pts = [
+        (y_front - 0.5, z_base - 0.5),
+        (y_front - 0.5, 9.60),
+        (y_front + 0.8, 10.22),
+        (-86.0, 10.88),
+        (-74.5, 11.45),
+        (-63.0, 11.82),
+        (y_rear + 0.5, 11.90),
+        (y_rear + 0.5, z_base - 0.5),
+    ]
+    profile_solid = (
+        cq.Workplane("YZ")
+        .workplane(offset=cx - outer_w)
+        .moveTo(roof_pts[0][0], roof_pts[0][1])
+        .lineTo(roof_pts[1][0], roof_pts[1][1])
+        .spline(roof_pts[2:7], includeCurrent=True)
+        .lineTo(roof_pts[7][0], roof_pts[7][1])
+        .close()
+        .extrude(outer_w * 2.0)
     )
+
+    outer = block.intersect(profile_solid)
+    # Crisp smooth crown fillet along the top visor edges
+    outer = outer.edges(">Z").fillet(1.4)
+
+    # 3. Matching hollow interior following the exact same roof slope (min roof >= 1.25 mm!)
+    inner_block = (
+        cq.Workplane("XY")
+        .workplane(offset=z_base - 0.5)
+        .center(cx, cy)
+        .rect(outer_w - 2.0 * wall, outer_l - 2.0 * wall)
+        .extrude(9.5)
+        .edges("|Z")
+        .fillet(1.2)
+    )
+    in_pts = [(y, z - wall) for (y, z) in roof_pts]
+    in_pts[0] = (roof_pts[0][0], z_base - 1.0)
+    in_pts[-1] = (roof_pts[-1][0], z_base - 1.0)
+    inner_prof = (
+        cq.Workplane("YZ")
+        .workplane(offset=cx - outer_w)
+        .moveTo(in_pts[0][0], in_pts[0][1])
+        .lineTo(in_pts[1][0], in_pts[1][1])
+        .spline(in_pts[2:7], includeCurrent=True)
+        .lineTo(in_pts[7][0], in_pts[7][1])
+        .close()
+        .extrude(outer_w * 2.0)
+    )
+    inner = inner_block.intersect(inner_prof)
+
     cover = outer.cut(inner)
 
-    # Monolithic underside collar + tapered snap skirt (fuses into solids=1, fits X=[168.12, 188.18])
+    # 4. Monolithic underside collar + tapered snap skirt (fuses into solids=1, fits X=[168.12, 188.18])
     collar_outer = (
         cq.Workplane("XY")
         .workplane(offset=z_base)
         .center(cx, -75.0)
-        .rect(20.1, 33.4)
+        .rect(20.1, 34.0)
         .extrude(1.0)
         .edges("|Z")
         .fillet(0.9)
@@ -441,14 +455,14 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
         cq.Workplane("XY")
         .workplane(offset=z_base - 0.1)
         .center(cx, -75.0)
-        .rect(17.5, 33.8)
+        .rect(17.6, 34.4)
         .extrude(1.2)
     )
     lip_outer = (
         cq.Workplane("XY")
         .workplane(offset=z_base - 1.3)
         .center(cx, -75.0)
-        .rect(19.56, 33.0)
+        .rect(19.56, 33.6)
         .extrude(1.5)
         .edges("|Z")
         .fillet(0.8)
@@ -457,30 +471,30 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
         cq.Workplane("XY")
         .workplane(offset=z_base - 1.5)
         .center(cx, -75.0)
-        .rect(17.5, 33.6)
+        .rect(17.6, 34.2)
         .extrude(1.9)
     )
     cover = cover.union(collar_outer.cut(collar_inner)).union(lip_outer.cut(lip_inner))
 
-    # Wide rounded USB-C plug arch opening through the curved rear (+Y) face
+    # 5. Clean rounded USB-C plug arch opening flush at rear (+Y) face
     usbc_cut = (
         cq.Workplane("XY")
         .workplane(offset=z_base - 0.5)
-        .center(cx, cy + 19.2)
-        .rect(13.6, 7.2)
-        .extrude(6.8)
+        .center(cx, y_rear - 0.5)
+        .rect(13.6, 5.2)
+        .extrude(6.9)
         .edges("|Y and >Z")
-        .fillet(2.4)
+        .fillet(2.2)
     )
     cover = cover.cut(usbc_cut)
 
     # Clear subtle top.step guide rails
-    for nx in (166.15, 190.15):
+    for nx in (166.75, 189.55):
         slot = (
             cq.Workplane("XY")
             .workplane(offset=z_base - 0.1)
             .center(nx, -75.0)
-            .rect(1.5, 14.6)
+            .rect(1.5, 18.6)
             .extrude(0.85)
         )
         cover = cover.cut(slot)
@@ -491,29 +505,25 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
         cover_shape = cq.Workplane(obj=cover_shape).mirror("YZ", basePointVector=(0.0, 0.0, 0.0)).val()
         txt_cx = -cx
 
-    # Crisp deep RECESSED deboss ("9" / thin bar / "SWEEP", 0.55 mm deep into 1.20 mm roof).
-    # Leaves 0.65 mm solid backing so the center island of digit "9" stays attached (solids=1)!
-    mark_9 = (
-        cq.Workplane("XY")
-        .workplane(offset=z_base + cover_h - 0.55)
-        .center(txt_cx, -68.2)
-        .text("9", fontsize=10.4, distance=1.0, font="Arial", kind="bold", halign="center", valign="center")
-    ).val()
-    mark_bar = (
-        cq.Workplane("XY")
-        .workplane(offset=z_base + cover_h - 0.48)
-        .center(txt_cx, -74.8)
-        .rect(6.8, 0.60)
-        .extrude(0.9)
-    ).val()
-    mark_sweep = (
-        cq.Workplane("XY")
-        .workplane(offset=z_base + cover_h - 0.52)
-        .center(txt_cx, -78.4)
-        .text("SWEEP", fontsize=2.9, distance=1.0, font="Arial", kind="bold", halign="center", valign="center")
-    ).val()
+    # 6. Uniform recessed deboss ("9" / thin bar / "SWEEP") tilted 2.5 deg to hug the curved visor!
+    #    Approx roof Z at (-68.5)=11.68, (-75.0)=11.43, (-79.0)=11.24 -> 0.50 mm deep leaves >=0.75 mm solid!
+    tilt_deg = 2.5
+    def _place_cut(shp: cq.Shape, y_pos: float, z_surf: float) -> cq.Shape:
+        return (
+            shp.rotate((0, 0, 0), (1, 0, 0), tilt_deg)
+            .translate((txt_cx, y_pos, z_surf - 0.50))
+        )
 
-    cover_shape = cover_shape.cut(mark_9).cut(mark_bar).cut(mark_sweep)
+    m9 = cq.Workplane("XY").text("9", fontsize=10.6, distance=1.6, font="Arial", kind="bold", halign="center", valign="center").val()
+    mbar = cq.Workplane("XY").rect(7.2, 0.60).extrude(1.4).val()
+    mswp = cq.Workplane("XY").text("SWEEP", fontsize=3.0, distance=1.6, font="Arial", kind="bold", halign="center", valign="center").val()
+
+    cover_shape = (
+        cover_shape
+        .cut(_place_cut(m9, -68.2, 11.68))
+        .cut(_place_cut(mbar, -74.8, 11.43))
+        .cut(_place_cut(mswp, -78.6, 11.26))
+    )
     return cover_shape
 
 

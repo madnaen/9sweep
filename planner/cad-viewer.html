@@ -171,8 +171,8 @@
     { key: "9sweep_top_RIGHT.stl", group: "case", label: "Top RIGHT (Edited)", sub: "x1 | Mirror + guide rail MCU", col: "#2a2b2e", isCase: true },
     { key: "9sweep_foot_L1_short.stl", group: "case", label: "Kaki Lipat L1 Pendek", sub: "x4 | 4.6x6.4x1.8 mm | 4.0 deg", col: "#e85d1a", isCase: true },
     { key: "9sweep_foot_L2_tall.stl", group: "case", label: "Kaki Lipat L2 Tinggi (U-frame)", sub: "x4 | 9.4x10.9x1.8 mm | 7.8 deg", col: "#e85d1a", isCase: true },
-    { key: "9sweep_mcu_cover_LEFT.stl", group: "case", label: "MCU Cover LEFT", sub: "x1 | Kanopi lengkung spline | deboss 9 / SWEEP", col: "#e85d1a", isCase: true },
-    { key: "9sweep_mcu_cover_RIGHT.stl", group: "case", label: "MCU Cover RIGHT", sub: "x1 | Kanopi lengkung | 9 / SWEEP non-mirror", col: "#e85d1a", isCase: true },
+    { key: "9sweep_mcu_cover_LEFT.stl", group: "case", label: "MCU Cover LEFT", sub: "x1 | Visor lengkung pas bay | deboss 9 / SWEEP", col: "#e85d1a", isCase: true },
+    { key: "9sweep_mcu_cover_RIGHT.stl", group: "case", label: "MCU Cover RIGHT", sub: "x1 | Visor lengkung | 9 / SWEEP non-mirror", col: "#e85d1a", isCase: true },
     { key: "06_Thumb_Main_Chevron_x2.stl", group: "custom", label: "06_Thumb_Main_Chevron", sub: "x2 | SPC/BSPC + chevron deboss", col: "#e85d1a" },
     { key: "03_R1_Homing_FJ_x2.stl", group: "custom", label: "03_R1_Homing_FJ", sub: "x2 | F & J + titik taktil", col: "#e85d1a" },
     { key: "05_Thumb_Outer_x4.stl", group: "custom", label: "05_Thumb_Outer", sub: "x4 | Thumb roll + dash deboss", col: "#e85d1a" },
@@ -268,19 +268,46 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
   function parseBinarySTL(buf) {
     const dv = new DataView(buf), nTri = dv.getUint32(80, true), data = new Float32Array(nTri * 18);
     let minx=1e9,miny=1e9,minz=1e9,maxx=-1e9,maxy=-1e9,maxz=-1e9,vol6=0,off=84,out=0;
+    const fNormals = new Float32Array(nTri * 3);
+    const vBuckets = new Map();
+    const keyOf = (x,y,z) => `${Math.round(x*1000)},${Math.round(y*1000)},${Math.round(z*1000)}`;
     for (let i=0;i<nTri;i++) {
       const ax=dv.getFloat32(off+12,true),ay=dv.getFloat32(off+16,true),az=dv.getFloat32(off+20,true);
       const bx=dv.getFloat32(off+24,true),by=dv.getFloat32(off+28,true),bz=dv.getFloat32(off+32,true);
       const cx=dv.getFloat32(off+36,true),cy=dv.getFloat32(off+40,true),cz=dv.getFloat32(off+44,true);
       off+=50;
       const n = norm3(cross3([bx-ax,by-ay,bz-az],[cx-ax,cy-ay,cz-az]));
+      fNormals[i*3]=n[0]; fNormals[i*3+1]=n[1]; fNormals[i*3+2]=n[2];
       vol6 += ax*(by*cz-bz*cy)+bx*(cy*az-cz*ay)+cx*(ay*bz-az*by);
       if(ax<minx)minx=ax;if(ax>maxx)maxx=ax;if(bx<minx)minx=bx;if(bx>maxx)maxx=bx;if(cx<minx)minx=cx;if(cx>maxx)maxx=cx;
       if(ay<miny)miny=ay;if(ay>maxy)maxy=ay;if(by<miny)miny=by;if(by>maxy)maxy=by;if(cy<miny)miny=cy;if(cy>maxy)maxy=cy;
       if(az<minz)minz=az;if(az>maxz)maxz=az;if(bz<minz)minz=bz;if(bz>maxz)maxz=bz;if(cz<minz)minz=cz;if(cz>maxz)maxz=cz;
-      data[out++]=ax;data[out++]=ay;data[out++]=az;data[out++]=n[0];data[out++]=n[1];data[out++]=n[2];
-      data[out++]=bx;data[out++]=by;data[out++]=bz;data[out++]=n[0];data[out++]=n[1];data[out++]=n[2];
-      data[out++]=cx;data[out++]=cy;data[out++]=cz;data[out++]=n[0];data[out++]=n[1];data[out++]=n[2];
+      const verts = [[ax,ay,az],[bx,by,bz],[cx,cy,cz]];
+      for (let k=0;k<3;k++) {
+        const v=verts[k], bk=keyOf(v[0],v[1],v[2]);
+        let arr = vBuckets.get(bk);
+        if (!arr) { arr = []; vBuckets.set(bk, arr); }
+        arr.push(i);
+        data[out++]=v[0];data[out++]=v[1];data[out++]=v[2];data[out++]=n[0];data[out++]=n[1];data[out++]=n[2];
+      }
+    }
+    // Crease-aware smooth normals (38 deg threshold): curves look silky while crisp edges stay sharp
+    const COS_CREASE = Math.cos(38 * Math.PI / 180);
+    for (let i=0;i<nTri;i++) {
+      const fnx=fNormals[i*3], fny=fNormals[i*3+1], fnz=fNormals[i*3+2];
+      for (let k=0;k<3;k++) {
+        const base = (i*3 + k)*6;
+        const arr = vBuckets.get(keyOf(data[base], data[base+1], data[base+2]));
+        if (!arr || arr.length <= 1) continue;
+        let sx=0, sy=0, sz=0;
+        for (let j=0;j<arr.length;j++) {
+          const ti = arr[j]*3;
+          const nx=fNormals[ti], ny=fNormals[ti+1], nz=fNormals[ti+2];
+          if (fnx*nx + fny*ny + fnz*nz >= COS_CREASE) { sx+=nx; sy+=ny; sz+=nz; }
+        }
+        const sn = norm3([sx, sy, sz]);
+        data[base+3]=sn[0]; data[base+4]=sn[1]; data[base+5]=sn[2];
+      }
     }
     const cx0=(minx+maxx)/2,cy0=(miny+maxy)/2,cz0=(minz+maxz)/2;
     for(let i=0;i<data.length;i+=6){data[i]-=cx0;data[i+1]-=cy0;data[i+2]-=cz0;}
