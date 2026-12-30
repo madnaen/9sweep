@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>naen-sweep | Cara Kerja &amp; Playground</title>
+<title>9sweep | Cara Kerja &amp; Playground</title>
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="styles.css">
 <style>
@@ -117,8 +117,8 @@
 <div class="page-shell">
   <header class="site-header">
     <a class="brand-lockup" href="/">
-      <h1 class="brand-title">naen-sweep</h1>
-      <span class="brand-spec">CHOCOFI 36-KEY</span>
+      <h1 class="brand-title">9sweep</h1>
+      <span class="brand-spec">36-KEY SPLIT</span>
     </a>
     <nav class="top-nav" aria-label="Halaman">
       <a class="nav-link" href="/">Planner</a>
@@ -150,7 +150,7 @@
       <svg id="boardSvg" class="board-svg" viewBox="0 0 1000 356" role="img" aria-label="Playground interaktif keyboard split Chocofi 36 tombol"></svg>
     </div>
     <div class="kb-inspector" aria-live="polite">
-      <div class="insp-cell"><span>Posisi &amp; Profil naen-lame</span><strong id="inspPos">-</strong></div>
+      <div class="insp-cell"><span>Posisi &amp; Profil 9sweep-lame</span><strong id="inspPos">-</strong></div>
       <div class="insp-cell"><span>Sel Matriks / Dioda</span><strong id="inspCell">-</strong></div>
       <div class="insp-cell"><span>Aksi Tap</span><strong id="inspTap">-</strong></div>
       <div class="insp-cell"><span>Aksi Hold / Layer</span><strong id="inspHold">-</strong></div>
@@ -161,7 +161,7 @@
     <div class="panel">
       <h3>Sandbox Latihan Ketik</h3>
       <p class="sub">Fokus ke kotak di bawah dan ketik bebas. Setiap tombol fisik yang cocok otomatis menyala di diagram atas (tahan/pilih layer <code>NAV</code>, <code>NUM</code>, <code>SYM</code> untuk mengintip posisinya).</p>
-      <div class="prompt-box" id="samplePrompt">const sweep = () =&gt; [36, "naen-sweep"];</div>
+      <div class="prompt-box" id="samplePrompt">const sweep = () =&gt; [36, "9sweep"];</div>
       <textarea id="sandbox" class="sandbox-input" placeholder="Mulai mengetik di sini untuk menguji respons tombol..."></textarea>
       <div class="sandbox-stats">
         <span>WPM: <strong id="statWpm">0</strong> | Karakter: <strong id="statChars">0</strong></span>
@@ -183,7 +183,7 @@
   <section class="section-block" aria-labelledby="howHeading">
     <div class="section-bar">
       <div>
-        <h2 id="howHeading">Alur Cara Kerja Hardware (`naen-sweep`)</h2>
+        <h2 id="howHeading">Alur Cara Kerja Hardware (`9sweep`)</h2>
         <p>Kenapa cuma 10 pin sudah cukup untuk membaca 36 tombol + baterai tahan ~1 minggu di MacBook Air M1.</p>
       </div>
     </div>
@@ -191,7 +191,7 @@
       <div class="flow-step">
         <span class="idx">01</span>
         <strong>Switch &amp; Keycap</strong>
-        <p>Kailh Choc v1 + keycap <code>naen-lame v1</code> (<code>R0 +8.5°</code>, <code>R1 0°</code>, <code>R2 -7.0°</code>) menutup kontak listrik saat ditekan.</p>
+        <p>Kailh Choc v1 + keycap <code>9sweep-lame v1</code> (<code>R0 +8.5°</code>, <code>R1 0°</code>, <code>R2 -7.0°</code>) menutup kontak listrik saat ditekan.</p>
       </div>
       <div class="flow-step">
         <span class="idx">02</span>
@@ -217,7 +217,7 @@
   </section>
 
   <footer class="site-footer">
-    <span>naen-sweep Playground | Diselaraskan dengan model keymap di <code>docs/04-database-schema.md</code></span>
+    <span>9sweep Playground | Diselaraskan dengan model keymap di <code>docs/04-database-schema.md</code></span>
     <a href="/cad">Lanjut ke CAD STL Viewer</a>
   </footer>
 </div>
@@ -226,7 +226,7 @@
 (() => {
   const LAYERS = [
     {
-      name: "BASE", desc: "QWERTY default. Baris atas jempol = tap, bawah = hold. F/J dan 6 jempol = aksen naen-lame v1.",
+      name: "BASE", desc: "QWERTY default. Baris atas jempol = tap, bawah = hold. F/J dan 6 jempol = aksen 9sweep-lame v1.",
       left: [["Q",""],["W",""],["E",""],["R",""],["T",""],["A",""],["S",""],["D",""],["F",""],["G",""],["Z",""],["X",""],["C",""],["V",""],["B",""],["ESC","SYM"],["SPC","NAV"],["TAB","SHFT"]],
       right: [["Y",""],["U",""],["I",""],["O",""],["P",""],["H",""],["J",""],["K",""],["L",""],[";",""],["N",""],["M",""],[",",""],[".",""],["/",""],["ENT","NUM"],["BSPC","SHFT"],["DEL","FN"]]
     },
@@ -273,8 +273,8 @@
   ];
 
   const PROMPTS = [
-    'const sweep = () => [36, "naen-sweep"];',
-    'halo dunia dari chocofi 36 tombol wireless',
+    'const sweep = () => [36, "9sweep"];',
+    'halo dunia dari 9sweep 36 tombol wireless',
     'if (layer === "SYM") return "{ [ ( ) ] }";',
     'mengetik cepat tanpa mengangkat pergelangan tangan'
   ];
@@ -419,7 +419,7 @@
     const svg = document.getElementById("boardSvg"); svg.innerHTML = "";
     drawHalf(svg, "LEFT", LEFT_POS, 54, 42);
     drawHalf(svg, "RIGHT", RIGHT_POS, 668, 42);
-    const t = svgEl("text", { x: 489, y: 196, class: "silk-side" }); t.textContent = mode === "matrix" ? "COL2ROW" : "NAEN-LAME"; svg.appendChild(t);
+    const t = svgEl("text", { x: 489, y: 196, class: "silk-side" }); t.textContent = mode === "matrix" ? "COL2ROW" : "9SWEEP"; svg.appendChild(t);
     const t2 = svgEl("text", { x: 489, y: 214, class: "silk-text" }); t2.textContent = mode === "matrix" ? "9 PIN / SISI" : "32 ALPHA + 8 AKSEN"; svg.appendChild(t2);
   }
 

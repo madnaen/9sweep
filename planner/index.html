@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>naen-sweep | Planner &amp; BOM</title>
+<title>9sweep | Planner &amp; BOM</title>
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="styles.css">
 <style>
@@ -146,8 +146,8 @@
 <div class="page-shell">
   <header class="site-header">
     <a class="brand-lockup" href="/">
-      <h1 class="brand-title">naen-sweep</h1>
-      <span class="brand-spec">CHOCOFI 36-KEY</span>
+      <h1 class="brand-title">9sweep</h1>
+      <span class="brand-spec">36-KEY SPLIT</span>
     </a>
     <nav class="top-nav" aria-label="Halaman">
       <a class="nav-link" href="/" aria-current="page">Planner</a>
@@ -197,7 +197,7 @@
     <a class="ql-card" href="/cad">
       <div>
         <strong>CAD STL Viewer (WebGL Asli)</strong>
-        <span>Cek case naen-sweep v2 (kaki lipat 2 level + cover MCU), keycaps naen-lame v1, dan pembanding asli.</span>
+        <span>Cek case 9sweep v2 (kaki lipat 2 level + cover MCU), keycaps 9sweep-lame v1, dan pembanding asli.</span>
       </div>
       <span class="ql-tag">/cad</span>
     </a>
@@ -262,11 +262,11 @@
         <div class="asset-row"><code>hardware-refs/chocofi/gerber.zip</code><span>540 KB</span></div>
         <div class="asset-row"><code>hardware-refs/chocofi/gerber-plate.zip</code><span>65 KB</span></div>
         <div class="asset-row"><code>cad/chocofi/top.stl &amp; bottom.stl</code><span>Upstream v1 asli</span></div>
-        <div class="asset-row"><code>cad/naen-case-v2/*.step &amp; *.stl</code><span>8 part / ~43.6g PETG</span></div>
-        <div class="asset-row"><code>cad/keycaps/naen-lame-v1/*.stl</code><span>40 pcs / 24.46 ml</span></div>
+        <div class="asset-row"><code>cad/9sweep-case-v2/*.step &amp; *.stl</code><span>8 part / ~43.6g PETG</span></div>
+        <div class="asset-row"><code>cad/keycaps/9sweep-lame-v1/*.stl</code><span>40 pcs / 24.46 ml</span></div>
 
         <div class="safety-callout">
-          <strong>Peringatan penting:</strong> PCB Chocofi wajib dicetak di pabrik presisi (min track <code>&lt;= 0.15 mm</code>, min via <code>&lt;= 0.30 mm</code>, PTH FR-4 1.6 mm). Untuk baterai LiPo wireless, cek polaritas <code>B+</code>/<code>B-</code> dan <strong>jangan colok kabel TRRS</strong>. File <code>naen-case-v2</code> sudah terpisah LEFT/RIGHT (teks tidak terbalik); gunakan kawat kecil / klip kertas <code>0.9-1.0 mm</code> untuk pin 2 engsel micro.
+          <strong>Peringatan penting:</strong> PCB Chocofi wajib dicetak di pabrik presisi (min track <code>&lt;= 0.15 mm</code>, min via <code>&lt;= 0.30 mm</code>, PTH FR-4 1.6 mm). Untuk baterai LiPo wireless, cek polaritas <code>B+</code>/<code>B-</code> dan <strong>jangan colok kabel TRRS</strong>. File <code>9sweep-case-v2</code> sudah terpisah LEFT/RIGHT (teks <code>9sweep</code> tidak terbalik); gunakan kawat kecil / klip kertas <code>0.9-1.0 mm</code> untuk pin 2 engsel micro.
         </div>
 
         <label class="notes-label" for="projectNotes">Catatan Belanja / Seller</label>
@@ -276,7 +276,7 @@
   </section>
 
   <footer class="site-footer">
-    <span>naen-sweep Planner | Basis hardware: <a href="https://github.com/pashutk/chocofi" target="_blank" rel="noopener noreferrer">pashutk/chocofi</a> (CERN-OHL-P v2)</span>
+    <span>9sweep Planner | Basis hardware: <a href="https://github.com/pashutk/chocofi" target="_blank" rel="noopener noreferrer">pashutk/chocofi</a> (CERN-OHL-P v2)</span>
     <div class="footer-tools">
       <button type="button" class="btn btn-sm btn-ghost" id="exportJsonBtn">Ekspor JSON</button>
       <button type="button" class="btn btn-sm btn-ghost" id="importJsonBtn">Impor JSON</button>
@@ -402,7 +402,7 @@
       { label: "Choc v1 Tactile", name: "Kailh Choc v1 Switch (Tactile)", need: "WAJIB", priceMode: "UNIT", qty: 40, priceMin: 7500, priceMax: 9500, note: "Tactile low-profile." }
     ],
     KEYCAP: [
-      { label: "naen-lame v1 (Resin 12K)", name: "Keycaps naen-lame v1 (Custom Resin ABS 12K)", need: "WAJIB", priceMode: "TOTAL", qty: 40, priceMin: 110000, priceMax: 133000, note: "6 STL di cad/keycaps/naen-lame-v1/: 32 ALPHA + 8 ACCENT (24.46 ml murni)." }
+      { label: "9sweep-lame v1 (Resin 12K)", name: "Keycaps 9sweep-lame v1 (Custom Resin ABS 12K)", need: "WAJIB", priceMode: "TOTAL", qty: 40, priceMin: 110000, priceMax: 133000, note: "6 STL di cad/keycaps/9sweep-lame-v1/: 32 ALPHA + 8 ACCENT (24.46 ml murni)." }
     ],
     CASE: [
       { label: "PETG (4 pcs)", name: "3D Print Case Chocofi 2-Piece (PETG)", need: "WAJIB", priceMode: "TOTAL", qty: 1, unit: "pasang", priceMin: 15000, priceMax: 30000, note: "top.stl & bottom.stl: masing-masing 1x normal + 1x MIRROR." }
@@ -414,11 +414,11 @@
 
   const BUILD_STEPS = [
     { id: "c1", text: "Upload hardware-refs/chocofi/gerber.zip ke forwarder JLCPCB (FR-4 1.6 mm, PTH) dan kirim STL case (1x normal + 1x MIRROR)." },
-    { id: "c2", text: "Kirim 6 file STL di cad/keycaps/naen-lame-v1/ ke toko resin 12K ABS (total 40 pcs: 32 ALPHA + 8 ACCENT)." },
+    { id: "c2", text: "Kirim 6 file STL di cad/keycaps/9sweep-lame-v1/ ke toko resin 12K ABS (total 40 pcs: 32 ALPHA + 8 ACCENT)." },
     { id: "c3", text: "Solder 36 dioda SMD 1N4148W terlebih dahulu; pastikan arah garis katoda sesuai silkscreen PCB." },
     { id: "c4", text: "Solder socket hotswap Choc v1, tombol reset DIP 2-pin, dan socket header 12-pin untuk MCU." },
     { id: "c5", text: "Uji kontinuitas & polaritas baterai B+/B- dengan multimeter sebelum menyambung USB-C atau LiPo PowerPro 401230." },
-    { id: "c6", text: "Flash firmware ZMK (USB-C + BLE), pasang case 3D & keycaps naen-lame v1, lalu uji seluruh 36 tombol." }
+    { id: "c6", text: "Flash firmware ZMK (USB-C + BLE), pasang case 3D & keycaps 9sweep-lame v1, lalu uji seluruh 36 tombol." }
   ];
 
   function getDefaultState() {

@@ -1,5 +1,5 @@
 """
-Parametric geometry modifier for naen-lame v1 (Chocofi 36-key Choc v1 keycaps).
+Parametric geometry modifier for 9sweep-lame v1 (Chocofi 36-key Choc v1 keycaps).
 
 Calibrated against measured official KLP Lame STLs (braindefender/KLP-Lame-Keycaps):
 - Saddle.stl slope_Y        =  0.00 deg (avgZ 4.704 mm, crown +0.24 mm)
@@ -26,7 +26,7 @@ from typing import Callable, List, Tuple
 
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC_DIR = ROOT / "klp-lame"
-OUT_DIR = ROOT / "naen-lame-v1"
+OUT_DIR = ROOT / "9sweep-lame-v1"
 
 Z_LOCK = 3.35  # Strictly above measured max_cavity_ceiling (3.30 mm)
 
@@ -182,7 +182,7 @@ def build_variant(
 ) -> dict:
     src_verts = load_stl(SRC_DIR / src_name)
     out_verts, max_stem_delta = apply_sculpt(src_verts, dz_fn)
-    write_stl(OUT_DIR / name, out_verts, f"naen-lame v1 {name} (base: {src_name})")
+    write_stl(OUT_DIR / name, out_verts, f"9sweep-lame v1 {name} (base: {src_name})")
     st = measure_stats(out_verts)
     assert max_stem_delta == 0.0, f"{name}: stem moved by {max_stem_delta}!"
     assert st["dx"] <= 17.55 and st["dy"] <= 16.55, f"{name}: oversized {st['dx']:.2f}x{st['dy']:.2f}"
@@ -196,7 +196,7 @@ def build_variant(
 
 
 def parse_args() -> argparse.Namespace:
-    ap = argparse.ArgumentParser(description="Generate naen-lame v1 calibrated Choc v1 keycap STLs.")
+    ap = argparse.ArgumentParser(description="Generate 9sweep-lame v1 calibrated Choc v1 keycap STLs.")
     ap.add_argument("--r0-deg", type=float, default=8.5, help="Top row tilt deg (default: 8.5, ~42%% of official 20.29 deg)")
     ap.add_argument("--r1-deg", type=float, default=0.0, help="Home row tilt deg (default: 0.0)")
     ap.add_argument("--r2-deg", type=float, default=-7.0, help="Bottom row tilt deg (default: -7.0, ~35%% of official 20.29 deg)")

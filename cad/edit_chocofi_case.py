@@ -1,6 +1,6 @@
 """Direct B-Rep editor for Chocofi case (cad/chocofi/bottom.step & top.step).
 
-Builds the sleek naen-sweep v2 case with standard FRONT-TO-BACK typing tilt feet
+Builds the sleek 9sweep v2 case with standard FRONT-TO-BACK typing tilt feet
 (depan-belakang, lifting the back/R0 edge toward the user like a normal keyboard),
 WITHOUT altering upstream PCB/switch tolerances:
   - Keeps bottom.step inner floor (Z=-2.0), rim (Z=0.4), and all 6 screw bosses intact.
@@ -32,7 +32,7 @@ import cadquery as cq
 ROOT = Path(__file__).resolve().parent.parent
 IN_BOTTOM = ROOT / "cad" / "chocofi" / "bottom.step"
 IN_TOP = ROOT / "cad" / "chocofi" / "top.step"
-OUT_DIR = ROOT / "cad" / "naen-case-v2"
+OUT_DIR = ROOT / "cad" / "9sweep-case-v2"
 
 # --- Measured upstream Chocofi coordinates (LEFT half) ---
 # bottom.step: X=[74.36, 190.82], Y=[-136.62, -41.44], Z=[-3.00, 0.40]
@@ -320,21 +320,14 @@ def build_bottom(base_left: cq.Shape, is_right: bool) -> cq.Shape:
         edited = cq.Workplane(obj=edited).mirror("YZ", basePointVector=(0.0, 0.0, 0.0)).val()
         deboss_cx = -deboss_cx
 
+    # Crisp centered brand deboss: "9sweep" only (no Chocofi text on physical case!)
     text_cut = (
         cq.Workplane("XY")
         .workplane(offset=Z_BOT_OUTER - 0.1)
         .center(deboss_cx, deboss_cy)
-        .text("NAEN-SWEEP", fontsize=4.4, distance=0.52, font="Arial", kind="bold", halign="center", valign="center")
+        .text("9sweep", fontsize=6.4, distance=0.52, font="Arial", kind="bold", halign="center", valign="center")
     ).mirror("YZ", basePointVector=(deboss_cx, deboss_cy, 0.0)).val()
     edited = edited.cut(text_cut)
-
-    sub_cut = (
-        cq.Workplane("XY")
-        .workplane(offset=Z_BOT_OUTER - 0.1)
-        .center(deboss_cx, deboss_cy - 5.8)
-        .text("CHOCOFI 36 / V2", fontsize=2.7, distance=0.50, font="Arial", halign="center", valign="center")
-    ).mirror("YZ", basePointVector=(deboss_cx, deboss_cy - 5.8, 0.0)).val()
-    edited = edited.cut(sub_cut)
 
     return edited
 
@@ -572,26 +565,26 @@ def main() -> None:
     check_sweep_interference(bot_l, foot_l1, foot_l2)
     print(f"  MCU cover vs top.step overlap    : {mcu_l.intersect(top_l).Volume():.4f} mm3")
 
-    print("\n=== Exporting STEP + High-Res STL to cad/naen-case-v2/ ===")
+    print("\n=== Exporting STEP + High-Res STL to cad/9sweep-case-v2/ ===")
     total_g = 0.0
     for name, shp, qty in (
-        ("naen_bottom_LEFT", bot_l, 1),
-        ("naen_bottom_RIGHT", bot_r, 1),
-        ("naen_top_LEFT", top_l, 1),
-        ("naen_top_RIGHT", top_r, 1),
-        ("naen_foot_L1_short", foot_l1, 4),
-        ("naen_foot_L2_tall", foot_l2, 4),
-        ("naen_mcu_cover_LEFT", mcu_l, 1),
-        ("naen_mcu_cover_RIGHT", mcu_r, 1),
+        ("9sweep_bottom_LEFT", bot_l, 1),
+        ("9sweep_bottom_RIGHT", bot_r, 1),
+        ("9sweep_top_LEFT", top_l, 1),
+        ("9sweep_top_RIGHT", top_r, 1),
+        ("9sweep_foot_L1_short", foot_l1, 4),
+        ("9sweep_foot_L2_tall", foot_l2, 4),
+        ("9sweep_mcu_cover_LEFT", mcu_l, 1),
+        ("9sweep_mcu_cover_RIGHT", mcu_r, 1),
     ):
         total_g += report_solid(name, shp, print_qty=qty)
         export_pair(name, shp)
 
     print("\n=== Exporting Preview Assemblies (STL only) ===")
     for asm_name, a1, a2 in (
-        ("naen_assembly_closed_LEFT", 0.0, 0.0),
-        ("naen_assembly_open_L1_LEFT", OPEN_ANGLE_DEG, 0.0),
-        ("naen_assembly_open_L2_LEFT", 0.0, OPEN_ANGLE_DEG),
+        ("9sweep_assembly_closed_LEFT", 0.0, 0.0),
+        ("9sweep_assembly_open_L1_LEFT", OPEN_ANGLE_DEG, 0.0),
+        ("9sweep_assembly_open_L2_LEFT", 0.0, OPEN_ANGLE_DEG),
     ):
         parts = [bot_l, top_l, mcu_l]
         for hx in HINGE_XS:

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>naen-sweep | CAD STL Viewer</title>
+<title>9sweep | CAD STL Viewer</title>
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="styles.css">
 <style>
@@ -88,8 +88,8 @@
 <div class="cad-layout">
   <header class="site-header-fluid">
     <a class="brand-lockup" href="/">
-      <h1 class="brand-title">naen-sweep</h1>
-      <span class="brand-spec">CHOCOFI 36-KEY</span>
+      <h1 class="brand-title">9sweep</h1>
+      <span class="brand-spec">36-KEY SPLIT</span>
     </a>
     <nav class="top-nav" aria-label="Halaman">
       <a class="nav-link" href="/">Planner</a>
@@ -103,12 +103,12 @@
 
   <aside>
     <div>
-      <p class="group-label">Case naen-sweep v2 (Flip-Out Feet)</p>
+      <p class="group-label">Case 9sweep v2 (Flip-Out Feet)</p>
       <div class="file-list" id="listCase"></div>
     </div>
 
     <div>
-      <p class="group-label">Keycaps naen-lame v1 (Terkalibrasi)</p>
+      <p class="group-label">Keycaps 9sweep-lame v1 (Terkalibrasi)</p>
       <div class="file-list" id="listCustom"></div>
     </div>
 
@@ -134,7 +134,7 @@
 
     <div class="action-col">
       <p class="group-label" style="margin-bottom:2px;">Aksi Cepat Order</p>
-      <a class="btn btn-sm btn-shop" id="downloadStlBtn" href="/stl/naen_assembly_open_L2_LEFT.stl" download>Download STL Aktif</a>
+      <a class="btn btn-sm btn-shop" id="downloadStlBtn" href="/stl/9sweep_assembly_open_L2_LEFT.stl" download>Download STL Aktif</a>
       <button type="button" class="btn btn-sm" id="copyResinBtn">Salin Chat Toko Resin 12K</button>
       <button type="button" class="btn btn-sm" id="copyCaseBtn">Salin Chat Toko Case PETG</button>
     </div>
@@ -162,17 +162,17 @@
 <script>
 (() => {
   const FILES = [
-    { key: "naen_assembly_open_L2_LEFT.stl", group: "case", label: "Preview: Kaki L2 Terbuka (7.8 deg)", sub: "Micro 8.9 mm lift | Keychron/NuPhy style", col: "#64748b", isCase: true },
-    { key: "naen_assembly_open_L1_LEFT.stl", group: "case", label: "Preview: Kaki L1 Terbuka (4.0 deg)", sub: "Micro 4.5 mm lift | 98 deg self-lock", col: "#64748b", isCase: true },
-    { key: "naen_assembly_closed_LEFT.stl", group: "case", label: "Preview: Kaki Terlipat (0 deg)", sub: "Rata flush | +2.2 mm micro tipis", col: "#2a2b2e", isCase: true },
-    { key: "naen_bottom_LEFT.stl", group: "case", label: "Bottom LEFT (Edited)", sub: "x1 | 2 engsel micro 13x14 mm + deboss", col: "#2a2b2e", isCase: true },
-    { key: "naen_bottom_RIGHT.stl", group: "case", label: "Bottom RIGHT (Edited)", sub: "x1 | Teks non-mirror + puck bumpon", col: "#2a2b2e", isCase: true },
-    { key: "naen_top_LEFT.stl", group: "case", label: "Top LEFT (Edited)", sub: "x1 | Cutout 13.9x13.9 utuh + guide rail", col: "#2a2b2e", isCase: true },
-    { key: "naen_top_RIGHT.stl", group: "case", label: "Top RIGHT (Edited)", sub: "x1 | Mirror + guide rail MCU", col: "#2a2b2e", isCase: true },
-    { key: "naen_foot_L1_short.stl", group: "case", label: "Kaki Lipat L1 Pendek", sub: "x4 | 4.6x6.4x1.8 mm | 4.0 deg", col: "#e85d1a", isCase: true },
-    { key: "naen_foot_L2_tall.stl", group: "case", label: "Kaki Lipat L2 Tinggi (U-frame)", sub: "x4 | 9.4x10.9x1.8 mm | 7.8 deg", col: "#e85d1a", isCase: true },
-    { key: "naen_mcu_cover_LEFT.stl", group: "case", label: "MCU Cover LEFT", sub: "x1 | Low 8.0 mm | 2 celah tipis + arch USB-C", col: "#e85d1a", isCase: true },
-    { key: "naen_mcu_cover_RIGHT.stl", group: "case", label: "MCU Cover RIGHT", sub: "x1 | Low 8.0 mm | muat 401230 + SuperMini", col: "#e85d1a", isCase: true },
+    { key: "9sweep_assembly_open_L2_LEFT.stl", group: "case", label: "Preview: Kaki L2 Terbuka (7.8 deg)", sub: "Micro 8.9 mm lift | Keychron/NuPhy style", col: "#64748b", isCase: true },
+    { key: "9sweep_assembly_open_L1_LEFT.stl", group: "case", label: "Preview: Kaki L1 Terbuka (4.0 deg)", sub: "Micro 4.5 mm lift | 98 deg self-lock", col: "#64748b", isCase: true },
+    { key: "9sweep_assembly_closed_LEFT.stl", group: "case", label: "Preview: Kaki Terlipat (0 deg)", sub: "Rata flush | +2.2 mm micro tipis", col: "#2a2b2e", isCase: true },
+    { key: "9sweep_bottom_LEFT.stl", group: "case", label: "Bottom LEFT (Edited)", sub: "x1 | 2 engsel micro 13x14 mm + deboss 9sweep", col: "#2a2b2e", isCase: true },
+    { key: "9sweep_bottom_RIGHT.stl", group: "case", label: "Bottom RIGHT (Edited)", sub: "x1 | Teks 9sweep non-mirror + puck bumpon", col: "#2a2b2e", isCase: true },
+    { key: "9sweep_top_LEFT.stl", group: "case", label: "Top LEFT (Edited)", sub: "x1 | Cutout 13.9x13.9 utuh + guide rail", col: "#2a2b2e", isCase: true },
+    { key: "9sweep_top_RIGHT.stl", group: "case", label: "Top RIGHT (Edited)", sub: "x1 | Mirror + guide rail MCU", col: "#2a2b2e", isCase: true },
+    { key: "9sweep_foot_L1_short.stl", group: "case", label: "Kaki Lipat L1 Pendek", sub: "x4 | 4.6x6.4x1.8 mm | 4.0 deg", col: "#e85d1a", isCase: true },
+    { key: "9sweep_foot_L2_tall.stl", group: "case", label: "Kaki Lipat L2 Tinggi (U-frame)", sub: "x4 | 9.4x10.9x1.8 mm | 7.8 deg", col: "#e85d1a", isCase: true },
+    { key: "9sweep_mcu_cover_LEFT.stl", group: "case", label: "MCU Cover LEFT", sub: "x1 | Low 8.0 mm | 2 celah tipis + arch USB-C", col: "#e85d1a", isCase: true },
+    { key: "9sweep_mcu_cover_RIGHT.stl", group: "case", label: "MCU Cover RIGHT", sub: "x1 | Low 8.0 mm | muat 401230 + SuperMini", col: "#e85d1a", isCase: true },
     { key: "06_Thumb_Main_Chevron_x2.stl", group: "custom", label: "06_Thumb_Main_Chevron", sub: "x2 | SPC/BSPC + chevron deboss", col: "#e85d1a" },
     { key: "03_R1_Homing_FJ_x2.stl", group: "custom", label: "03_R1_Homing_FJ", sub: "x2 | F & J + titik taktil", col: "#e85d1a" },
     { key: "05_Thumb_Outer_x4.stl", group: "custom", label: "05_Thumb_Outer", sub: "x4 | Thumb roll + dash deboss", col: "#e85d1a" },
@@ -194,7 +194,7 @@
     { name: "Bone", hex: "#d6ccb8" }
   ];
 
-  const CHAT_RESIN = `Halo kak, mau cetak 6 file STL keycaps Choc v1 (naen-lame v1, total 40 pcs):
+  const CHAT_RESIN = `Halo kak, mau cetak 6 file STL keycaps Choc v1 (9sweep-lame v1, total 40 pcs):
 - 01_R0_TopRow_x12.stl : 12 pcs (warna utama)
 - 02_R1_HomeRow_x10.stl : 10 pcs (warna utama)
 - 04_R2_BotRow_x10.stl : 10 pcs (warna utama)
@@ -206,15 +206,15 @@ Bahan: ABS (atau Hard Tough Resin)
 Mohon support tidak menempel di bagian dalam kaki stem Choc v1 supaya presisi di switch.
 Boleh bantu screenshot estimasi total ml di Chitubox dan biayanya ya kak? Terima kasih.`;
 
-  const CHAT_CASE = `Halo kak, mau cetak case split keyboard naen-sweep v2 (8 file STL terpisah, TIDAK perlu di-mirror manual):
-- naen_bottom_LEFT.stl : 1 pcs (warna utama)
-- naen_bottom_RIGHT.stl : 1 pcs (warna utama)
-- naen_top_LEFT.stl : 1 pcs (warna utama)
-- naen_top_RIGHT.stl : 1 pcs (warna utama)
-- naen_foot_L1_short.stl : 4 pcs (aksen/utama)
-- naen_foot_L2_tall.stl : 4 pcs (aksen/utama)
-- naen_mcu_cover_LEFT.stl : 1 pcs (aksen/utama)
-- naen_mcu_cover_RIGHT.stl : 1 pcs (aksen/utama)
+  const CHAT_CASE = `Halo kak, mau cetak case split keyboard 9sweep v2 (8 file STL terpisah, TIDAK perlu di-mirror manual):
+- 9sweep_bottom_LEFT.stl : 1 pcs (warna utama)
+- 9sweep_bottom_RIGHT.stl : 1 pcs (warna utama)
+- 9sweep_top_LEFT.stl : 1 pcs (warna utama)
+- 9sweep_top_RIGHT.stl : 1 pcs (warna utama)
+- 9sweep_foot_L1_short.stl : 4 pcs (aksen/utama)
+- 9sweep_foot_L2_tall.stl : 4 pcs (aksen/utama)
+- 9sweep_mcu_cover_LEFT.stl : 1 pcs (aksen/utama)
+- 9sweep_mcu_cover_RIGHT.stl : 1 pcs (aksen/utama)
 
 Total estimasi ~44 gram. Spek: PETG, layer height 0.12-0.16 mm (supaya engsel micro 1.12 mm rapi), 3-4 walls, infill 20%.
 Dimensi cutout switch (13.9x13.9 mm) dan lubang pin engsel (1.12 mm) mohon tidak diubah/diskalakan.

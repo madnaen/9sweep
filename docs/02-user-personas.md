@@ -1,6 +1,6 @@
 # User Personas & User Journey Map
 
-**Project Name:** naen-sweep  
+**Project Name:** 9sweep  
 **Base Hardware:** [Chocofi](https://github.com/pashutk/chocofi) (36-Key Split)  
 **Version:** 1.1.0  
 **Updated Date:** 2026-12-30  

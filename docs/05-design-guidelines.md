@@ -1,6 +1,6 @@
 # Design Specification (DESIGN.md)
 
-**Project Name:** naen-sweep  
+**Project Name:** 9sweep  
 **Base Hardware:** [Chocofi](https://github.com/pashutk/chocofi) (36-Key Split)  
 **Design System:** Minimalist Matte Enclosure & Industrial Digital Twin  
 **Status:** Blueprint Finalized  
@@ -70,7 +70,7 @@ Token ini digunakan untuk styling kustom *companion digital twin* (`karac emit-t
 
 ```text
 +-------------------------------------------------------------------+
-| naen-sweep (Chocofi 36k) | Kara HIL Twin    [Layer: BASE] [SIM OK]|
+| 9sweep (36k)     | Kara HIL Twin    [Layer: BASE] [SIM OK]|
 +-------------------------------------------------------------------+
 |  Left Half (18 keys)              Right Half (18 keys)            |
 |  [Q][W][E][R][T]                  [Y][U][I][O][P]                 |

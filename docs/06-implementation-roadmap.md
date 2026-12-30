@@ -1,6 +1,6 @@
 # Implementation Roadmap & Sprint Checklist
 
-**Project Name:** naen-sweep  
+**Project Name:** 9sweep  
 **Base Hardware:** [Chocofi](https://github.com/pashutk/chocofi) (36-Key Mature PCB & 3D Case)  
 **Execution Target:** Simulasi Kara + Order Hardware + Firmware Siap Pakai dalam 3-4 minggu  
 **Updated Date:** 2026-12-30  
@@ -18,7 +18,7 @@
 ---
 
 ## Phase 2: Kara Core Logic Model & Order Hardware / 3D Print
-- [ ] Tulis model logika inti keyboard `kara/naen_sweep.kr` (36 tombol, debounce 5 ms, layer state machine `BASE/COLEMAK/NAV/NUM/SYM/FN`, dan combo utama).
+- [ ] Tulis model logika inti keyboard `kara/9sweep.kr` (36 tombol, debounce 5 ms, layer state machine `BASE/COLEMAK/NAV/NUM/SYM/FN`, dan combo utama).
 - [ ] Jalankan `karac fmt --check`, `karac check --strict --json`, dan `karac sim --json` hingga seluruh skenario uji lulus (tap, bounce reject, hold-layer, combo).
 - [ ] Generate visualisasi `karac graph` (Mermaid) dan `karac emit-twin` (1-file HTML digital twin) serta catat hasil uji/temuan bahasa Kara.
 - [ ] Pesan PCB Chocofi (minimum 5 pcs, FR-4 1.6 mm, matte black) ke jasa pabrik PCB menggunakan Gerber resmi upstream.

@@ -1,6 +1,6 @@
 # Dokumentasi Konsep & Review Komponen (IDR)
 
-**Project Name:** naen-sweep  
+**Project Name:** 9sweep  
 **Status:** Concept & Sourcing Review  
 **Updated Date:** 2026-12-30  
 
@@ -8,7 +8,7 @@
 
 ## 1. Konsep Inti Proyek
 
-`naen-sweep` adalah proyek split keyboard ergonomis open-source yang menggabungkan tiga tujuan praktis:
+`9sweep` adalah proyek split keyboard ergonomis open-source yang menggabungkan tiga tujuan praktis:
 
 1. **Belajar & Daily Driver Cepat:** Membangun keyboard split ringkas (tanpa mendesain PCB dari nol) agar segera dapat dipakai mengetik dan coding setiap hari dengan pergerakan jari minimal.
 2. **Efisiensi Biaya & Sourcing Lokal:** Memanfaatkan PCB open-source matang yang tersedia di marketplace Indonesia (atau mudah dicetak dari Gerber resmi) dengan total anggaran rakit awal yang realistis.

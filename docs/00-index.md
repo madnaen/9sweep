@@ -1,6 +1,6 @@
-# naen-sweep Documentation Index
+# 9sweep Documentation Index
 
-**Project Name:** naen-sweep  
+**Project Name:** 9sweep  
 **Base Hardware:** [Chocofi](https://github.com/pashutk/chocofi) (36-Key Split Ergonomic PCB, Reversible, Mature Open-Source Gerber & 3D Case)  
 **Tagline:** Custom 36-Key Split Keyboard Build & Keymap Distribution Powered by Mature Chocofi Hardware and Kara (`.kr`) Logic Verification  
 **Status:** Blueprint Finalized (Ready for Phase 1)  
@@ -12,7 +12,7 @@
 
 ## Ringkasan Proyek
 
-`naen-sweep` adalah proyek pengembangan dan kustomisasi split keyboard ergonomis **36 tombol** (3x5 + 3 tombol jempol per sisi) yang **tidak mendesain PCB dari nol**. Proyek ini menggunakan PCB open-source matang **[Chocofi](https://github.com/pashutk/chocofi)** (sudah tersedia Gerber siap cetak dan STL case 3D) sehingga fokus pengerjaan terarah pada:
+`9sweep` adalah proyek pengembangan dan kustomisasi split keyboard ergonomis **36 tombol** (3x5 + 3 tombol jempol per sisi) yang **tidak mendesain PCB dari nol**. Proyek ini menggunakan PCB open-source matang **[Chocofi](https://github.com/pashutk/chocofi)** (sudah tersedia Gerber siap cetak dan STL case 3D) sehingga fokus pengerjaan terarah pada:
 
 1. **Daily Driver Cepat & Nyaman:** Keymap ergonomis 36 tombol (QWERTY default + layers produktif + toggle opsional Colemak-DH) dengan opsi cetak 3D case sendiri/remix.
 2. **Belajar Perakitan & Firmware:** Menggunakan Gerber resmi Chocofi (hotswap Choc v1, dioda SMD, reversible) dan footprint hybrid (wired RP2040/Pro Micro via TRRS atau wireless nice!nano via BLE/ZMK).

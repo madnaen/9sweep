@@ -1,6 +1,6 @@
 # Data Schema: Matrix, Pinout, Keymap & BOM Model
 
-**Project Name:** naen-sweep  
+**Project Name:** 9sweep  
 **Base Hardware:** [Chocofi](https://github.com/pashutk/chocofi) (36-Key Reversible, Corne 5-Col Ecosystem)  
 **Matrix Topology:** 4 Rows x 5 Columns per Half (18 Keys per Half, 36 Total, 1 Diode per Switch)  
 
@@ -139,7 +139,7 @@ Left Hand                                Right Hand
 
 ```json
 {
-  "project": "naen-sweep",
+  "project": "9sweep",
   "base_hardware": "pashutk/chocofi",
   "version": "1.1.0",
   "matrix": {

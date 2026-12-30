@@ -1,6 +1,6 @@
 # System Architecture & Technical Specifications
 
-**Project Name:** naen-sweep  
+**Project Name:** 9sweep  
 **Base Hardware:** [Chocofi](https://github.com/pashutk/chocofi) (Pre-Proven 36-Key Open-Source PCB & 3D Case)  
 **Architecture Pattern:** Upstream Hardware Adoption + Kara Logic Verification + Dual Production Firmware (ZMK/QMK)  
 **Last Updated:** 2026-12-30  
@@ -31,10 +31,10 @@ flowchart TD
         CaseSTL["2-Piece 3D Print Case (.stl)"]
     end
 
-    subgraph Repo["naen-sweep Repository"]
+    subgraph Repo["9sweep Repository"]
         Docs["docs/ (Spec, BOM, Build Guide)"]
         CAD["cad/ (Case References & Remixes)"]
-        KrSource["kara/naen_sweep.kr"]
+        KrSource["kara/9sweep.kr"]
         ZMK["firmware/zmk-config/ (Wireless)"]
         QMK["firmware/qmk-config/ (Wired)"]
     end
@@ -120,7 +120,7 @@ Integrasi `karac 1.1.1` ditempatkan di folder `kara/` untuk menguji kemampuan ny
 ## 5. Rencana Struktur Repositori
 
 ```text
-naen-sweep/
+9sweep/
 |-- docs/                          # Blueprint & panduan build (C.L.E.A.R.)
 |   |-- 00-index.md
 |   |-- 01-prd.md

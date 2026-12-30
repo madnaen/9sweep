@@ -1,6 +1,6 @@
-# naen-lame v1 (Calibrated Sculpted Chocofi 36-Key Keycaps)
+# 9sweep-lame v1 (Calibrated Sculpted 36-Key Keycaps)
 
-Set keycaps parametrik turunan **[KLP Lame](https://github.com/braindefender/KLP-Lame-Keycaps)** varian `Choc Stem + Choc Size`, di-generate menggunakan [generate_naen_lame.py](file:///Users/mac/Developer/OpenSource/naen-sweep/cad/keycaps/generate_naen_lame.py).
+Set keycaps parametrik turunan **[KLP Lame](https://github.com/braindefender/KLP-Lame-Keycaps)** varian `Choc Stem + Choc Size`, di-generate menggunakan [generate_9sweep_lame.py](file:///Users/mac/Developer/OpenSource/naen-sweep/cad/keycaps/generate_9sweep_lame.py).
 
 ## Basis Data Kalibrasi (Terukur)
 - `Saddle.stl` resmi: `slope_Y = 0.00°`, `avgZ = 4.704 mm`, *crown* saddle `+0.24 mm`.

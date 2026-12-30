@@ -1,6 +1,6 @@
 # Product Requirements Document (PRD)
 
-**Project Name:** naen-sweep  
+**Project Name:** 9sweep  
 **Base Hardware:** [Chocofi](https://github.com/pashutk/chocofi) (36-Key Open-Source Reversible PCB)  
 **Status:** Blueprint Finalized  
 **Version:** 1.1.0  
@@ -37,7 +37,7 @@
 - **Pain Points:** Kekurangan studi kasus sistem input real-time di luar contoh bawaan compiler.
 
 ### Persona 3: Komunitas Maker Open-Source (Tertiary)
-- **Profil:** Pengguna lain yang tertarik memakai paket keymap, konfigurasi firmware, remix case 3D, dan simulator digital twin `naen-sweep` untuk build Chocofi mereka.
+- **Profil:** Pengguna lain yang tertarik memakai paket keymap, konfigurasi firmware, remix case 3D, dan simulator digital twin `9sweep` untuk build Chocofi mereka.
 - **Kebutuhan Utama:** Dokumentasi build yang bersih, atribusi upstream yang jelas, serta file siap pakai.
 - **Pain Points:** Repositori fork yang tidak menyertakan panduan perakitan, peringatan keselamatan baterai/TRRS, dan konfigurasi keymap yang sulit dipahami.
 

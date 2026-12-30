@@ -1,6 +1,6 @@
 {
-  "theme": "light",
-  "selectedLayer": 0,
+  "theme": "dark",
+  "selectedLayer": 2,
   "viewMode": "3d",
   "filter": "ALL",
   "search": "",
@@ -106,7 +106,7 @@
     },
     {
       "id": "keycaps",
-      "name": "Keycaps naen-lame v1 (Custom Resin ABS 12K)",
+      "name": "Keycaps 9sweep-lame v1 (Custom Resin ABS 12K)",
       "category": "KEYCAP",
       "need": "WAJIB",
       "priceMode": "TOTAL",
@@ -118,7 +118,7 @@
       "checked": false,
       "shopLink": "https://shopee.co.id/JASA-PRINT-3D-RESIN-SLA-PRINTING-3D-CETAK-3-DIMENSI-i.424280013.28335098934?extraParams=%7B%22display_model_id%22%3A243310411246%2C%22model_selection_logic%22%3A3%7D&image_ids=id-11134207-81ztj-mtw8cvi7bf2ebb",
       "refLink": "https://github.com/braindefender/KLP-Lame-Keycaps",
-      "note": "6 STL kustom terkalibrasi (R0 +8.5, R1 0, R2 -7.0 deg; turunan 20.29 deg Saddle_Tilted resmi) di cad/keycaps/naen-lame-v1/: 32 ALPHA + 8 ACCENT. Pure 24.46ml (~31-38ml +support @ Rp3.500/ml)."
+      "note": "6 STL kustom terkalibrasi (R0 +8.5, R1 0, R2 -7.0 deg; turunan 20.29 deg Saddle_Tilted resmi) di cad/keycaps/9sweep-lame-v1/: 32 ALPHA + 8 ACCENT. Pure 24.46ml (~31-38ml +support @ Rp3.500/ml)."
     },
     {
       "id": "headers",

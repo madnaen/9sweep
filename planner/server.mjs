@@ -23,23 +23,23 @@ const STATIC_FILES = {
 };
 
 const STL_FILES = {
-  "01_R0_TopRow_x12.stl": path.join(REPO_ROOT, "cad/keycaps/naen-lame-v1/01_R0_TopRow_x12.stl"),
-  "02_R1_HomeRow_x10.stl": path.join(REPO_ROOT, "cad/keycaps/naen-lame-v1/02_R1_HomeRow_x10.stl"),
-  "03_R1_Homing_FJ_x2.stl": path.join(REPO_ROOT, "cad/keycaps/naen-lame-v1/03_R1_Homing_FJ_x2.stl"),
-  "04_R2_BotRow_x10.stl": path.join(REPO_ROOT, "cad/keycaps/naen-lame-v1/04_R2_BotRow_x10.stl"),
-  "05_Thumb_Outer_x4.stl": path.join(REPO_ROOT, "cad/keycaps/naen-lame-v1/05_Thumb_Outer_x4.stl"),
-  "06_Thumb_Main_Chevron_x2.stl": path.join(REPO_ROOT, "cad/keycaps/naen-lame-v1/06_Thumb_Main_Chevron_x2.stl"),
-  "naen_assembly_closed_LEFT.stl": path.join(REPO_ROOT, "cad/naen-case-v2/naen_assembly_closed_LEFT.stl"),
-  "naen_assembly_open_L1_LEFT.stl": path.join(REPO_ROOT, "cad/naen-case-v2/naen_assembly_open_L1_LEFT.stl"),
-  "naen_assembly_open_L2_LEFT.stl": path.join(REPO_ROOT, "cad/naen-case-v2/naen_assembly_open_L2_LEFT.stl"),
-  "naen_bottom_LEFT.stl": path.join(REPO_ROOT, "cad/naen-case-v2/naen_bottom_LEFT.stl"),
-  "naen_bottom_RIGHT.stl": path.join(REPO_ROOT, "cad/naen-case-v2/naen_bottom_RIGHT.stl"),
-  "naen_top_LEFT.stl": path.join(REPO_ROOT, "cad/naen-case-v2/naen_top_LEFT.stl"),
-  "naen_top_RIGHT.stl": path.join(REPO_ROOT, "cad/naen-case-v2/naen_top_RIGHT.stl"),
-  "naen_foot_L1_short.stl": path.join(REPO_ROOT, "cad/naen-case-v2/naen_foot_L1_short.stl"),
-  "naen_foot_L2_tall.stl": path.join(REPO_ROOT, "cad/naen-case-v2/naen_foot_L2_tall.stl"),
-  "naen_mcu_cover_LEFT.stl": path.join(REPO_ROOT, "cad/naen-case-v2/naen_mcu_cover_LEFT.stl"),
-  "naen_mcu_cover_RIGHT.stl": path.join(REPO_ROOT, "cad/naen-case-v2/naen_mcu_cover_RIGHT.stl"),
+  "01_R0_TopRow_x12.stl": path.join(REPO_ROOT, "cad/keycaps/9sweep-lame-v1/01_R0_TopRow_x12.stl"),
+  "02_R1_HomeRow_x10.stl": path.join(REPO_ROOT, "cad/keycaps/9sweep-lame-v1/02_R1_HomeRow_x10.stl"),
+  "03_R1_Homing_FJ_x2.stl": path.join(REPO_ROOT, "cad/keycaps/9sweep-lame-v1/03_R1_Homing_FJ_x2.stl"),
+  "04_R2_BotRow_x10.stl": path.join(REPO_ROOT, "cad/keycaps/9sweep-lame-v1/04_R2_BotRow_x10.stl"),
+  "05_Thumb_Outer_x4.stl": path.join(REPO_ROOT, "cad/keycaps/9sweep-lame-v1/05_Thumb_Outer_x4.stl"),
+  "06_Thumb_Main_Chevron_x2.stl": path.join(REPO_ROOT, "cad/keycaps/9sweep-lame-v1/06_Thumb_Main_Chevron_x2.stl"),
+  "9sweep_assembly_closed_LEFT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v2/9sweep_assembly_closed_LEFT.stl"),
+  "9sweep_assembly_open_L1_LEFT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v2/9sweep_assembly_open_L1_LEFT.stl"),
+  "9sweep_assembly_open_L2_LEFT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v2/9sweep_assembly_open_L2_LEFT.stl"),
+  "9sweep_bottom_LEFT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v2/9sweep_bottom_LEFT.stl"),
+  "9sweep_bottom_RIGHT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v2/9sweep_bottom_RIGHT.stl"),
+  "9sweep_top_LEFT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v2/9sweep_top_LEFT.stl"),
+  "9sweep_top_RIGHT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v2/9sweep_top_RIGHT.stl"),
+  "9sweep_foot_L1_short.stl": path.join(REPO_ROOT, "cad/9sweep-case-v2/9sweep_foot_L1_short.stl"),
+  "9sweep_foot_L2_tall.stl": path.join(REPO_ROOT, "cad/9sweep-case-v2/9sweep_foot_L2_tall.stl"),
+  "9sweep_mcu_cover_LEFT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v2/9sweep_mcu_cover_LEFT.stl"),
+  "9sweep_mcu_cover_RIGHT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v2/9sweep_mcu_cover_RIGHT.stl"),
   "orig_Saddle.stl": path.join(REPO_ROOT, "cad/keycaps/klp-lame/Choc_Stem_Choc_Size_Saddle.stl"),
   "orig_Saddle_Tilted.stl": path.join(REPO_ROOT, "cad/keycaps/klp-lame/Choc_Stem_Choc_Size_Saddle_Tilted.stl"),
   "case_top.stl": path.join(REPO_ROOT, "cad/chocofi/top.stl"),
@@ -170,8 +170,8 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`naen-sweep Planner    : http://${HOST}:${PORT}/`);
-  console.log(`naen-sweep Playground : http://${HOST}:${PORT}/playground`);
-  console.log(`naen-sweep CAD Viewer : http://${HOST}:${PORT}/cad`);
+  console.log(`9sweep Planner    : http://${HOST}:${PORT}/`);
+  console.log(`9sweep Playground : http://${HOST}:${PORT}/playground`);
+  console.log(`9sweep CAD Viewer : http://${HOST}:${PORT}/cad`);
   console.log(`Auto-save aktif ke ${PLAN_FILE}`);
 });
