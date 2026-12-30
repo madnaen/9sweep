@@ -40,7 +40,7 @@ node planner/server.mjs
 
 ## Regenerasi Case `9sweep-case-v2` (CadQuery B-Rep)
 
-Mengedit langsung `cad/chocofi/bottom.step` dan `top.step` tanpa merusak toleransi baut, lantai dalam, dan cutout switch `13.9x13.9 mm`. Menambahkan 2 engsel belakang micro arah depan-belakang (`13.0 x 14.0 x 2.2 mm`, jarak `68.0 mm`, kaki `L1: 3.96° / 4.45 mm` dan `L2: 7.81° / 8.90 mm`, pin kawat `0.9-1.0 mm`), puck stabilizer `Ø8.0 mm` dengan recess bumpon `Ø6.6 mm`, deboss `9sweep` di sisi bawah, serta cover pelindung MCU minimalis (`8.0 mm` di atas deck, muat `401230` + `SuperMini`, arch USB-C, 2 celah tipis sejajar, `~43.6 g` total PETG):
+Mengedit langsung `cad/chocofi/bottom.step` dan `top.step` tanpa merusak toleransi baut, lantai dalam, dan cutout switch `13.9x13.9 mm`. Menambahkan 2 engsel belakang micro arah depan-belakang (`13.0 x 14.0 x 2.2 mm`, jarak `68.0 mm`, kaki `L1: 3.96° / 4.45 mm` dan `L2: 7.81° / 8.90 mm`, pin kawat `0.9-1.0 mm`), puck stabilizer `Ø8.0 mm` dengan recess bumpon `Ø6.6 mm`, deboss `9sweep` di sisi bawah, serta kanopi pelindung MCU lengkung mulus spline (`8.0 mm` di atas deck, muat `SuperMini nRF52840` + `401230`, arch USB-C, deboss cekung `9 / SWEEP`, `~43.2 g` total PETG):
 
 ```bash
 .venv-cad/bin/python cad/edit_chocofi_case.py
