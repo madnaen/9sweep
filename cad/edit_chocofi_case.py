@@ -342,7 +342,12 @@ def build_bottom(base_left: cq.Shape, is_right: bool) -> cq.Shape:
 
 def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
     """Edit top.step directly while preserving ALL 18 switch cutouts (13.9x13.9 mm)
-    AND the full upstream TRRS jack cutout (MJ-4PP-9) + ResetSW bay for true hybrid builds.
+    AND full hybrid support (MJ-4PP-9 TRRS jack + ResetSW + clean top closure!).
+
+    Adds a sleek integrated arched TRRS hood (Z=3.80..8.10, inner ceiling Z=7.00 clearing
+    5.0 mm tall MJ-4PP-9 at Z=6.40) with a factory-round Ø7.0 mm side barrel port on +X
+    at (Y=-99.83, Z=3.90), plus flush deck closeout in front of Y=-104.5 so ZERO ugly
+    open gaps remain on the keyboard top!
     """
     # Micro registration ribs framing the exact straight flanks of the 21.6 mm MCU visor (X=[167.35, 188.95])
     rail_l = (
@@ -364,7 +369,77 @@ def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
         .fillet(0.3)
     )
 
-    edited = cq.Workplane(obj=top_left).union(rail_l).union(rail_r).val()
+    # Flush lower front triangle closeout (Y=-110.2..-104.2, clear of MJ-4PP-9 & ResetSW & thumb switch!)
+    tri_pts = [
+        (175.0, -104.2),
+        (189.9, -104.2),
+        (189.9, -110.2),
+        (184.0, -110.2),
+    ]
+    tri_fill = (
+        cq.Workplane("XY")
+        .workplane(offset=1.60)
+        .polyline(tri_pts)
+        .close()
+        .extrude(2.20)
+    )
+
+    # Integrated arched TRRS bridge hood (steps down cleanly from MCU visor front Y=-95.5!)
+    # Outer: X=[171.2, 190.75], Y=[-105.0, -95.6], Z=[1.60, 8.10] (0.10 mm crisp seam vs MCU visor Y=-95.5!)
+    # Matches top.step outer wall X=190.75 & rounded top crown.
+    trrs_outer = (
+        cq.Workplane("XY")
+        .workplane(offset=1.60)
+        .center(180.975, -100.3)
+        .rect(19.55, 9.4)
+        .extrude(6.50)
+        .edges("|Z and <X")
+        .fillet(1.4)
+        .edges(">Z")
+        .fillet(1.2)
+    )
+    # Hollow interior for MJ-4PP-9 (body X=177..189, Y=-102.8..-96.8, height Z=1.4..6.4 -> ceiling Z=7.00!)
+    trrs_inner = (
+        cq.Workplane("XY")
+        .workplane(offset=1.00)
+        .center(181.6, -99.83)
+        .rect(16.6, 7.6)
+        .extrude(6.00)
+        .edges("|Z and <X")
+        .fillet(0.8)
+    )
+    # Round Ø7.0 mm barrel jack hole on the +X side wall aligned with MJ-4PP-9 centerline
+    trrs_bore = (
+        cq.Workplane("YZ")
+        .workplane(offset=185.0)
+        .center(-99.83, 3.90)
+        .circle(3.50)
+        .extrude(8.0)
+    )
+    # Keep tiny left-side deck strip closed seamlessly between diagonal thumb wall (X=168) and hood (X=172)
+    left_link = (
+        cq.Workplane("XY")
+        .workplane(offset=1.60)
+        .polyline([
+            (168.1, -96.5),
+            (172.8, -96.5),
+            (172.8, -104.5),
+            (168.1, -101.2),
+        ])
+        .close()
+        .extrude(2.20)
+    )
+
+    trrs_hood = trrs_outer.cut(trrs_inner).cut(trrs_bore)
+
+    edited = (
+        cq.Workplane(obj=top_left)
+        .union(rail_l)
+        .union(rail_r)
+        .union(tri_fill)
+        .union(left_link)
+        .union(trrs_hood)
+    ).val()
     if is_right:
         edited = cq.Workplane(obj=edited).mirror("YZ", basePointVector=(0.0, 0.0, 0.0)).val()
     return edited
@@ -519,24 +594,31 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
         cover_shape = cq.Workplane(obj=cover_shape).mirror("YZ", basePointVector=(0.0, 0.0, 0.0)).val()
         txt_cx = -cx
 
-    # 6. Uniform recessed deboss ("9" / thin bar / "SWEEP") tilted 2.5 deg to hug the curved visor!
-    #    Approx roof Z at (-68.5)=11.68, (-75.0)=11.43, (-79.0)=11.24 -> 0.50 mm deep leaves >=0.75 mm solid!
+    # 6. TRUE THROUGH-HOLE STENCIL CUTOUT ("9" / thin bar / "SWEEP") straight through the curved visor!
+    #    Adds a crisp 0.95 mm stencil bridge inside digit "9" so its center island stays attached (solids=1).
     tilt_deg = 2.5
     def _place_cut(shp: cq.Shape, y_pos: float, z_surf: float) -> cq.Shape:
         return (
             shp.rotate((0, 0, 0), (1, 0, 0), tilt_deg)
-            .translate((txt_cx, y_pos, z_surf - 0.50))
+            .translate((txt_cx, y_pos, z_surf - 2.40))
         )
 
-    m9 = cq.Workplane("XY").text("9", fontsize=10.6, distance=1.6, font="Arial", kind="bold", halign="center", valign="center").val()
-    mbar = cq.Workplane("XY").rect(7.2, 0.60).extrude(1.4).val()
-    mswp = cq.Workplane("XY").text("SWEEP", fontsize=3.0, distance=1.6, font="Arial", kind="bold", halign="center", valign="center").val()
+    m9 = cq.Workplane("XY").text("9", fontsize=11.0, distance=4.0, font="Arial", kind="bold", halign="center", valign="center").val()
+    # Clean horizontal stencil bridge linking the inner island of "9" outward so it stays solids=1!
+    bridge_9 = cq.Workplane("XY").center(0.0, 1.35).rect(1.05, 8.0).extrude(5.0).val().translate((0.0, 0.0, -0.5))
+    m9_stencil = m9.cut(bridge_9)
+
+    mbar = cq.Workplane("XY").rect(7.6, 0.75).extrude(4.0).val()
+    mswp = cq.Workplane("XY").text("SWEEP", fontsize=3.1, distance=4.0, font="Arial", kind="bold", halign="center", valign="center").val()
+    # Stencil bridge linking the inner island of "P" so zero loose pieces fall out (solids=1)!
+    bridge_p = cq.Workplane("XY").center(4.60, 0.43).rect(2.2, 0.55).extrude(5.0).val().translate((0.0, 0.0, -0.5))
+    mswp_stencil = mswp.cut(bridge_p)
 
     cover_shape = (
         cover_shape
-        .cut(_place_cut(m9, -68.2, 11.68))
+        .cut(_place_cut(m9_stencil, -68.2, 11.68))
         .cut(_place_cut(mbar, -74.8, 11.43))
-        .cut(_place_cut(mswp, -78.6, 11.26))
+        .cut(_place_cut(mswp_stencil, -78.6, 11.26))
     )
     return cover_shape
 
