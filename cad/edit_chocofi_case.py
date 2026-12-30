@@ -363,7 +363,7 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
     """Factory-matched curved visor cover hugging top.step's exact MCU bay.
 
     Footprint matches the straight bay opening (X=[168.12, 188.18], Y=[-96.5, -53.8])
-    with R=2.0 mm corners so it looks molded from the same case — NOT an oval/egg.
+    with R=2.0 mm corners so it looks molded from the same case, NOT an oval/egg.
     Dynamic curvature lives in the TOP profile: a smooth sweeping arch rising from
     Z=10.30 at the front (-Y, thumb side) to Z=11.90 at the rear (+Y, USB-C end),
     echoing the R2 -> R1 -> R0 wave of KLP Lame keycaps right beside it!
