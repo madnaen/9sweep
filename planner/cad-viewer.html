@@ -111,6 +111,11 @@
 
   <aside>
     <div>
+      <p class="group-label">Konsep Cover MCU (Pilih 1)</p>
+      <div class="file-list" id="listVariants"></div>
+    </div>
+
+    <div>
       <p class="group-label">Case 9sweep v2 (Flip-Out Feet)</p>
       <div class="file-list" id="listCase"></div>
     </div>
@@ -179,6 +184,11 @@
 <script>
 (() => {
   const FILES = [
+    { key: "__MCU_COMPARE_4__", group: "variants", label: "BANDINGKAN 4 KONSEP (Sejajar)", sub: "1: Monogram 9 | 2: Braun | 3: Spine | 4: Window", col: "#8b95a5", isCase: true, compare4: true },
+    { key: "mcu_v1_monogram9.stl", group: "variants", label: "#1 Monogram 9 + LED Eye", sub: "Solid deboss 9 + 1 dot LED di dalam lubang 9", col: "#8b95a5", isCase: true },
+    { key: "mcu_v2_braun_grooves.stl", group: "variants", label: "#2 Braun Linear Grooves", sub: "6 alur paralel + dot LED + mikro 9", col: "#8b95a5", isCase: true },
+    { key: "mcu_v3_stepped_spine.stl", group: "variants", label: "#3 Stepped Spine (Asimetris)", sub: "Kanal bertingkat + dot LED + mikro 9", col: "#8b95a5", isCase: true },
+    { key: "mcu_v4_tech_window.stl", group: "variants", label: "#4 Clean Tech Window", sub: "Bezel + jendela rounded 11x17.6 mm + mikro 9", col: "#8b95a5", isCase: true },
     { key: "__FULL_SPLIT_FLAT__", group: "case", label: "FULL SPLIT: Kiri+Kanan + 36 Keycaps (Datar)", sub: "Multi-warna | Case + Ivory + aksen F/J & jempol", col: "#8b95a5", isCase: true, fullSplit: true, asmKey: "9sweep_assembly_closed_LEFT.stl" },
     { key: "__FULL_SPLIT_L2__", group: "case", label: "FULL SPLIT: Kiri+Kanan + 36 Keycaps (L2 7.8 deg)", sub: "Multi-warna | Kaki lipat L2 terbuka", col: "#8b95a5", isCase: true, fullSplit: true, asmKey: "9sweep_assembly_open_L2_LEFT.stl" },
     { key: "9sweep_assembly_open_L2_LEFT.stl", group: "case", label: "Preview: Kaki L2 Terbuka (7.8 deg)", sub: "Slim 116.5x95.2 | sudut luar rounded | 8.9 mm lift", col: "#8b95a5", isCase: true },
@@ -502,7 +512,40 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
     } catch (e) { document.getElementById("hudStatus").textContent = "Gagal memuat: " + e.message; }
   }
 
+  async function loadCompare4(meta) {
+    activeKey = meta.key;
+    renderFileLists(); renderSwatches();
+    document.getElementById("hudTitle").textContent = meta.label;
+    document.getElementById("hudStatus").textContent = "Memuat 4 konsep visor MCU sejajar (kiri ke kanan: #1, #2, #3, #4)...";
+    const keys = [
+      "mcu_v1_monogram9.stl",
+      "mcu_v2_braun_grooves.stl",
+      "mcu_v3_stepped_spine.stl",
+      "mcu_v4_tech_window.stl"
+    ];
+    try {
+      const meshes = await Promise.all(keys.map((k) => getGpuMesh(k, true)));
+      const gapX = 29.0; // center-to-center spacing (21.6 mm wide -> 7.4 mm breathing gap)
+      const items = [];
+      let totalTris = 0;
+      meshes.forEach((m, i) => {
+        const tx = (i - 1.5) * gapX;
+        items.push({ vbo: m.vbo, count: m.count, model: matT(tx, 0, 0), useCaseColor: true });
+        totalTris += m.parsed.nTri;
+      });
+      sceneItems = items;
+      radius = 60.0;
+      document.getElementById("stTris").textContent = totalTris.toLocaleString("id-ID");
+      document.getElementById("stSize").textContent = "4x (21.6 x 51.0 mm)";
+      document.getElementById("stVol").textContent = "~2.0-2.1 cm3 /pcs";
+      document.getElementById("stCost").textContent = "~Rp950-1.050 /pcs";
+      document.getElementById("hudStatus").textContent = "Kiri ke kanan: #1 Monogram 9 | #2 Braun Grooves | #3 Stepped Spine | #4 Tech Window";
+      cam.tyaw = 0.20; cam.tpitch = 0.92; cam.tzoom = 1.05; kick();
+    } catch (e) { document.getElementById("hudStatus").textContent = "Gagal memuat: " + e.message; }
+  }
+
   async function loadSTL(meta) {
+    if (meta.compare4) { return loadCompare4(meta); }
     if (meta.fullSplit) { return loadFullSplit(meta); }
     sceneItems = null;
     activeKey = meta.key;
@@ -537,16 +580,17 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
   }
 
   function renderFileLists() {
+    const lv = document.getElementById("listVariants");
     const lk = document.getElementById("listCase");
     const lc = document.getElementById("listCustom");
     const lr = document.getElementById("listRef");
-    lk.innerHTML = ""; lc.innerHTML = ""; lr.innerHTML = "";
+    lv.innerHTML = ""; lk.innerHTML = ""; lc.innerHTML = ""; lr.innerHTML = "";
     FILES.forEach((f) => {
       const b = document.createElement("button"); b.type="button"; b.className="file-btn";
       b.setAttribute("aria-pressed", String(f.key===activeKey));
       b.innerHTML = `<span class="file-name">${f.label}</span><span class="file-sub">${f.sub}</span>`;
       b.addEventListener("click", () => loadSTL(f));
-      const target = f.group === "case" ? lk : (f.group === "custom" ? lc : lr);
+      const target = f.group === "variants" ? lv : (f.group === "case" ? lk : (f.group === "custom" ? lc : lr));
       target.appendChild(b);
     });
   }
