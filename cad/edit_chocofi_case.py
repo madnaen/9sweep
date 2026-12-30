@@ -593,34 +593,11 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
     cover = cover.cut(trrs_side_cut)
 
     cover_shape = cover.val()
-    txt_cx = cx
     if is_right:
         cover_shape = cq.Workplane(obj=cover_shape).mirror("YZ", basePointVector=(0.0, 0.0, 0.0)).val()
-        txt_cx = -cx
 
-    # 6. TRUE THROUGH-HOLE STENCIL CUTOUT ("9" / thin bar / "SWEEP") straight through the curved visor!
-    tilt_deg = 2.5
-    def _place_cut(shp: cq.Shape, y_pos: float, z_surf: float) -> cq.Shape:
-        return (
-            shp.rotate((0, 0, 0), (1, 0, 0), tilt_deg)
-            .translate((txt_cx, y_pos, z_surf - 2.40))
-        )
-
-    m9 = cq.Workplane("XY").text("9", fontsize=11.0, distance=4.0, font="Arial", kind="bold", halign="center", valign="center").val()
-    bridge_9 = cq.Workplane("XY").center(0.0, 1.35).rect(1.05, 8.0).extrude(5.0).val().translate((0.0, 0.0, -0.5))
-    m9_stencil = m9.cut(bridge_9)
-
-    mbar = cq.Workplane("XY").rect(7.6, 0.75).extrude(4.0).val()
-    mswp = cq.Workplane("XY").text("SWEEP", fontsize=3.1, distance=4.0, font="Arial", kind="bold", halign="center", valign="center").val()
-    bridge_p = cq.Workplane("XY").center(4.60, 0.43).rect(2.2, 0.55).extrude(5.0).val().translate((0.0, 0.0, -0.5))
-    mswp_stencil = mswp.cut(bridge_p)
-
-    cover_shape = (
-        cover_shape
-        .cut(_place_cut(m9_stencil, -68.2, 11.68))
-        .cut(_place_cut(mbar, -74.8, 11.43))
-        .cut(_place_cut(mswp_stencil, -78.6, 11.26))
-    )
+    # Pure Apple-style unbroken top surface: zero holes, zero grooves, zero text noise on top.
+    # All branding stays understated on the bottom shell ("9sweep" + "github.com/madnaen/9sweep").
     return cover_shape
 
 
