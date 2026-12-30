@@ -10,6 +10,8 @@ naen-sweep/
 |-- hardware-refs/chocofi/         # Gerber resmi Chocofi (PCB & plate) + LICENSE CERN-OHL-P v2
 |-- cad/
 |   |-- chocofi/                   # STL & STEP case Chocofi v1 (13.9x13.9 mm cutout)
+|   |-- generate_naen_case.py      # Generator tenting cradle wedge watertight dari bottom.stl
+|   |-- naen-case-v1/              # 4 STL cradle wedge PETG (10° & 18°, LEFT/RIGHT terpisah)
 |   `-- keycaps/
 |       |-- klp-lame/              # STL basis KLP Lame (Choc Stem + Choc Size)
 |       |-- generate_naen_lame.py  # Skrip modifier geometri parametrik (stem Z <= 3.35 mm utuh)

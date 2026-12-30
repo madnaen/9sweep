@@ -32,7 +32,11 @@ const STL_FILES = {
   "orig_Saddle.stl": path.join(REPO_ROOT, "cad/keycaps/klp-lame/Choc_Stem_Choc_Size_Saddle.stl"),
   "orig_Saddle_Tilted.stl": path.join(REPO_ROOT, "cad/keycaps/klp-lame/Choc_Stem_Choc_Size_Saddle_Tilted.stl"),
   "case_top.stl": path.join(REPO_ROOT, "cad/chocofi/top.stl"),
-  "case_bottom.stl": path.join(REPO_ROOT, "cad/chocofi/bottom.stl")
+  "case_bottom.stl": path.join(REPO_ROOT, "cad/chocofi/bottom.stl"),
+  "naen_wedge_10deg_LEFT.stl": path.join(REPO_ROOT, "cad/naen-case-v1/naen_wedge_10deg_LEFT.stl"),
+  "naen_wedge_10deg_RIGHT.stl": path.join(REPO_ROOT, "cad/naen-case-v1/naen_wedge_10deg_RIGHT.stl"),
+  "naen_wedge_18deg_LEFT.stl": path.join(REPO_ROOT, "cad/naen-case-v1/naen_wedge_18deg_LEFT.stl"),
+  "naen_wedge_18deg_RIGHT.stl": path.join(REPO_ROOT, "cad/naen-case-v1/naen_wedge_18deg_RIGHT.stl")
 };
 
 function sendJson(res, status, payload) {

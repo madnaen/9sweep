@@ -108,6 +108,11 @@
     </div>
 
     <div>
+      <p class="group-label">Tenting Wedges (naen-case v1)</p>
+      <div class="file-list" id="listWedge"></div>
+    </div>
+
+    <div>
       <p class="group-label">Pembanding Resmi &amp; Case 3D</p>
       <div class="file-list" id="listRef"></div>
     </div>
@@ -165,6 +170,10 @@
     { key: "04_R2_BotRow_x10.stl", group: "custom", label: "04_R2_BotRow", sub: "x10 | Calibrated -7.0 deg", col: "#f0ece3" },
     { key: "orig_Saddle.stl", group: "ref", label: "KLP Lame Asli (Saddle)", sub: "Resmi 0.00 deg", col: "#b8bcc2" },
     { key: "orig_Saddle_Tilted.stl", group: "ref", label: "KLP Lame Asli (Tilted)", sub: "Resmi +20.29 deg", col: "#9aa0a6" },
+    { key: "naen_wedge_10deg_LEFT.stl", group: "wedge", label: "Wedge 10° LEFT", sub: "121.8x100.5x27.1 mm | ~53g PETG", col: "#383b40" },
+    { key: "naen_wedge_10deg_RIGHT.stl", group: "wedge", label: "Wedge 10° RIGHT", sub: "121.8x100.5x27.1 mm | ~53g PETG", col: "#383b40" },
+    { key: "naen_wedge_18deg_LEFT.stl", group: "wedge", label: "Wedge 18° LEFT", sub: "121.8x100.5x45.2 mm | ~86g PETG", col: "#383b40" },
+    { key: "naen_wedge_18deg_RIGHT.stl", group: "wedge", label: "Wedge 18° RIGHT", sub: "121.8x100.5x45.2 mm | ~86g PETG", col: "#383b40" },
     { key: "case_top.stl", group: "ref", label: "Case Chocofi top.stl", sub: "v1 cutout 13.9x13.9 mm", col: "#2a2b2e" },
     { key: "case_bottom.stl", group: "ref", label: "Case Chocofi bottom.stl", sub: "v1 base 3.4 mm", col: "#2a2b2e" }
   ];
@@ -190,14 +199,18 @@ Bahan: ABS (atau Hard Tough Resin)
 Mohon support tidak menempel di bagian dalam kaki stem Choc v1 supaya presisi di switch.
 Boleh bantu screenshot estimasi total ml di Chitubox dan biayanya ya kak? Terima kasih.`;
 
-  const CHAT_CASE = `Halo kak, mau cetak case split keyboard (2 file STL: top.stl dan bottom.stl).
-Total yang dibutuhkan 4 pcs:
-- top.stl: 1x normal + 1x MIRROR (kiri & kanan)
-- bottom.stl: 1x normal + 1x MIRROR (kiri & kanan)
+  const CHAT_CASE = `Halo kak, mau cetak case split keyboard + dudukan tenting (PETG):
+1. Case utama (4 pcs):
+   - top.stl: 1x normal + 1x MIRROR (kiri & kanan)
+   - bottom.stl: 1x normal + 1x MIRROR (kiri & kanan)
+2. Opsional Tenting Wedge (pilih sudut 10 deg atau 18 deg):
+   - naen_wedge_10deg_LEFT.stl + RIGHT.stl (sudah terpisah kiri/kanan, TIDAK perlu mirror)
+   - atau naen_wedge_18deg_LEFT.stl + RIGHT.stl
 
-Spek: PETG, layer height 0.16-0.20 mm, 3-4 walls, infill 20%.
+Spek case: PETG, layer 0.16-0.20 mm, 3-4 walls, infill 20%.
+Spek wedge: PETG, layer 0.20 mm, 3 walls, infill Gyroid/Lightning 8-10% (tanpa support).
 Dimensi cutout switch standar v1 (13.9x13.9 mm) mohon tidak diubah.
-Boleh bantu estimasi total berat (gram) dan biayanya ya kak? Terima kasih.`;
+Boleh bantu estimasi berat (gram) dan biayanya ya kak? Terima kasih.`;
 
   let toastTimer = null;
   function showToast(msg) {
@@ -321,22 +334,33 @@ Boleh bantu estimasi total berat (gram) dan biayanya ya kak? Terima kasih.`;
       vertCount = parsed.nTri * 3; radius = parsed.rad;
       document.getElementById("stTris").textContent = parsed.nTri.toLocaleString("id-ID");
       document.getElementById("stSize").textContent = `${parsed.dx.toFixed(1)} x ${parsed.dy.toFixed(1)} x ${parsed.dz.toFixed(1)}`;
-      document.getElementById("stVol").textContent = `${parsed.ml.toFixed(2)} ml`;
-      document.getElementById("stCost").textContent = `Rp${Math.round(parsed.ml*1.35*3500).toLocaleString("id-ID")} /pcs`;
+      if (meta.group === "wedge" || meta.key.startsWith("case_")) {
+        const solidCm3 = parsed.ml;
+        const estG = meta.group === "wedge" ? solidCm3 * 1.27 * 0.30 : solidCm3 * 1.27 * 0.78;
+        document.getElementById("stVol").textContent = `${solidCm3.toFixed(1)} cm3`;
+        document.getElementById("stCost").textContent = `~${estG.toFixed(0)}g / Rp${Math.round(estG*480).toLocaleString("id-ID")}`;
+      } else {
+        document.getElementById("stVol").textContent = `${parsed.ml.toFixed(2)} ml`;
+        document.getElementById("stCost").textContent = `Rp${Math.round(parsed.ml*1.35*3500).toLocaleString("id-ID")} /pcs`;
+      }
       document.getElementById("hudStatus").textContent = meta.sub;
       draw();
     } catch (e) { document.getElementById("hudStatus").textContent = "Gagal memuat: " + e.message; }
   }
 
   function renderFileLists() {
-    const lc = document.getElementById("listCustom"), lr = document.getElementById("listRef");
-    lc.innerHTML = ""; lr.innerHTML = "";
+    const lc = document.getElementById("listCustom");
+    const lw = document.getElementById("listWedge");
+    const lr = document.getElementById("listRef");
+    lc.innerHTML = ""; lw.innerHTML = ""; lr.innerHTML = "";
     FILES.forEach((f) => {
       const b = document.createElement("button"); b.type="button"; b.className="file-btn";
       b.setAttribute("aria-pressed", String(f.key===activeKey));
       b.innerHTML = `<span class="file-name">${f.label}</span><span class="file-sub">${f.sub}</span>`;
       b.addEventListener("click", () => loadSTL(f));
-      (f.group==="custom" ? lc : lr).appendChild(b);
+      if (f.group === "custom") lc.appendChild(b);
+      else if (f.group === "wedge") lw.appendChild(b);
+      else lr.appendChild(b);
     });
   }
 
