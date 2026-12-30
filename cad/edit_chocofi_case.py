@@ -342,14 +342,12 @@ def build_bottom(base_left: cq.Shape, is_right: bool) -> cq.Shape:
 
 def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
     """Edit top.step directly while preserving ALL 18 switch cutouts (13.9x13.9 mm)
-    AND full hybrid support (MJ-4PP-9 TRRS jack + ResetSW + clean top closure!).
+    AND full hybrid access (MJ-4PP-9 TRRS jack + ResetSW + MCU bay).
 
-    Adds a sleek integrated arched TRRS hood (Z=3.80..8.10, inner ceiling Z=7.00 clearing
-    5.0 mm tall MJ-4PP-9 at Z=6.40) with a factory-round Ø7.0 mm side barrel port on +X
-    at (Y=-99.83, Z=3.90), plus flush deck closeout in front of Y=-104.5 so ZERO ugly
-    open gaps remain on the keyboard top!
+    The TRRS hood is now MERGED cleanly into the unified 9sweep_mcu_cover so the entire
+    top shell stays ultra-clean and you can snap the whole hood off anytime!
     """
-    # Micro registration ribs framing the exact straight flanks of the 21.6 mm MCU visor (X=[167.35, 188.95])
+    # Micro registration ribs framing the exact straight flanks of the 21.6 mm unified cover (X=[167.35, 188.95])
     rail_l = (
         cq.Workplane("XY")
         .workplane(offset=3.75)
@@ -369,10 +367,10 @@ def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
         .fillet(0.3)
     )
 
-    # Flush lower front triangle closeout (Y=-110.2..-104.2, clear of MJ-4PP-9 & ResetSW & thumb switch!)
+    # Flush tiny lower triangle closeout ahead of the unified cover (Y=-110.2..-104.5, clear of MJ-4PP-9 & ResetSW!)
     tri_pts = [
-        (175.0, -104.2),
-        (189.9, -104.2),
+        (175.0, -104.5),
+        (189.9, -104.5),
         (189.9, -110.2),
         (184.0, -110.2),
     ]
@@ -384,86 +382,32 @@ def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
         .extrude(2.20)
     )
 
-    # Integrated arched TRRS bridge hood (steps down cleanly from MCU visor front Y=-95.5!)
-    # Outer: X=[171.2, 190.75], Y=[-105.0, -95.6], Z=[1.60, 8.10] (0.10 mm crisp seam vs MCU visor Y=-95.5!)
-    # Matches top.step outer wall X=190.75 & rounded top crown.
-    trrs_outer = (
-        cq.Workplane("XY")
-        .workplane(offset=1.60)
-        .center(180.975, -100.3)
-        .rect(19.55, 9.4)
-        .extrude(6.50)
-        .edges("|Z and <X")
-        .fillet(1.4)
-        .edges(">Z")
-        .fillet(1.2)
-    )
-    # Hollow interior for MJ-4PP-9 (body X=177..189, Y=-102.8..-96.8, height Z=1.4..6.4 -> ceiling Z=7.00!)
-    trrs_inner = (
-        cq.Workplane("XY")
-        .workplane(offset=1.00)
-        .center(181.6, -99.83)
-        .rect(16.6, 7.6)
-        .extrude(6.00)
-        .edges("|Z and <X")
-        .fillet(0.8)
-    )
-    # Round Ø7.0 mm barrel jack hole on the +X side wall aligned with MJ-4PP-9 centerline
-    trrs_bore = (
-        cq.Workplane("YZ")
-        .workplane(offset=185.0)
-        .center(-99.83, 3.90)
-        .circle(3.50)
-        .extrude(8.0)
-    )
-    # Keep tiny left-side deck strip closed seamlessly between diagonal thumb wall (X=168) and hood (X=172)
-    left_link = (
-        cq.Workplane("XY")
-        .workplane(offset=1.60)
-        .polyline([
-            (168.1, -96.5),
-            (172.8, -96.5),
-            (172.8, -104.5),
-            (168.1, -101.2),
-        ])
-        .close()
-        .extrude(2.20)
-    )
-
-    trrs_hood = trrs_outer.cut(trrs_inner).cut(trrs_bore)
-
-    edited = (
-        cq.Workplane(obj=top_left)
-        .union(rail_l)
-        .union(rail_r)
-        .union(tri_fill)
-        .union(left_link)
-        .union(trrs_hood)
-    ).val()
+    edited = cq.Workplane(obj=top_left).union(rail_l).union(rail_r).union(tri_fill).val()
     if is_right:
         edited = cq.Workplane(obj=edited).mirror("YZ", basePointVector=(0.0, 0.0, 0.0)).val()
     return edited
 
 
 def build_mcu_cover(is_right: bool) -> cq.Shape:
-    """Factory-matched curved visor cover hugging top.step's exact MCU bay.
+    """UNIFIED factory-matched curved visor covering BOTH MCU bay AND TRRS jack + ResetSW!
 
-    Footprint matches the straight bay opening (X=[168.12, 188.18], Y=[-96.5, -53.8])
-    with R=2.0 mm corners so it looks molded from the same case, NOT an oval/egg.
-    Dynamic curvature lives in the TOP profile: a smooth sweeping arch rising from
-    Z=10.30 at the front (-Y, thumb side) to Z=11.90 at the rear (+Y, USB-C end),
-    echoing the R2 -> R1 -> R0 wave of KLP Lame keycaps right beside it!
+    One continuous seamless sweep from rear (Y=-53.8, USB-C Z=11.90) down to front
+    (Y=-104.8, TRRS end Z=8.80, ceiling Z=7.55 > MJ-4PP-9 Z=6.40):
+      - Rear (+Y=-53.8): precision Type-C pill cutout (9.80 x 4.00 mm, center Z=9.00)
+      - Right flank (+X=188.95, Y=-99.83): precision Ø6.8 mm TRRS 3.5 mm barrel arch
+      - Roof: true through-hole stencil "9 / bar / SWEEP" with bridges (solids=1!)
+      - Snap-off access to SuperMini, PowerPro 401230, ResetSW, AND MJ-4PP-9 jack!
     """
     cx = 178.15
-    y_front = -95.5
+    y_front = -104.8
     y_rear = -53.8
-    cy = 0.5 * (y_front + y_rear)  # -74.65
-    outer_w = 21.6                 # X=[167.35, 188.95], hugs 20.06 mm bay cleanly
-    outer_l = y_rear - y_front     # 41.7 mm
+    cy = 0.5 * (y_front + y_rear)  # -79.30
+    outer_w = 21.6                 # X=[167.35, 188.95], hugs straight bay flank cleanly
+    outer_l = y_rear - y_front     # 51.0 mm unified cover length!
     z_base = 3.80
     wall = 1.25
 
-    # 1. Exact case-matched planform block (tall enough for arc-sculpting cut)
+    # 1. Exact case-matched planform block (tall enough for continuous spline sweep)
     block = (
         cq.Workplane("XY")
         .workplane(offset=z_base)
@@ -474,12 +418,14 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
         .fillet(2.0)
     )
 
-    # 2. Smooth sweeping side-profile directly in YZ (local x=Y, y=Z, extrude along +X!)
+    # 2. One continuous sweeping side profile in YZ:
+    #    Rear USB-C (Y=-53.8, Z=11.90) -> mid (Y=-74.5, Z=11.45) -> MCU front (-93.5, Z=10.35) -> TRRS nose (-104.8, Z=8.70)
     roof_pts = [
         (y_front - 0.5, z_base - 0.5),
-        (y_front - 0.5, 9.60),
-        (y_front + 0.8, 10.22),
-        (-86.0, 10.88),
+        (y_front - 0.5, 8.20),
+        (y_front + 0.8, 8.85),
+        (-95.0, 10.20),
+        (-84.5, 10.95),
         (-74.5, 11.45),
         (-63.0, 11.82),
         (y_rear + 0.5, 11.90),
@@ -490,17 +436,16 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
         .workplane(offset=cx - outer_w)
         .moveTo(roof_pts[0][0], roof_pts[0][1])
         .lineTo(roof_pts[1][0], roof_pts[1][1])
-        .spline(roof_pts[2:7], includeCurrent=True)
-        .lineTo(roof_pts[7][0], roof_pts[7][1])
+        .spline(roof_pts[2:8], includeCurrent=True)
+        .lineTo(roof_pts[8][0], roof_pts[8][1])
         .close()
         .extrude(outer_w * 2.0)
     )
 
     outer = block.intersect(profile_solid)
-    # Crisp smooth crown fillet along the top visor edges
     outer = outer.edges(">Z").fillet(1.4)
 
-    # 3. Matching hollow interior following the exact same roof slope (min roof >= 1.25 mm!)
+    # 3. Matching hollow interior following the exact same continuous roof curve (ceiling >= 7.55 over MJ-4PP-9!)
     inner_block = (
         cq.Workplane("XY")
         .workplane(offset=z_base - 0.5)
@@ -518,8 +463,8 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
         .workplane(offset=cx - outer_w)
         .moveTo(in_pts[0][0], in_pts[0][1])
         .lineTo(in_pts[1][0], in_pts[1][1])
-        .spline(in_pts[2:7], includeCurrent=True)
-        .lineTo(in_pts[7][0], in_pts[7][1])
+        .spline(in_pts[2:8], includeCurrent=True)
+        .lineTo(in_pts[8][0], in_pts[8][1])
         .close()
         .extrude(outer_w * 2.0)
     )
@@ -527,12 +472,12 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
 
     cover = outer.cut(inner)
 
-    # 4. Monolithic underside collar + tapered snap skirt (fuses into solids=1, fits X=[168.12, 188.18])
+    # 4. Monolithic underside collar + tapered snap skirt (stays inside MCU bay Y=[-92..-58], clears MJ-4PP-9!)
     collar_outer = (
         cq.Workplane("XY")
         .workplane(offset=z_base)
         .center(cx, -75.0)
-        .rect(20.1, 34.0)
+        .rect(20.1, 33.4)
         .extrude(1.0)
         .edges("|Z")
         .fillet(0.9)
@@ -541,14 +486,14 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
         cq.Workplane("XY")
         .workplane(offset=z_base - 0.1)
         .center(cx, -75.0)
-        .rect(17.6, 34.4)
+        .rect(17.6, 33.8)
         .extrude(1.2)
     )
     lip_outer = (
         cq.Workplane("XY")
         .workplane(offset=z_base - 1.3)
         .center(cx, -75.0)
-        .rect(19.56, 33.6)
+        .rect(19.56, 33.0)
         .extrude(1.5)
         .edges("|Z")
         .fillet(0.8)
@@ -557,25 +502,32 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
         cq.Workplane("XY")
         .workplane(offset=z_base - 1.5)
         .center(cx, -75.0)
-        .rect(17.6, 34.2)
+        .rect(17.6, 33.6)
         .extrude(1.9)
     )
     cover = cover.union(collar_outer.cut(collar_inner)).union(lip_outer.cut(lip_inner))
 
-    # 5. Precision closed USB-C stadium/pill cutout (9.80 x 4.00 mm, R=1.95 mm)
-    #    Centered at (X=cx, Z=9.00) -> matches SuperMini nRF52840 above PowerPro 401230 (4 mm LiPo):
-    #    PCB top 1.40 + 4.00 LiPo + 0.40 gap + 1.60 MCU PCB = 7.40; USB-C shell 7.40..10.56 (center 8.98).
-    usbc_w = 9.80
-    usbc_h = 4.00
-    usbc_zc = 9.00
+    # 5a. Precision closed USB-C stadium/pill cutout (9.80 x 4.00 mm) at rear (+Y=-53.8, Z=9.00)
     usbc_cut = (
         cq.Workplane("XZ")
-        .workplane(offset=-(y_rear - 3.5))  # XZ normal is -Y -> start inside at Y=-57.3, extrude toward +Y past -53.8
-        .center(cx, usbc_zc)
-        .slot2D(usbc_w, usbc_h)
+        .workplane(offset=-(y_rear - 3.5))
+        .center(cx, 9.00)
+        .slot2D(9.80, 4.00)
         .extrude(-6.0)
     )
     cover = cover.cut(usbc_cut)
+
+    # 5b. Precision TRRS 3.5 mm jack side cutout on +X right flank (clears full 6.0x5.0 mm MJ-4PP-9 body!)
+    trrs_side_cut = (
+        cq.Workplane("YZ")
+        .workplane(offset=185.0)
+        .center(-99.83, 4.30)
+        .rect(6.8, 5.4)
+        .extrude(6.0)
+        .edges("|X and >Z")
+        .fillet(1.4)
+    )
+    cover = cover.cut(trrs_side_cut)
 
     # Clear subtle top.step guide rails
     for nx in (166.75, 189.55):
@@ -595,7 +547,6 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
         txt_cx = -cx
 
     # 6. TRUE THROUGH-HOLE STENCIL CUTOUT ("9" / thin bar / "SWEEP") straight through the curved visor!
-    #    Adds a crisp 0.95 mm stencil bridge inside digit "9" so its center island stays attached (solids=1).
     tilt_deg = 2.5
     def _place_cut(shp: cq.Shape, y_pos: float, z_surf: float) -> cq.Shape:
         return (
@@ -604,13 +555,11 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
         )
 
     m9 = cq.Workplane("XY").text("9", fontsize=11.0, distance=4.0, font="Arial", kind="bold", halign="center", valign="center").val()
-    # Clean horizontal stencil bridge linking the inner island of "9" outward so it stays solids=1!
     bridge_9 = cq.Workplane("XY").center(0.0, 1.35).rect(1.05, 8.0).extrude(5.0).val().translate((0.0, 0.0, -0.5))
     m9_stencil = m9.cut(bridge_9)
 
     mbar = cq.Workplane("XY").rect(7.6, 0.75).extrude(4.0).val()
     mswp = cq.Workplane("XY").text("SWEEP", fontsize=3.1, distance=4.0, font="Arial", kind="bold", halign="center", valign="center").val()
-    # Stencil bridge linking the inner island of "P" so zero loose pieces fall out (solids=1)!
     bridge_p = cq.Workplane("XY").center(4.60, 0.43).rect(2.2, 0.55).extrude(5.0).val().translate((0.0, 0.0, -0.5))
     mswp_stencil = mswp.cut(bridge_p)
 
