@@ -8,9 +8,10 @@ Ditempel di bawah [cad/chocofi/bottom.stl](file:///Users/mac/Developer/OpenSourc
 
 | File STL | Qty | Ukuran (mm) | Fungsi |
 | :--- | :--- | :--- | :--- |
-| `naen_kickstand_bracket.stl` | `2 pcs` | `56.0 x 16.0 x 8.2` | Dudukan engsel 2-slot + stopper `90°` + lubang as `2.36 mm` |
-| `naen_kickstand_leg_L1_15mm.stl` | `2 pcs` | `21.2 x 18.2 x 4.0` | **Level 1 (`15 mm`):** `~8°` tenting *(sisi dalam)* atau `~10°` tilt *(sisi belakang)* |
-| `naen_kickstand_leg_L2_25mm.stl` | `2 pcs` | `21.2 x 28.2 x 4.0` | **Level 2 (`25 mm`):** `~13°` tenting *(sisi dalam)* atau `~17°` tilt *(sisi belakang)* |
+| `naen_kickstand_bracket.stl` | `2 pcs` | `56.0 x 16.0 x 8.2` | Dudukan engsel 2-slot + bevel + detent + stopper `90°` + lubang as `2.36 mm` |
+| `naen_kickstand_leg_L1_15mm.stl` | `2 pcs` | `21.2 x 17.8 x 4.9` | **Level 1 (`15 mm`):** grip ridges + pull lip (`~8°` tent / `~10°` tilt) |
+| `naen_kickstand_leg_L2_25mm.stl` | `2 pcs` | `21.2 x 27.8 x 4.9` | **Level 2 (`25 mm`):** grip ridges + pull lip (`~13°` tent / `~17°` tilt) |
+| `naen_kickstand_assembled_preview.stl` | *Preview saja* | `56.0 x 19.8 x 30.1` | Jangan dicetak — khusus preview di `/cad` (`L1` terlipat + `L2` terbuka `90°`) |
 
 ## Jaminan Geometri & Perakitan
 - **Watertight 2-manifold:** `bad_edges = 0` di semua 3 file STL.
