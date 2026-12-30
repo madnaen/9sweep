@@ -341,23 +341,24 @@ def build_bottom(base_left: cq.Shape, is_right: bool) -> cq.Shape:
 
 def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
     """Edit top.step directly while preserving ALL 18 switch cutouts (13.9x13.9 mm)."""
+    # Subtle micro registration ribs framing the sleek 21.2 mm wide MCU hood (X=[167.55, 188.75])
     rail_l = (
         cq.Workplane("XY")
         .workplane(offset=3.75)
-        .center(167.45, -75.0)
-        .rect(1.3, 18.0)
-        .extrude(0.65)
+        .center(167.05, -75.0)
+        .rect(0.95, 16.0)
+        .extrude(0.55)
         .edges("|Z")
-        .fillet(0.35)
+        .fillet(0.3)
     )
     rail_r = (
         cq.Workplane("XY")
         .workplane(offset=3.75)
-        .center(189.0, -75.0)
-        .rect(1.3, 18.0)
-        .extrude(0.65)
+        .center(189.25, -75.0)
+        .rect(0.95, 16.0)
+        .extrude(0.55)
         .edges("|Z")
-        .fillet(0.35)
+        .fillet(0.3)
     )
     edited = cq.Workplane(obj=top_left).union(rail_l).union(rail_r).val()
     if is_right:
@@ -366,15 +367,22 @@ def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
 
 
 def build_mcu_cover(is_right: bool) -> cq.Shape:
-    """Sleek monolithic protective bridge cover over the open Chocofi MCU bay."""
+    """Minimalist low-profile sculpted hood for the Chocofi MCU bay.
+
+    Height math (verified against real hardware stack from PCB top Z=1.40):
+      PowerPro 401230 (4.0 mm) + clearance (0.4 mm) + SuperMini PCB (1.6 mm) + USB-C (3.2 mm)
+      = 9.2 mm above PCB (Z=10.60, 6.80 mm above top deck Z=3.80).
+      With 1.2 mm roof wall -> outer height 8.00 mm above deck (Z=11.80, BELOW keycaps ~12.6 mm!).
+    """
     cx = 178.15
     cy = -74.9
-    outer_w = 22.8
-    outer_h = 42.4
+    outer_w = 21.2   # tight clean fit over 20.06 mm MCU bay opening (was chunky 22.8 mm)
+    outer_h = 41.2   # Y=[-95.5, -54.3]
     z_base = 3.80
-    cover_h = 9.20
-    wall = 1.65
+    cover_h = 8.00   # 1.2 mm lower than old 9.2 mm brick; sits BELOW Choc keycaps!
+    wall = 1.20
 
+    # Sleek low-profile hood with smooth rounded crown (fillet >Z softens the shoebox look)
     outer = (
         cq.Workplane("XY")
         .workplane(offset=z_base)
@@ -382,10 +390,11 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
         .rect(outer_w, outer_h)
         .extrude(cover_h)
         .edges("|Z")
-        .fillet(2.0)
+        .fillet(1.8)
         .edges(">Z")
-        .chamfer(1.2)
+        .fillet(1.6)
     )
+
     inner = (
         cq.Workplane("XY")
         .workplane(offset=z_base - 0.5)
@@ -393,97 +402,84 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
         .rect(outer_w - 2.0 * wall, outer_h - 2.0 * wall)
         .extrude(cover_h - wall + 0.5)
         .edges("|Z")
-        .fillet(1.0)
+        .fillet(0.9)
     )
     cover = outer.cut(inner)
 
+    # Monolithic underside collar + tapered snap skirt (fuses into solids=1)
     collar_outer = (
         cq.Workplane("XY")
         .workplane(offset=z_base)
         .center(cx, -75.0)
-        .rect(20.6, 34.4)
-        .extrude(1.0)
+        .rect(20.1, 34.0)
+        .extrude(0.9)
         .edges("|Z")
-        .fillet(0.9)
+        .fillet(0.8)
     )
     collar_inner = (
         cq.Workplane("XY")
         .workplane(offset=z_base - 0.1)
         .center(cx, -75.0)
-        .rect(17.2, 34.8)
-        .extrude(1.2)
+        .rect(17.5, 34.4)
+        .extrude(1.1)
     )
     lip_outer = (
         cq.Workplane("XY")
-        .workplane(offset=z_base - 1.4)
+        .workplane(offset=z_base - 1.3)
         .center(cx, -75.0)
-        .rect(19.56, 34.0)
-        .extrude(1.6)
+        .rect(19.56, 33.6)
+        .extrude(1.5)
         .edges("|Z")
         .fillet(0.8)
     )
     lip_inner = (
         cq.Workplane("XY")
-        .workplane(offset=z_base - 1.6)
+        .workplane(offset=z_base - 1.5)
         .center(cx, -75.0)
-        .rect(17.2, 34.6)
-        .extrude(2.0)
+        .rect(17.5, 34.2)
+        .extrude(1.9)
     )
     cover = cover.union(collar_outer.cut(collar_inner)).union(lip_outer.cut(lip_inner))
 
+    # Full clean wide arch opening for USB-C plug at +Y end
     usbc_cut = (
         cq.Workplane("XY")
         .workplane(offset=z_base - 0.5)
-        .center(cx, cy + outer_h * 0.5 - 1.0)
-        .rect(13.2, 5.0)
-        .extrude(7.6)
+        .center(cx, cy + outer_h * 0.5 - 0.8)
+        .rect(13.6, 5.0)
+        .extrude(6.8)
         .edges("|Y and >Z")
-        .fillet(2.0)
+        .fillet(2.2)
     )
     cover = cover.cut(usbc_cut)
 
-    for nx in (167.45, 189.0):
+    # Clear subtle top.step guide rails
+    for nx in (167.05, 189.25):
         slot = (
             cq.Workplane("XY")
             .workplane(offset=z_base - 0.1)
             .center(nx, -75.0)
-            .rect(2.0, 18.6)
-            .extrude(0.95)
+            .rect(1.6, 16.6)
+            .extrude(0.85)
         )
         cover = cover.cut(slot)
 
-    for vy in (-82.5, -86.2, -89.9):
-        for side in (-1.0, 1.0):
-            slit = (
-                cq.Workplane("XY")
-                .workplane(offset=z_base + cover_h - wall - 0.4)
-                .center(cx + side * 3.1, vy)
-                .rect(5.4, 1.25)
-                .rotate((cx + side * 3.1, vy, 0), (cx + side * 3.1, vy, 1), side * -28.0)
-                .extrude(wall + 1.0)
-            )
-            cover = cover.cut(slit)
+    # Two minimal clean parallel status/BLE hairline slots (no bulky text or noisy diagonals)
+    for sy in (-86.0, -89.4):
+        slot_top = (
+            cq.Workplane("XY")
+            .workplane(offset=z_base + cover_h - wall - 0.4)
+            .center(cx, sy)
+            .rect(11.6, 1.05)
+            .extrude(wall + 1.0)
+            .edges("|Z")
+            .fillet(0.45)
+        )
+        cover = cover.cut(slot_top)
 
     cover_shape = cover.val()
-    txt_cx = cx
     if is_right:
         cover_shape = cq.Workplane(obj=cover_shape).mirror("YZ", basePointVector=(0.0, 0.0, 0.0)).val()
-        txt_cx = -cx
-
-    badge = (
-        cq.Workplane("XY")
-        .workplane(offset=z_base + cover_h - 0.48)
-        .center(txt_cx, -65.5)
-        .text("NAEN", fontsize=4.2, distance=0.8, font="Arial", kind="bold", halign="center", valign="center")
-    ).val()
-    cover_shape = cover_shape.cut(badge)
-    badge_sub = (
-        cq.Workplane("XY")
-        .workplane(offset=z_base + cover_h - 0.42)
-        .center(txt_cx, -71.0)
-        .text("SWEEP", fontsize=2.9, distance=0.8, font="Arial", halign="center", valign="center")
-    ).val()
-    cover_shape = cover_shape.cut(badge_sub)
     return cover_shape
 
 
