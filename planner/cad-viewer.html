@@ -42,6 +42,14 @@
   .swatch-row { display: flex; flex-wrap: wrap; gap: 7px; }
   .swatch { width: 24px; height: 24px; border-radius: 5px; border: 2px solid var(--border-strong); cursor: pointer; padding: 0; }
   .swatch[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+  .finish-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .finish-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink-muted);
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600; padding: 6px 4px;
+    border-radius: 5px; cursor: pointer;
+  }
+  .finish-btn:hover { color: var(--ink); border-color: var(--border-strong); }
+  .finish-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 
   .stats {
     border: 1px solid var(--border); background: var(--surface); border-radius: 8px;
@@ -123,6 +131,15 @@
     </div>
 
     <div>
+      <p class="group-label">Finish Permukaan</p>
+      <div class="finish-row" role="group" aria-label="Finish permukaan material">
+        <button type="button" class="finish-btn" data-finish="matte" aria-pressed="false">Doff</button>
+        <button type="button" class="finish-btn" data-finish="satin" aria-pressed="true">Satin</button>
+        <button type="button" class="finish-btn" data-finish="metal" aria-pressed="false">Metal</button>
+      </div>
+    </div>
+
+    <div>
       <p class="group-label">Ukuran &amp; Volume Nyata</p>
       <div class="stats">
         <div class="stat-row"><span>Segitiga</span><strong id="stTris">-</strong></div>
@@ -162,17 +179,17 @@
 <script>
 (() => {
   const FILES = [
-    { key: "9sweep_assembly_open_L2_LEFT.stl", group: "case", label: "Preview: Kaki L2 Terbuka (7.8 deg)", sub: "Micro 8.9 mm lift | Keychron/NuPhy style", col: "#64748b", isCase: true },
-    { key: "9sweep_assembly_open_L1_LEFT.stl", group: "case", label: "Preview: Kaki L1 Terbuka (4.0 deg)", sub: "Micro 4.5 mm lift | 98 deg self-lock", col: "#64748b", isCase: true },
-    { key: "9sweep_assembly_closed_LEFT.stl", group: "case", label: "Preview: Kaki Terlipat (0 deg)", sub: "Rata flush | +2.2 mm micro tipis", col: "#2a2b2e", isCase: true },
-    { key: "9sweep_bottom_LEFT.stl", group: "case", label: "Bottom LEFT (Edited)", sub: "x1 | Engsel micro + deboss 9sweep & URL", col: "#2a2b2e", isCase: true },
-    { key: "9sweep_bottom_RIGHT.stl", group: "case", label: "Bottom RIGHT (Edited)", sub: "x1 | 9sweep + github.com/madnaen/9sweep", col: "#2a2b2e", isCase: true },
-    { key: "9sweep_top_LEFT.stl", group: "case", label: "Top LEFT (Edited)", sub: "x1 | TRRS & celah depan tertutup flush", col: "#2a2b2e", isCase: true },
-    { key: "9sweep_top_RIGHT.stl", group: "case", label: "Top RIGHT (Edited)", sub: "x1 | TRRS & celah depan tertutup + rail", col: "#2a2b2e", isCase: true },
-    { key: "9sweep_foot_L1_short.stl", group: "case", label: "Kaki Lipat L1 Pendek", sub: "x4 | 4.6x6.4x1.8 mm | 4.0 deg", col: "#e85d1a", isCase: true },
-    { key: "9sweep_foot_L2_tall.stl", group: "case", label: "Kaki Lipat L2 Tinggi (U-frame)", sub: "x4 | 9.4x10.9x1.8 mm | 7.8 deg", col: "#e85d1a", isCase: true },
-    { key: "9sweep_mcu_cover_LEFT.stl", group: "case", label: "MCU Cover LEFT", sub: "x1 | Visor lengkung pas bay | deboss 9 / SWEEP", col: "#e85d1a", isCase: true },
-    { key: "9sweep_mcu_cover_RIGHT.stl", group: "case", label: "MCU Cover RIGHT", sub: "x1 | Visor lengkung | 9 / SWEEP non-mirror", col: "#e85d1a", isCase: true },
+    { key: "9sweep_assembly_open_L2_LEFT.stl", group: "case", label: "Preview: Kaki L2 Terbuka (7.8 deg)", sub: "Engsel FDM aman | 8.9 mm lift", col: "#8b95a5", isCase: true },
+    { key: "9sweep_assembly_open_L1_LEFT.stl", group: "case", label: "Preview: Kaki L1 Terbuka (3.9 deg)", sub: "Engsel FDM aman | 4.3 mm lift", col: "#8b95a5", isCase: true },
+    { key: "9sweep_assembly_closed_LEFT.stl", group: "case", label: "Preview: Kaki Terlipat (0 deg)", sub: "Rata flush | +3.0 mm FDM aman", col: "#8b95a5", isCase: true },
+    { key: "9sweep_bottom_LEFT.stl", group: "case", label: "Bottom LEFT (Edited)", sub: "x1 | Engsel 2.0 mm + URL tajam", col: "#8b95a5", isCase: true },
+    { key: "9sweep_bottom_RIGHT.stl", group: "case", label: "Bottom RIGHT (Edited)", sub: "x1 | 9sweep + github.com/madnaen/9sweep", col: "#8b95a5", isCase: true },
+    { key: "9sweep_top_LEFT.stl", group: "case", label: "Top LEFT (Edited)", sub: "x1 | TRRS tertutup + aman ResetSW", col: "#8b95a5", isCase: true },
+    { key: "9sweep_top_RIGHT.stl", group: "case", label: "Top RIGHT (Edited)", sub: "x1 | TRRS tertutup + aman ResetSW", col: "#8b95a5", isCase: true },
+    { key: "9sweep_foot_L1_short.stl", group: "case", label: "Kaki Lipat L1 Pendek", sub: "x4 | 4.6x7.1x2.6 mm | pin 1.75 mm", col: "#e85d1a", isCase: true },
+    { key: "9sweep_foot_L2_tall.stl", group: "case", label: "Kaki Lipat L2 Tinggi (U-frame)", sub: "x4 | 10.0x11.7x2.6 mm | pin 1.75 mm", col: "#e85d1a", isCase: true },
+    { key: "9sweep_mcu_cover_LEFT.stl", group: "case", label: "MCU Cover LEFT", sub: "x1 | Visor | USB-C lega Z=11.0 mm", col: "#e85d1a", isCase: true },
+    { key: "9sweep_mcu_cover_RIGHT.stl", group: "case", label: "MCU Cover RIGHT", sub: "x1 | Visor | 9 / SWEEP non-mirror", col: "#e85d1a", isCase: true },
     { key: "06_Thumb_Main_Chevron_x2.stl", group: "custom", label: "06_Thumb_Main_Chevron", sub: "x2 | SPC/BSPC + chevron deboss", col: "#e85d1a" },
     { key: "03_R1_Homing_FJ_x2.stl", group: "custom", label: "03_R1_Homing_FJ", sub: "x2 | F & J + titik taktil", col: "#e85d1a" },
     { key: "05_Thumb_Outer_x4.stl", group: "custom", label: "05_Thumb_Outer", sub: "x4 | Thumb roll + dash deboss", col: "#e85d1a" },
@@ -186,13 +203,21 @@
   ];
 
   const SWATCHES = [
+    { name: "Titanium", hex: "#8b95a5" },
     { name: "Ivory ABS", hex: "#f0ece3" },
+    { name: "Bone", hex: "#d6ccb8" },
     { name: "Vermilion", hex: "#e85d1a" },
-    { name: "Obsidian", hex: "#2a2b2e" },
-    { name: "Slate", hex: "#64748b" },
+    { name: "Cobalt", hex: "#4f7cac" },
     { name: "Sage", hex: "#7d9b85" },
-    { name: "Bone", hex: "#d6ccb8" }
+    { name: "Slate", hex: "#596370" },
+    { name: "Obsidian", hex: "#2a2b2e" }
   ];
+
+  const FINISHES = {
+    matte: { amb: 0.30, diff: 0.72, spec: 0.05, shin: 10.0, rim: 0.08, metal: 0.0 },
+    satin: { amb: 0.24, diff: 0.62, spec: 0.28, shin: 28.0, rim: 0.14, metal: 0.0 },
+    metal: { amb: 0.14, diff: 0.38, spec: 0.78, shin: 56.0, rim: 0.32, metal: 1.0 }
+  };
 
   const CHAT_RESIN = `Halo kak, mau cetak 6 file STL keycaps Choc v1 (9sweep-lame v1, total 40 pcs):
 - 01_R0_TopRow_x12.stl : 12 pcs (warna utama)
@@ -216,8 +241,8 @@ Boleh bantu screenshot estimasi total ml di Chitubox dan biayanya ya kak? Terima
 - 9sweep_mcu_cover_LEFT.stl : 1 pcs (aksen/utama)
 - 9sweep_mcu_cover_RIGHT.stl : 1 pcs (aksen/utama)
 
-Total estimasi ~45 gram. Spek: PETG, layer height 0.12-0.16 mm (supaya engsel micro 1.12 mm rapi), 3-4 walls, infill 20%.
-Dimensi cutout switch (13.9x13.9 mm) dan lubang pin engsel (1.12 mm) mohon tidak diubah/diskalakan.
+Total estimasi ~46 gram. Spek: PETG, layer height 0.16 mm (supaya engsel 2.0 mm rapi), 3-4 walls, infill 20%.
+Dimensi cutout switch (13.9x13.9 mm) dan lubang pin engsel (2.0 mm) mohon tidak diubah/diskalakan.
 Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
 
   let toastTimer = null;
@@ -236,12 +261,21 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
   if (!gl) { document.getElementById("hudStatus").textContent = "WebGL tidak didukung browser ini."; return; }
 
   const vsSrc = `attribute vec3 aPos; attribute vec3 aNorm; uniform mat4 uVP; varying vec3 vN; varying vec3 vP; void main(){ gl_Position = uVP * vec4(aPos,1.0); vN=aNorm; vP=aPos; }`;
-  const fsSrc = `precision mediump float; varying vec3 vN; varying vec3 vP; uniform vec3 uEye; uniform vec3 uColor;
+  const fsSrc = `precision mediump float; varying vec3 vN; varying vec3 vP;
+    uniform vec3 uEye; uniform vec3 uColor;
+    uniform float uAmb; uniform float uDiff; uniform float uSpec; uniform float uShin; uniform float uRim; uniform float uMetal;
     void main(){ vec3 N=normalize(vN); vec3 V=normalize(uEye-vP); if(dot(N,V)<0.0) N=-N;
-      vec3 L1=normalize(vec3(0.55,0.72,0.85)); vec3 L2=normalize(vec3(-0.70,-0.45,0.45)); vec3 L3=normalize(vec3(0.0,0.15,-0.95));
+      vec3 L1=normalize(vec3(0.55,0.72,0.85)); vec3 L2=normalize(vec3(-0.75,-0.35,0.52)); vec3 L3=normalize(vec3(0.10,-0.25,-0.92));
       float d1=max(dot(N,L1),0.0), d2=max(dot(N,L2),0.0), d3=max(dot(N,L3),0.0);
-      float spec=pow(max(dot(N,normalize(L1+V)),0.0),32.0)*0.22; float rim=pow(1.0-max(dot(N,V),0.0),3.0)*0.10;
-      gl_FragColor=vec4(clamp(uColor*(0.28+0.56*d1+0.26*d2+0.16*d3)+vec3(spec+rim),0.0,1.0),1.0); }`;
+      float ndv=max(dot(N,V),0.0);
+      float hemi = 0.85 + 0.15 * N.z;
+      vec3 baseCol = uColor * (uAmb * hemi + uDiff * (0.68*d1 + 0.28*d2 + 0.18*d3));
+      float s1=pow(max(dot(N,normalize(L1+V)),0.0),uShin)*uSpec;
+      float s2=pow(max(dot(N,normalize(L2+V)),0.0),uShin*0.65)*(uSpec*0.48);
+      vec3 specTint = mix(vec3(1.0), mix(vec3(1.0), uColor*1.25, 0.72), uMetal);
+      float fres = pow(1.0 - ndv, mix(3.2, 2.2, uMetal)) * uRim;
+      vec3 finalCol = baseCol + specTint * (s1 + s2 + fres);
+      gl_FragColor = vec4(clamp(finalCol, 0.0, 1.0), 1.0); }`;
   const compile = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); return sh; };
   const prog = gl.createProgram(); gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc)); gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc)); gl.linkProgram(prog);
   gl.useProgram(prog); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
@@ -250,6 +284,8 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
   gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 24, 0);
   gl.enableVertexAttribArray(aNorm); gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, 24, 12);
   const uVP = gl.getUniformLocation(prog, "uVP"), uEye = gl.getUniformLocation(prog, "uEye"), uColor = gl.getUniformLocation(prog, "uColor");
+  const uAmb = gl.getUniformLocation(prog, "uAmb"), uDiff = gl.getUniformLocation(prog, "uDiff"), uSpec = gl.getUniformLocation(prog, "uSpec");
+  const uShin = gl.getUniformLocation(prog, "uShin"), uRim = gl.getUniformLocation(prog, "uRim"), uMetal = gl.getUniformLocation(prog, "uMetal");
 
   const norm3 = (v) => { const l = Math.hypot(v[0],v[1],v[2]) || 1; return [v[0]/l,v[1]/l,v[2]/l]; };
   const sub3 = (a,b) => [a[0]-b[0],a[1]-b[1],a[2]-b[2]];
@@ -260,7 +296,7 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
   const mul = (a,b) => { const o=new Float32Array(16); for(let c=0;c<4;c++) for(let r=0;r<4;r++) o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3]; return o; };
   const hex01 = (h) => { const n = parseInt(h.replace("#",""), 16); return [((n>>16)&255)/255, ((n>>8)&255)/255, (n&255)/255]; };
 
-  let vertCount = 0, radius = 10, activeColor = "#e85d1a", activeKey = FILES[0].key, theme = "dark";
+  let vertCount = 0, radius = 10, activeColor = "#8b95a5", activeFinish = "satin", activeKey = FILES[0].key, theme = "dark";
   const cache = new Map();
   const cam = { yaw: 0.65, pitch: 0.55, zoom: 1.0, tyaw: 0.65, tpitch: 0.55, tzoom: 1.0 };
   let animId = null;
@@ -330,6 +366,9 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
     gl.uniformMatrix4fv(uVP, false, mul(persp(36*Math.PI/180, canvas.width/canvas.height, radius*0.05, radius*30), lookAt(eye,[0,0,0],up)));
     gl.uniform3f(uEye, eye[0], eye[1], eye[2]);
     const rgb = hex01(activeColor); gl.uniform3f(uColor, rgb[0], rgb[1], rgb[2]);
+    const fin = FINISHES[activeFinish] || FINISHES.satin;
+    gl.uniform1f(uAmb, fin.amb); gl.uniform1f(uDiff, fin.diff); gl.uniform1f(uSpec, fin.spec);
+    gl.uniform1f(uShin, fin.shin); gl.uniform1f(uRim, fin.rim); gl.uniform1f(uMetal, fin.metal);
     gl.drawArrays(gl.TRIANGLES, 0, vertCount);
   }
   function stepAnim() {
@@ -351,8 +390,14 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
     });
   }
 
+  document.querySelectorAll(".finish-btn").forEach((b)=>b.addEventListener("click",()=>{
+    activeFinish = b.dataset.finish;
+    document.querySelectorAll(".finish-btn").forEach((x)=>x.setAttribute("aria-pressed", String(x===b)));
+    draw();
+  }));
+
   async function loadSTL(meta) {
-    activeKey = meta.key; activeColor = meta.col;
+    activeKey = meta.key;
     document.getElementById("downloadStlBtn").href = "/stl/" + encodeURIComponent(meta.key);
     renderFileLists(); renderSwatches();
     document.getElementById("hudTitle").textContent = meta.label;

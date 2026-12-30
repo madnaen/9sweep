@@ -40,7 +40,7 @@ node planner/server.mjs
 
 ## Regenerasi Case `9sweep-case-v2` (CadQuery B-Rep)
 
-Mengedit langsung `cad/chocofi/bottom.step` dan `top.step` tanpa merusak toleransi baut, lantai dalam, dan cutout switch `13.9x13.9 mm`. Menambahkan 2 engsel belakang micro arah depan-belakang (`13.0 x 14.0 x 2.2 mm`, jarak `68.0 mm`, kaki `L1: 3.96° / 4.45 mm` dan `L2: 7.81° / 8.90 mm`, pin kawat `0.9-1.0 mm`), puck stabilizer `Ø8.0 mm` dengan recess bumpon `Ø6.6 mm`, deboss `9sweep` + `github.com/madnaen/9sweep` di sisi bawah, penutup *flush* lubang jack TRRS dan celah depan *bay* MCU pada `top.step`, serta visor pelindung MCU pas *bay* dengan atap melengkung landai (`21.6 x 41.7 mm`, deboss cekung `9 / SWEEP`, muat `SuperMini nRF52840` + `401230`, `~44.7 g` total PETG):
+Mengedit langsung `cad/chocofi/bottom.step` dan `top.step` tanpa merusak toleransi baut, lantai dalam, dan cutout switch `13.9x13.9 mm`. Menambahkan 2 engsel belakang FDM-safe arah depan-belakang (`14.4 x 15.0 x 3.0 mm`, jarak `68.0 mm`, kaki `2.6 mm`, `L1: 3.86° / 4.34 mm` dan `L2: 7.80° / 8.90 mm`, lubang pin `Ø2.0 mm` untuk filamen PETG `1.75 mm` atau kawat `1.5 mm`), puck stabilizer `Ø8.0 mm` dengan recess bumpon `Ø6.6 mm`, deboss `9sweep` + `github.com/madnaen/9sweep` (`3.3 pt bold`) di sisi bawah, penutup *flush* lubang jack TRRS dan celah depan (aman dari `ResetSW`), serta visor pelindung MCU pas *bay* dengan bukaan USB-C lega (`14.0 mm`, sampai `Z=11.0 mm`, deboss cekung `9 / SWEEP`, `~45.3 g` total PETG):
 
 ```bash
 .venv-cad/bin/python cad/edit_chocofi_case.py

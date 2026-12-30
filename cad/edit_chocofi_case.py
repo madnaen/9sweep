@@ -39,34 +39,34 @@ OUT_DIR = ROOT / "cad" / "9sweep-case-v2"
 #   +Y is back/top edge (row R0 / USB-C), -Y is front/user edge (thumb cluster)
 #   floor top Z=-2.00 (1.00 mm thick)
 Z_BOT_OUTER = -3.00
-Z_SKIRT_BOT = -5.20  # +2.20 mm micro low-profile underside height
-SKIRT_H = Z_BOT_OUTER - Z_SKIRT_BOT  # 2.20 mm
+Z_SKIRT_BOT = -6.00  # +3.00 mm safe FDM height (0.4 mm nozzle proof!)
+SKIRT_H = Z_BOT_OUTER - Z_SKIRT_BOT  # 3.00 mm
 
-# --- Two micro back-edge corner hinge bays (front-to-back typing tilt!) ---
+# --- Two compact FDM-safe back-edge corner hinge bays (front-to-back typing tilt!) ---
 HINGE_XS = (104.0, 172.0)  # 68.0 mm wide stance left-to-right
 BAY_Y_MAX = -52.8          # clears Y_max=-52 at X=172 and Y_max=-48 at X=104
-BAY_Y_MIN = -66.8          # 14.0 mm compact total length front-to-back!
-BAY_W = 13.0               # micro outer width (X) per hinge
-POCKET_W = 10.0            # leaves crisp 1.5 mm cheek walls per side
+BAY_Y_MIN = -67.8          # 15.0 mm compact length front-to-back
+BAY_W = 14.4               # outer width (X) per hinge
+POCKET_W = 10.6            # leaves sturdy 1.9 mm cheek walls per side
 
-# Micro axle pin along X axis (fits Ø0.9-1.0 mm small paperclip / wire)
+# FDM-safe axle pin along X axis (fits 1.75 mm PETG filament scrap or 1.5 mm wire/nail!)
 PIN_Y = -55.0
-PIN_Z = -4.20
-PIN_BORE_HOUSING = 1.12
-PIN_BORE_LEG = 1.08
+PIN_Z = -4.60
+PIN_BORE_HOUSING = 2.00
+PIN_BORE_LEG = 1.92
 
-# Micro low-profile foot dimensions (symmetric, printed flat on bed along XY)
-LEG_THICK = 1.80       # Z span when folded: -5.10..-3.30 (0.10 mm clear above desk Z=-5.20)
-LEG_HUB_R = 0.90
+# Sturdy FDM-safe foot dimensions (symmetric, printed flat on bed along XY)
+LEG_THICK = 2.60       # Z span when folded: -5.90..-3.30 (0.10 mm clear above desk Z=-6.00)
+LEG_HUB_R = 1.30
 OPEN_ANGLE_DEG = 98.0  # splayed 8 deg past vertical (+Y/back) for self-locking under weight
 
-L1_LEN = 5.5           # ~3.9 deg low tilt (~4.45 mm lift, NuPhy/Logitech style)
-L1_W = 4.6             # tiny single blade inside L2 U-frame
+L1_LEN = 5.8           # ~3.9 deg low tilt (~4.34 mm lift, NuPhy/Logitech style)
+L1_W = 4.6             # single blade inside L2 U-frame
 
-L2_LEN = 10.0          # ~7.8 deg high tilt (~8.90 mm lift, Keychron K3 style)
-L2_OUTER_W = 9.4       # 0.30 mm clearance per side inside 10.0 mm pocket
-L2_INNER_W = 5.4       # 0.40 mm clearance per side around 4.6 mm L1 leg -> 2.0 mm slim arms
-L2_BAR_LEN = 2.6       # micro end footbar (leaves 1.9 mm gap to lift L1)
+L2_LEN = 10.4          # ~7.8 deg high tilt (~8.90 mm lift, Keychron K3 style)
+L2_OUTER_W = 10.0      # 0.30 mm clearance per side inside 10.6 mm pocket
+L2_INNER_W = 5.4       # 0.40 mm clearance per side around 4.6 mm L1 leg -> 2.3 mm sturdy arms
+L2_BAR_LEN = 2.8       # solid end footbar
 
 # Micro circular silicone bumpon pucks
 PUCK_R = 4.0
@@ -126,7 +126,7 @@ def make_single_back_bay(cx: float) -> cq.Shape:
 
     # Recessed fold-flat pocket (ceiling Z=-3.20 leaves 1.20 mm solid floor to PCB cavity)
     pocket_y_min = BAY_Y_MIN + 0.8
-    pocket_y_max = PIN_Y + 1.15
+    pocket_y_max = PIN_Y + 1.55
     pocket = (
         cq.Workplane("XY")
         .workplane(offset=Z_SKIRT_BOT - 0.4)
@@ -332,9 +332,9 @@ def build_bottom(base_left: cq.Shape, is_right: bool) -> cq.Shape:
     url_cut = (
         cq.Workplane("XY")
         .workplane(offset=Z_BOT_OUTER - 0.1)
-        .center(deboss_cx, deboss_cy - 6.4)
-        .text("github.com/madnaen/9sweep", fontsize=2.45, distance=0.48, font="Arial", halign="center", valign="center")
-    ).mirror("YZ", basePointVector=(deboss_cx, deboss_cy - 6.4, 0.0)).val()
+        .center(deboss_cx, deboss_cy - 6.8)
+        .text("github.com/madnaen/9sweep", fontsize=3.3, distance=0.50, font="Arial", kind="bold", halign="center", valign="center")
+    ).mirror("YZ", basePointVector=(deboss_cx, deboss_cy - 6.8, 0.0)).val()
     edited = edited.cut(url_cut)
 
     return edited
@@ -367,10 +367,10 @@ def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
         .fillet(0.3)
     )
 
-    # Flush wireless deck infill closing front MCU bay triangle (Y=-110..-94.5) + TRRS side cutout
+    # Flush wireless deck infill pulled back to Y=-96.5 to give ResetSW (179.5..186.0, -93.85) clean clearance!
     infill_pts = [
-        (168.1, -94.5),
-        (189.9, -94.5),
+        (168.1, -96.5),
+        (189.9, -96.5),
         (189.9, -110.2),
         (184.0, -110.2),
         (168.1, -101.2),
@@ -383,12 +383,12 @@ def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
         .extrude(2.20)
     )
 
-    # Flush outer wall plug for the TRRS jack cutout (matches top.step's exact outer chamfer Z=2.81..3.80)
+    # Flush outer wall plug for the TRRS jack cutout (clear of ResetSW at X<=186.0!)
     trrs_plug = (
         cq.Workplane("XY")
         .workplane(offset=1.50)
-        .center(189.55, -99.5)
-        .rect(2.38, 10.6)
+        .center(189.55, -99.8)
+        .rect(2.38, 10.0)
         .extrude(2.30)
         .edges(">X and >Z")
         .chamfer(0.90)
@@ -523,15 +523,15 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
     )
     cover = cover.union(collar_outer.cut(collar_inner)).union(lip_outer.cut(lip_inner))
 
-    # 5. Clean rounded USB-C plug arch opening flush at rear (+Y) face
+    # 5. Generous rounded USB-C plug arch opening flush at rear (+Y) face (Z=3.30..11.00, W=14.0 mm)
     usbc_cut = (
         cq.Workplane("XY")
         .workplane(offset=z_base - 0.5)
         .center(cx, y_rear - 0.5)
-        .rect(13.6, 5.2)
-        .extrude(6.9)
+        .rect(14.0, 5.4)
+        .extrude(7.7)
         .edges("|Y and >Z")
-        .fillet(2.2)
+        .fillet(2.4)
     )
     cover = cover.cut(usbc_cut)
 
