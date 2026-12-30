@@ -593,11 +593,20 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
     cover = cover.cut(trrs_side_cut)
 
     cover_shape = cover.val()
+    txt_cx = cx + 4.4  # top-right corner of the visor (+X, near +Y rear)
     if is_right:
         cover_shape = cq.Workplane(obj=cover_shape).mirror("YZ", basePointVector=(0.0, 0.0, 0.0)).val()
+        txt_cx = -cx + 4.4  # top-right corner on RIGHT half as well, non-mirrored readable "9"
 
-    # Pure Apple-style unbroken top surface: zero holes, zero grooves, zero text noise on top.
-    # All branding stays understated on the bottom shell ("9sweep" + "github.com/madnaen/9sweep").
+    # Tiny refined Apple-discreet raised (embossed) "9" badge in top-right corner of the unbroken visor.
+    # Starts 0.25 mm inside the roof (Z=11.84 at Y=-60.2) and rises +0.38 mm proud, fused into solids=1.
+    mark_9 = (
+        cq.Workplane("XY")
+        .workplane(offset=11.84 - 0.25)
+        .center(txt_cx, -60.2)
+        .text("9", fontsize=4.6, distance=0.63, font="Arial", kind="bold", halign="center", valign="center")
+    ).val()
+    cover_shape = cq.Workplane(obj=cover_shape).union(cq.Workplane(obj=mark_9)).val()
     return cover_shape
 
 
