@@ -224,59 +224,78 @@
 
 <script>
 (() => {
+  // 9sweep Vibe v1.0 (cross-hand holds, no-HRM, mod-morph :/;, 7 layers)
+  // Note: RIGHT indices follow mirrored X: 15=RT0(outer '-'), 16=RT1(main '9'), 17=RT2(inner '^')
   const LAYERS = [
     {
-      name: "BASE", desc: "QWERTY default. Baris atas jempol = tap, bawah = hold. F/J dan 6 jempol = aksen 9sweep-lame v1.",
+      name: "BASE", desc: "QWERTY Vibe (default hari ke-1). R1C4 = ':' (Shift ';'). Jempol: [-] [9] [^]. Nol Home Row Mods.",
       left: [["Q",""],["W",""],["E",""],["R",""],["T",""],["A",""],["S",""],["D",""],["F",""],["G",""],["Z",""],["X",""],["C",""],["V",""],["B",""],["ESC","SYM"],["SPC","NAV"],["TAB","SHFT"]],
-      right: [["Y",""],["U",""],["I",""],["O",""],["P",""],["H",""],["J",""],["K",""],["L",""],[";",""],["N",""],["M",""],[",",""],[".",""],["/",""],["ENT","NUM"],["BSPC","SHFT"],["DEL","FN"]]
+      right: [["Y",""],["U",""],["I",""],["O",""],["P",""],["H",""],["J",""],["K",""],["L",""],[":",";"],["N",""],["M",""],[",",""],[".",""],["/","?"],["DEL","FN"],["ENT","SHFT"],["BSPC","NUM"]]
     },
     {
-      name: "CLMK", desc: "Alternatif ergonomis Colemak-DH (diaktifkan lewat toggle di layer FN).",
+      name: "CLMK", desc: "Colemak-DH Vibe (toggle di FN). -16.9% effort & -85% SFB untuk kalimat ID + EN (lihat docs/09).",
       left: [["Q",""],["W",""],["F",""],["P",""],["B",""],["A",""],["R",""],["S",""],["T",""],["G",""],["Z",""],["X",""],["C",""],["D",""],["V",""],["ESC","SYM"],["SPC","NAV"],["TAB","SHFT"]],
-      right: [["J",""],["L",""],["U",""],["Y",""],[";",""],["M",""],["N",""],["E",""],["I",""],["O",""],["K",""],["H",""],[",",""],[".",""],["/",""],["ENT","NUM"],["BSPC","SHFT"],["DEL","FN"]]
+      right: [["J",""],["L",""],["U",""],["Y",""],[":",";"],["M",""],["N",""],["E",""],["I",""],["O",""],["K",""],["H",""],[",",""],[".",""],["/","?"],["DEL","FN"],["ENT","SHFT"],["BSPC","NUM"]]
     },
     {
-      name: "NAV", desc: "Aktif saat menahan jempol kiri tengah (SPC). Panah dan shortcut MacBook tanpa angkat tangan.",
+      name: "NAV", desc: "Tahan LT1 (9 kiri) -> panah inverted-T & edit di kanan, modifier Mac di kiri.",
       left: [["",""],["",""],["",""],["",""],["",""],["CMD",""],["OPT",""],["CTRL",""],["SHFT",""],["",""],["UNDO",""],["CUT",""],["COPY",""],["PSTE",""],["",""],["---",""],["HELD","NAV"],["---",""]],
-      right: [["PGUP",""],["HOME",""],["UP",""],["END",""],["INS",""],["PGDN",""],["LEFT",""],["DOWN",""],["RGHT",""],["DEL",""],["",""],["PREV",""],["PLAY",""],["NEXT",""],["",""],["ENT",""],["BSPC",""],["DEL",""]]
+      right: [["PGUP",""],["HOME",""],["UP",""],["END",""],["INS",""],["PGDN",""],["LEFT",""],["DOWN",""],["RGHT",""],["DEL",""],["",""],["PREV",""],["PLAY",""],["NEXT",""],["",""],["DEL",""],["S+ENT",""],["OBSPC",""]]
     },
     {
-      name: "NUM", desc: "Aktif saat menahan jempol kanan dalam (ENT). Numpad di tangan kanan.",
-      left: [["",""],["",""],["",""],["",""],["",""],["CMD",""],["OPT",""],["CTRL",""],["SHFT",""],["",""],["",""],["",""],["",""],["",""],["",""],["---",""],["SPC",""],["---",""]],
-      right: [["7",""],["8",""],["9",""],["+",""],["-",""],["4",""],["5",""],["6",""],["*",""],["/",""],["1",""],["2",""],["3",""],["=",""],[".",""],["HELD","NUM"],["0",""],["BSPC",""]]
+      name: "NUM", desc: "Tahan RT2 (^ kanan) -> numpad 0-9 di tangan KIRI (cross-hand hold, tidak pegal).",
+      left: [["+",""],["7",""],["8",""],["9",""],["-",""],["*",""],["4",""],["5",""],["6",""],["/",""],["=",""],["1",""],["2",""],["3",""],[".",""],[",",""],["0",""],["BSPC",""]],
+      right: [["",""],["",""],["",""],["",""],["",""],["",""],["SHFT",""],["CTRL",""],["OPT",""],["CMD",""],["",""],["",""],["",""],["",""],["",""],["---",""],["---",""],["HELD","NUM"]]
     },
     {
-      name: "SYM", desc: "Aktif saat menahan jempol kiri luar (ESC). Simbol coding tanpa menggerakkan pergelangan tangan.",
-      left: [["!",""],["@",""],["#",""],["$",""],["%",""],["~",""],["`",""],["'",""],['"',""],["\\",""],["",""],["",""],["",""],["",""],["",""],["HELD","SYM"],["---",""],["---",""]],
-      right: [["^",""],["&",""],["*",""],["(",""],[")",""],["_",""],["-",""],["{",""],["}",""],["|",""],["+",""],["=",""],["[",""],["]",""],["?",""],["<",""],[">",""],[":",""]]
+      name: "SYM", desc: "Tahan LT0 (- kiri) -> simbol technical prose (-, (), ', \") di baris utama KANAN.",
+      left: [["!",""],["@",""],["#",""],["$",""],["%",""],["",""],["",""],["",""],["",""],["",""],["",""],["",""],["",""],["",""],["",""],["HELD","SYM"],["---",""],["---",""]],
+      right: [["^",""],["&",""],["(",""],[")",""],["|",""],["_",""],["-",""],["'",""],['"',""],["`",""],["+",""],["=",""],["[",""],["]",""],["\\",""],["~",""],["}",""],["{",""]]
     },
     {
-      name: "FN", desc: "Aktif saat menahan jempol kanan luar (DEL). F1-F12, Bluetooth profile, dan toggle Colemak-DH.",
-      left: [["F1",""],["F2",""],["F3",""],["F4",""],["F5",""],["F6",""],["F7",""],["F8",""],["F9",""],["F10",""],["F11",""],["F12",""],["",""],["",""],["",""],["BT0",""],["BT1",""],["BTCL",""]],
-      right: [["BOOT",""],["",""],["VOL-",""],["VOL+",""],["MUTE",""],["TG","CLMK"],["",""],["BRI-",""],["BRI+",""],["",""],["",""],["",""],["",""],["",""],["",""],["---",""],["---",""],["HELD","FN"]]
+      name: "FN", desc: "Tahan RT0 (- kanan) -> F1-F12 & Bluetooth di kiri, media + TG CLMK/GAME + VOICE di kanan.",
+      left: [["F1",""],["F2",""],["F3",""],["F4",""],["F5",""],["F6",""],["F7",""],["F8",""],["F9",""],["F10",""],["F11",""],["F12",""],["BT0",""],["BT1",""],["BTCL",""],["---",""],["---",""],["---",""]],
+      right: [["BOOT",""],["",""],["VOL-",""],["VOL+",""],["MUTE",""],["TG","CLMK"],["TG","GAME"],["BRI-",""],["BRI+",""],["VOIC",""],["",""],["",""],["",""],["",""],["",""],["HELD","FN"],["---",""],["---",""]]
+    },
+    {
+      name: "GAME", desc: "Mode Gaming: semua combo & tap-hold dimatikan total agar WASD/Spasi/Enter instan.",
+      left: [["Q",""],["W",""],["E",""],["R",""],["T",""],["A",""],["S",""],["D",""],["F",""],["G",""],["Z",""],["X",""],["C",""],["V",""],["B",""],["ESC",""],["SPC",""],["TAB",""]],
+      right: [["Y",""],["U",""],["I",""],["O",""],["P",""],["H",""],["J",""],["K",""],["L",""],[";",""],["N",""],["M",""],[",",""],[".",""],["/",""],["FN",""],["ENT",""],["BSPC",""]]
     }
   ];
 
   const MATRIX_CELLS = ["R0C0","R0C1","R0C2","R0C3","R0C4","R1C0","R1C1","R1C2","R1C3","R1C4","R2C0","R2C1","R2C2","R2C3","R2C4","R3C2","R3C3","R3C4"];
+  const KEYCAP_ID = (idx, isLeft) => {
+    if (idx >= 15) {
+      const t = idx - 15; // 0=outer, 1=main, 2=inner
+      return (isLeft ? "LT" : "RT") + t;
+    }
+    const r = Math.floor(idx / 5), c = idx % 5;
+    return isLeft ? `L${c}${r}` : `R${4 - c}${r}`;
+  };
+  const THUMB_GLYPH = (idx) => (idx === 16 ? "9" : (idx === 15 ? "-" : "^"));
   const ROW_PROFILE = (idx, isLeft) => {
-    if (idx >= 15) return idx === 16 ? "Thumb Chevron" : "Thumb Dash";
-    if ((idx === 8 && isLeft) || (idx === 6 && !isLeft)) return "R1 Homing F/J";
-    if (idx < 5) return "R0 (+8.5 deg)";
-    if (idx < 10) return "R1 (0 deg)";
-    return "R2 (-7.0 deg)";
+    const id = KEYCAP_ID(idx, isLeft);
+    if (idx >= 15) return `${id} | Thumb [${THUMB_GLYPH(idx)}]`;
+    if ((idx === 8 && isLeft) || (idx === 6 && !isLeft)) return `${id} | Homing Dot`;
+    if (idx < 5) return `${id} | R0 Bowl (+7.2 deg)`;
+    if (idx < 10) return `${id} | R1 Bowl (-0.5 deg)`;
+    return `${id} | R2 Bowl (-8.2 deg)`;
   };
 
   const COMBOS = [
-    { id: "esc", keys: ["q", "w"], label: "Q + W", out: "ESC", desc: "Keluar mode / batal dialog (40 ms)" },
-    { id: "tab", keys: ["a", "s"], label: "A + S", out: "TAB", desc: "Indent kode / pindah fokus (40 ms)" },
-    { id: "bspc", keys: ["i", "o"], label: "I + O", out: "BSPC", desc: "Hapus cepat tanpa pindah jempol (40 ms)" }
+    { id: "esc", keys: ["q", "w"], label: "Q + W", out: "ESC", desc: "Batal dialog / keluar mode Vim (32 ms)" },
+    { id: "tab", keys: ["u", "i"], label: "U + I", out: "TAB", desc: "Autocomplete & pindah fokus (32 ms)" },
+    { id: "obspc", keys: ["j", "k"], label: "J + K", out: "Opt+BSPC", desc: "Hapus 1 kata penuh saat revisi prompt (32 ms)" },
+    { id: "sent", keys: ["k", "l"], label: "K + L", out: "Shift+ENT", desc: "Baris baru di chat AI tanpa kirim (32 ms)" },
+    { id: "caps", keys: ["f", "j"], label: "F + J", out: "Caps Word", desc: "Kapital otomatis 1 kata, mati saat spasi (32 ms)" }
   ];
 
   const PROMPTS = [
-    'const sweep = () => [36, "9sweep"];',
-    'halo dunia dari 9sweep 36 tombol wireless',
-    'if (layer === "SYM") return "{ [ ( ) ] }";',
-    'mengetik cepat tanpa mengangkat pergelangan tangan'
+    "tolong rapikan tampilan webnya: ganti sidebar pakai tombol bawah ya.",
+    "kenapa tadi ada bug di dinding keycaps? coba cek ukurannya sebelum cetak.",
+    "kalau sudah beres, push ke github.com/madnaen/9sweep tanpa warning.",
+    "bandingkan QWERTY vs Colemak-DH untuk kalimat Bahasa Indonesia campur Inggris."
   ];
 
   function getHalfPositions() {
@@ -420,13 +439,13 @@
     drawHalf(svg, "LEFT", LEFT_POS, 54, 42);
     drawHalf(svg, "RIGHT", RIGHT_POS, 668, 42);
     const t = svgEl("text", { x: 489, y: 196, class: "silk-side" }); t.textContent = mode === "matrix" ? "COL2ROW" : "9SWEEP"; svg.appendChild(t);
-    const t2 = svgEl("text", { x: 489, y: 214, class: "silk-text" }); t2.textContent = mode === "matrix" ? "9 PIN / SISI" : "32 ALPHA + 8 AKSEN"; svg.appendChild(t2);
+    const t2 = svgEl("text", { x: 489, y: 214, class: "silk-text" }); t2.textContent = mode === "matrix" ? "9 PIN / SISI" : "28 ALPHA + 8 AKSEN"; svg.appendChild(t2);
   }
 
   function renderInspector() {
     const isLeft = selected.side === "LEFT";
     const [tap, hold] = (isLeft ? LAYERS[layerIdx].left : LAYERS[layerIdx].right)[selected.idx] || ["", ""];
-    document.getElementById("inspPos").textContent = `${selected.side} #${selected.idx} | ${ROW_PROFILE(selected.idx, isLeft)}`;
+    document.getElementById("inspPos").textContent = `${selected.side} | ${ROW_PROFILE(selected.idx, isLeft)}`;
     document.getElementById("inspCell").textContent = `${selected.side[0]}_${MATRIX_CELLS[selected.idx]} / D${selected.idx + 1} (1N4148W)`;
     document.getElementById("inspTap").textContent = tap ? `${LAYERS[layerIdx].name}: ${tap}` : "(transparan)";
     document.getElementById("inspHold").textContent = hold || "-";
@@ -441,7 +460,7 @@
       div.style.cursor = "pointer";
       div.addEventListener("click", () => {
         hitComboId = c.id; renderCombos();
-        logEvent(`COMBO ${c.label} -> ${c.out} (40ms window OK)`);
+        logEvent(`COMBO ${c.label} -> ${c.out} (32ms window OK)`);
         setTimeout(() => { if (hitComboId === c.id) { hitComboId = null; renderCombos(); } }, 650);
       });
       wrap.appendChild(div);
