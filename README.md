@@ -14,8 +14,10 @@ Custom 36-key split ergonomic keyboard build built on top of the open-source **[
 |   |-- 9sweep-case-v2/            # Case v2 (LEFT/RIGHT terpisah, deboss 9sweep, kaki lipat, cover MCU)
 |   `-- keycaps/
 |       |-- klp-lame/              # STL basis KLP Lame (Choc Stem + Choc Size)
-|       |-- generate_9sweep_lame.py # Skrip modifier geometri parametrik (stem Z <= 3.35 mm utuh)
-|       `-- 9sweep-lame-v1/        # 6 STL siap cetak resin 12K ABS (40 pcs total) + panduan order
+|       |-- generate_9sweep_v2.py  # Generator spherical bowl kontinu + thumb fan + ripple 12K + 9
+|       |-- 9sweep-v2/             # 4 file plate STL siap cetak (36 pcs / 20.93 ml murni)
+|       |-- generate_9sweep_lame.py # Generator v1 (fallback per baris)
+|       `-- 9sweep-lame-v1/        # 6 STL v1 (40 pcs total) + panduan order
 `-- planner/
     |-- styles.css                 # Design system bersama (Obsidian dark / Drafting Bone light)
     |-- index.html                 # Page 1: Planner, anggaran IDR, daftar belanja & panduan rakit
@@ -46,7 +48,15 @@ Mengedit langsung `cad/chocofi/bottom.step` dan `top.step` sambil menjaga siluet
 .venv-cad/bin/python cad/edit_chocofi_case.py
 ```
 
-## Regenerasi Keycaps `9sweep-lame v1`
+## Regenerasi Keycaps `9sweep-v2` (Spherical Bowl + Thumb Fan + `9`)
+
+```bash
+.venv-cad/bin/python cad/keycaps/generate_9sweep_v2.py
+```
+
+Turunan `KLP Lame` khusus Resin SLA 12K: **continuous spherical bowl** 15 tombol per sisi (kalibrasi tilt `0 / 3.86 / 7.80°` + *column canting* `Rx=460 mm`), tekstur **micro-wave grip** `0.055 mm`, 1 micro-dot `F/J`, **continuous thumb fan**, dan logo **`9` timbul** non-mirror di 2 jempol utama (`20.93 ml` murni, `~Rp94k-114k` di `@Rp3.500/ml`, stem `Z <= 3.35 mm` terkunci `0.000 mm`).
+
+## Regenerasi Keycaps `9sweep-lame v1` (Fallback)
 
 ```bash
 python3 cad/keycaps/generate_9sweep_lame.py

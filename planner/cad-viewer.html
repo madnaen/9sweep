@@ -179,8 +179,9 @@
 <script>
 (() => {
   const FILES = [
-    { key: "__FULL_SPLIT_FLAT__", group: "case", label: "FULL SPLIT: Kiri+Kanan + 36 Keycaps (Datar)", sub: "Clean Apple-minimal | Case + Ivory + aksen", col: "#8b95a5", isCase: true, fullSplit: true, asmKey: "9sweep_assembly_closed_LEFT.stl" },
-    { key: "__FULL_SPLIT_L2__", group: "case", label: "FULL SPLIT: Kiri+Kanan + 36 Keycaps (L2 7.8 deg)", sub: "Clean Apple-minimal | Kaki lipat L2 terbuka", col: "#8b95a5", isCase: true, fullSplit: true, asmKey: "9sweep_assembly_open_L2_LEFT.stl" },
+    { key: "__FULL_SPLIT_V2_L2__", group: "case", label: "FULL SPLIT v2: Spherical Bowl + Case (L2)", sub: "Resin v2 unik + logo 9 kembar + kaki L2 7.8 deg", col: "#8b95a5", isCase: true, fullSplitV2: true, asmKey: "9sweep_assembly_open_L2_LEFT.stl" },
+    { key: "__FULL_SPLIT_V2_FLAT__", group: "case", label: "FULL SPLIT v2: Spherical Bowl + Case (Datar)", sub: "Resin v2 unik + logo 9 kembar + datar flush", col: "#8b95a5", isCase: true, fullSplitV2: true, asmKey: "9sweep_assembly_closed_LEFT.stl" },
+    { key: "__FULL_SPLIT_FLAT__", group: "case", label: "FULL SPLIT v1: Lame Standar + Case (Datar)", sub: "Pembanding v1 | Case + Ivory + aksen", col: "#8b95a5", isCase: true, fullSplit: true, asmKey: "9sweep_assembly_closed_LEFT.stl" },
     { key: "9sweep_assembly_open_L2_LEFT.stl", group: "case", label: "Preview: Kaki L2 Terbuka (7.8 deg)", sub: "Slim 116.5x95.2 | sudut luar rounded | 8.9 mm lift", col: "#8b95a5", isCase: true },
     { key: "9sweep_assembly_open_L1_LEFT.stl", group: "case", label: "Preview: Kaki L1 Terbuka (3.9 deg)", sub: "Slim 116.5x95.2 | sudut luar rounded | 4.3 mm lift", col: "#8b95a5", isCase: true },
     { key: "9sweep_assembly_closed_LEFT.stl", group: "case", label: "Preview: Kaki Terlipat (0 deg)", sub: "Rata flush | ramping asli + sudut rounded", col: "#8b95a5", isCase: true },
@@ -192,7 +193,11 @@
     { key: "9sweep_foot_L2_tall.stl", group: "case", label: "Kaki Lipat L2 Tinggi (U-frame)", sub: "x4 | 10.0x11.7x2.6 mm | pin 1.75 mm", col: "#e85d1a", isCase: true },
     { key: "9sweep_mcu_cover_LEFT.stl", group: "case", label: "MCU + TRRS Cover LEFT", sub: "x1 | Apple clean + logo 9 timbul pojok kanan atas", col: "#8b95a5", isCase: true },
     { key: "9sweep_mcu_cover_RIGHT.stl", group: "case", label: "MCU + TRRS Cover RIGHT", sub: "x1 | Apple clean + logo 9 timbul pojok kanan atas", col: "#8b95a5", isCase: true },
-    { key: "06_Thumb_Main_Chevron_x2.stl", group: "custom", label: "06_Thumb_Main_Chevron", sub: "x2 | SPC/BSPC + chevron deboss", col: "#e85d1a" },
+    { key: "v2_accent_LEFT.stl", group: "custom", label: "v2 Accent LEFT (F + Thumb Fan + 9)", sub: "4 pcs | Dot F + thumb roll + 9 timbul + ripple", col: "#e85d1a" },
+    { key: "v2_accent_RIGHT.stl", group: "custom", label: "v2 Accent RIGHT (J + Thumb Fan + 9)", sub: "4 pcs | Dot J + 9 non-mirror + ripple 12K", col: "#e85d1a" },
+    { key: "v2_alpha_LEFT.stl", group: "custom", label: "v2 Alpha Bowl LEFT (14 pcs)", sub: "14 pcs | Spherical bowl unik per tombol", col: "#f0ece3" },
+    { key: "v2_alpha_RIGHT.stl", group: "custom", label: "v2 Alpha Bowl RIGHT (14 pcs)", sub: "14 pcs | Mirror canting Dactyl-style", col: "#f0ece3" },
+    { key: "06_Thumb_Main_Chevron_x2.stl", group: "custom", label: "v1 Thumb Main Chevron", sub: "x2 | Versi lama (fallback)", col: "#e85d1a" },
     { key: "03_R1_Homing_FJ_x2.stl", group: "custom", label: "03_R1_Homing_FJ", sub: "x2 | F & J + titik taktil", col: "#e85d1a" },
     { key: "05_Thumb_Outer_x4.stl", group: "custom", label: "05_Thumb_Outer", sub: "x4 | Thumb roll + dash deboss", col: "#e85d1a" },
     { key: "01_R0_TopRow_x12.stl", group: "custom", label: "01_R0_TopRow", sub: "x12 | Calibrated +8.5 deg", col: "#f0ece3" },
@@ -221,16 +226,15 @@
     metal: { amb: 0.14, diff: 0.38, spec: 0.78, shin: 56.0, rim: 0.32, metal: 1.0 }
   };
 
-  const CHAT_RESIN = `Halo kak, mau cetak 6 file STL keycaps Choc v1 (9sweep-lame v1, total 40 pcs):
-- 01_R0_TopRow_x12.stl : 12 pcs (warna utama)
-- 02_R1_HomeRow_x10.stl : 10 pcs (warna utama)
-- 04_R2_BotRow_x10.stl : 10 pcs (warna utama)
-- 03_R1_Homing_FJ_x2.stl : 2 pcs (warna aksen)
-- 05_Thumb_Outer_x4.stl : 4 pcs (warna aksen)
-- 06_Thumb_Main_Chevron_x2.stl : 2 pcs (warna aksen)
+  const CHAT_RESIN = `Halo kak, mau cetak 4 file plate STL keycaps Choc v1 (9sweep-v2, total 36 pcs):
+- 01_Alpha_Bowl_14_LEFT.stl : 1 set (14 pcs, warna utama)
+- 02_Alpha_Bowl_14_RIGHT.stl : 1 set (14 pcs, warna utama)
+- 03_Accent_FJ_Thumb_4_LEFT.stl : 1 set (4 pcs, warna aksen)
+- 04_Accent_FJ_Thumb_4_RIGHT.stl : 1 set (4 pcs, warna aksen)
 
-Bahan: ABS (atau Hard Tough Resin)
-Mohon support tidak menempel di bagian dalam kaki stem Choc v1 supaya presisi di switch.
+Bahan: ABS (atau Hard Tough Resin 12K)
+Estimasi volume murni 20.93 ml (~27-32 ml termasuk support).
+Mohon support tidak menempel di bagian dalam kaki stem Choc v1 dan jangan ubah skala.
 Boleh bantu screenshot estimasi total ml di Chitubox dan biayanya ya kak? Terima kasih.`;
 
   const CHAT_CASE = `Halo kak, mau cetak case split keyboard 9sweep v2 (8 file STL terpisah, TIDAK perlu di-mirror manual):
@@ -339,29 +343,34 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
       if(az<minz)minz=az;if(az>maxz)maxz=az;if(bz<minz)minz=bz;if(bz>maxz)maxz=bz;if(cz<minz)minz=cz;if(cz>maxz)maxz=cz;
       const verts = [[ax,ay,az],[bx,by,bz],[cx,cy,cz]];
       for (let k=0;k<3;k++) {
-        const v=verts[k], bk=keyOf(v[0],v[1],v[2]);
-        let arr = vBuckets.get(bk);
-        if (!arr) { arr = []; vBuckets.set(bk, arr); }
-        arr.push(i);
+        const v=verts[k];
+        if (nTri <= 120000) {
+          const bk=keyOf(v[0],v[1],v[2]);
+          let arr = vBuckets.get(bk);
+          if (!arr) { arr = []; vBuckets.set(bk, arr); }
+          arr.push(i);
+        }
         data[out++]=v[0];data[out++]=v[1];data[out++]=v[2];data[out++]=n[0];data[out++]=n[1];data[out++]=n[2];
       }
     }
-    // Crease-aware smooth normals (38 deg threshold): curves look silky while crisp edges stay sharp
-    const COS_CREASE = Math.cos(38 * Math.PI / 180);
-    for (let i=0;i<nTri;i++) {
-      const fnx=fNormals[i*3], fny=fNormals[i*3+1], fnz=fNormals[i*3+2];
-      for (let k=0;k<3;k++) {
-        const base = (i*3 + k)*6;
-        const arr = vBuckets.get(keyOf(data[base], data[base+1], data[base+2]));
-        if (!arr || arr.length <= 1) continue;
-        let sx=0, sy=0, sz=0;
-        for (let j=0;j<arr.length;j++) {
-          const ti = arr[j]*3;
-          const nx=fNormals[ti], ny=fNormals[ti+1], nz=fNormals[ti+2];
-          if (fnx*nx + fny*ny + fnz*nz >= COS_CREASE) { sx+=nx; sy+=ny; sz+=nz; }
+    // Smooth crease normals only for <= 120k triangles so massive 494k-tri bowl plates load instantaneously!
+    if (nTri <= 120000) {
+      const COS_CREASE = Math.cos(38 * Math.PI / 180);
+      for (let i=0;i<nTri;i++) {
+        const fnx=fNormals[i*3], fny=fNormals[i*3+1], fnz=fNormals[i*3+2];
+        for (let k=0;k<3;k++) {
+          const base = (i*3 + k)*6;
+          const arr = vBuckets.get(keyOf(data[base], data[base+1], data[base+2]));
+          if (!arr || arr.length <= 1) continue;
+          let sx=0, sy=0, sz=0;
+          for (let j=0;j<arr.length;j++) {
+            const ti = arr[j]*3;
+            const nx=fNormals[ti], ny=fNormals[ti+1], nz=fNormals[ti+2];
+            if (fnx*nx + fny*ny + fnz*nz >= COS_CREASE) { sx+=nx; sy+=ny; sz+=nz; }
+          }
+          const sn = norm3([sx, sy, sz]);
+          data[base+3]=sn[0]; data[base+4]=sn[1]; data[base+5]=sn[2];
         }
-        const sn = norm3([sx, sy, sz]);
-        data[base+3]=sn[0]; data[base+4]=sn[1]; data[base+5]=sn[2];
       }
     }
     const cx0=recenter?(minx+maxx)/2:0,cy0=recenter?(miny+maxy)/2:0,cz0=recenter?(minz+maxz)/2:0;
@@ -502,7 +511,55 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
     } catch (e) { document.getElementById("hudStatus").textContent = "Gagal memuat: " + e.message; }
   }
 
+  async function loadFullSplitV2(meta) {
+    activeKey = meta.key;
+    renderFileLists(); renderSwatches();
+    document.getElementById("downloadStlBtn").href = "/stl/" + encodeURIComponent("v2_accent_LEFT.stl");
+    document.getElementById("hudTitle").textContent = meta.label;
+    document.getElementById("hudStatus").textContent = "Memuat Full Split + Spherical Bowl v2 (1.3M segitiga)...";
+    try {
+      const [caseL, botR, topR, mcuR, alphaL, alphaR, accL, accR] = await Promise.all([
+        getGpuMesh(meta.asmKey, false),
+        getGpuMesh("9sweep_bottom_RIGHT.stl", false),
+        getGpuMesh("9sweep_top_RIGHT.stl", false),
+        getGpuMesh("9sweep_mcu_cover_RIGHT.stl", false),
+        getGpuMesh("v2_alpha_LEFT.stl", false),
+        getGpuMesh("v2_alpha_RIGHT.stl", false),
+        getGpuMesh("v2_accent_LEFT.stl", false),
+        getGpuMesh("v2_accent_RIGHT.stl", false)
+      ]);
+      const halfShiftX = -212.0, centerY = 86.0, keyZ = 6.80;
+      const leftSplay = mul(matT(-150, 0, 0), mul(matRz(10), matT(150, 0, 0)));
+      const rightSplay = mul(matT(150, 0, 0), mul(matRz(-10), matT(-150, 0, 0)));
+      const mLeft = mul(leftSplay, matT(halfShiftX, centerY, 0));
+      const mRight = mul(rightSplay, matT(-halfShiftX, centerY, 0));
+      const mLeftKey = mul(mLeft, matT(0, 0, keyZ));
+      const mRightKey = mul(mRight, matT(0, 0, keyZ));
+
+      sceneItems = [
+        { vbo: caseL.vbo, count: caseL.count, model: mLeft, useCaseColor: true },
+        { vbo: botR.vbo, count: botR.count, model: mRight, useCaseColor: true },
+        { vbo: topR.vbo, count: topR.count, model: mRight, useCaseColor: true },
+        { vbo: mcuR.vbo, count: mcuR.count, model: mRight, useCaseColor: true },
+        { vbo: alphaL.vbo, count: alphaL.count, model: mLeftKey, color: "#f0ece3" },
+        { vbo: alphaR.vbo, count: alphaR.count, model: mRightKey, color: "#f0ece3" },
+        { vbo: accL.vbo, count: accL.count, model: mLeftKey, color: "#e85d1a" },
+        { vbo: accR.vbo, count: accR.count, model: mRightKey, color: "#e85d1a" }
+      ];
+      const totalTris = caseL.parsed.nTri + botR.parsed.nTri + topR.parsed.nTri + mcuR.parsed.nTri
+                      + alphaL.parsed.nTri + alphaR.parsed.nTri + accL.parsed.nTri + accR.parsed.nTri;
+      radius = 152;
+      document.getElementById("stTris").textContent = totalTris.toLocaleString("id-ID");
+      document.getElementById("stSize").textContent = "~305 x 118 mm (pair)";
+      document.getElementById("stVol").textContent = "45.0g + 20.9ml";
+      document.getElementById("stCost").textContent = "~Rp115k-135k (all)";
+      document.getElementById("hudStatus").textContent = meta.sub;
+      draw();
+    } catch (e) { document.getElementById("hudStatus").textContent = "Gagal memuat: " + e.message; }
+  }
+
   async function loadSTL(meta) {
+    if (meta.fullSplitV2) { return loadFullSplitV2(meta); }
     if (meta.fullSplit) { return loadFullSplit(meta); }
     sceneItems = null;
     activeKey = meta.key;
