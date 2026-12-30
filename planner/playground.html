@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>naen-sweep | Cara Kerja &amp; Playground</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .intro-strip {
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px;
+    padding-bottom: 18px; border-bottom: 1px solid var(--border);
+  }
+  .intro-strip h2 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.025em; }
+  .intro-strip p { margin: 4px 0 0; color: var(--ink-muted); max-width: 66ch; }
+
+  .kb-stage {
+    margin-top: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+  }
+  .kb-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface-well);
+  }
+  .kb-desc { font-size: 12px; color: var(--ink-muted); }
+  .kb-canvas { padding: 20px 16px 14px; overflow-x: auto; }
+  .board-svg { display: block; width: 100%; max-width: 1000px; height: auto; margin: 0 auto; }
+
+  .key-group { cursor: pointer; }
+  .key-skirt { fill: var(--cap-skirt); }
+  .key-face { fill: var(--cap-face); stroke: var(--cap-edge); stroke-width: 1.2; transition: fill 80ms ease, stroke 80ms ease; }
+  .key-group.is-accent .key-face { fill: var(--cap-thumb-face); stroke: var(--cap-thumb-edge); }
+  .key-group:hover .key-face { stroke: var(--accent); }
+  .key-group.is-pressed .key-face, .key-group.is-selected .key-face {
+    fill: var(--cap-active-face); stroke: var(--cap-active-edge); stroke-width: 1.6;
+  }
+  .key-main { fill: var(--cap-ink); font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .key-sub { fill: var(--cap-sub); font-family: var(--font-mono); font-size: 8px; font-weight: 600; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .key-group.is-pressed .key-main, .key-group.is-pressed .key-sub,
+  .key-group.is-selected .key-main, .key-group.is-selected .key-sub { fill: var(--cap-active-ink); }
+  .silk-text { fill: var(--pcb-silk); font-family: var(--font-mono); font-size: 8.5px; font-weight: 600; letter-spacing: 0.05em; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .silk-side { fill: var(--ink-subtle); font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.08em; text-anchor: middle; }
+  .trace-line { stroke: var(--border-strong); stroke-width: 1.2; fill: none; opacity: 0.45; }
+  .trace-line.is-active { stroke: var(--accent); stroke-width: 2.2; opacity: 1; }
+
+  .kb-inspector {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--border); background: var(--surface-well);
+  }
+  .insp-cell { padding: 12px 16px; border-left: 1px solid var(--border); min-width: 0; }
+  .insp-cell:first-child { border-left: 0; }
+  .insp-cell span { display: block; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-subtle); }
+  .insp-cell strong { display: block; margin-top: 2px; font-family: var(--font-mono); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .play-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; margin-top: 24px; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 18px; }
+  .panel h3 { margin: 0 0 6px; font-size: 15px; font-weight: 700; }
+  .panel p.sub { margin: 0 0 12px; font-size: 12.5px; color: var(--ink-muted); }
+
+  .prompt-box {
+    padding: 10px 12px; border-radius: var(--r-sm); background: var(--surface-well);
+    border: 1px solid var(--border); font-family: var(--font-mono); font-size: 13px;
+    color: var(--ink-muted); margin-bottom: 10px;
+  }
+  .sandbox-input {
+    width: 100%; min-height: 92px; padding: 11px 12px;
+    border-radius: var(--r-sm); border: 1px solid var(--border-strong);
+    background: var(--surface-well); font-family: var(--font-mono); font-size: 14px; resize: vertical;
+  }
+  .sandbox-stats {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    margin-top: 10px; font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted);
+  }
+  .sandbox-stats strong { color: var(--accent-text); }
+
+  .combo-list { display: grid; gap: 8px; margin-bottom: 14px; }
+  .combo-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 10px; border-radius: var(--r-sm); background: var(--surface-well); border: 1px solid var(--border);
+    font-family: var(--font-mono); font-size: 12.5px;
+  }
+  .combo-row.is-hit { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
+  .event-log {
+    height: 118px; overflow-y: auto; padding: 8px 10px;
+    border-radius: var(--r-sm); background: var(--surface-well); border: 1px solid var(--border);
+    font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-muted);
+    display: flex; flex-direction: column; gap: 3px;
+  }
+
+  /* Signal flow diagram */
+  .flow-strip {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px;
+  }
+  .flow-step {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 14px;
+  }
+  .flow-step .idx { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--accent-text); }
+  .flow-step strong { display: block; margin-top: 4px; font-size: 13.5px; }
+  .flow-step p { margin: 5px 0 0; font-size: 12px; color: var(--ink-muted); line-height: 1.45; }
+
+  @media (max-width: 960px) {
+    .play-grid { grid-template-columns: 1fr; }
+    .flow-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kb-inspector { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .insp-cell:nth-child(3) { border-left: 0; border-top: 1px solid var(--border); }
+    .insp-cell:nth-child(4) { border-top: 1px solid var(--border); }
+  }
+  @media (max-width: 620px) {
+    .flow-strip { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page-shell">
+  <header class="site-header">
+    <a class="brand-lockup" href="/">
+      <h1 class="brand-title">naen-sweep</h1>
+      <span class="brand-spec">CHOCOFI 36-KEY</span>
+    </a>
+    <nav class="top-nav" aria-label="Halaman">
+      <a class="nav-link" href="/">Planner</a>
+      <a class="nav-link" href="/playground" aria-current="page">Playground</a>
+      <a class="nav-link" href="/cad">CAD STL</a>
+    </nav>
+    <div class="header-right">
+      <button type="button" class="btn btn-sm" id="themeToggleBtn">Terang</button>
+    </div>
+  </header>
+
+  <div class="intro-strip">
+    <div>
+      <h2>Cara Kerja &amp; Playground 36-Key</h2>
+      <p>Tekan tombol di keyboard fisik kamu atau klik tombol di layar untuk merasakan cara kerja layer, combo, dan matriks 4x5 sebelum keyboard fisiknya dirakit.</p>
+    </div>
+    <div class="seg" role="tablist" aria-label="Mode tampilan">
+      <button type="button" class="seg-btn" role="tab" id="modeKeymap" aria-selected="true">Keymap &amp; Ketik</button>
+      <button type="button" class="seg-btn" role="tab" id="modeMatrix" aria-selected="false">Matriks 4x5</button>
+    </div>
+  </div>
+
+  <div class="kb-stage">
+    <div class="kb-toolbar">
+      <div class="seg" id="layerTabs" role="tablist" aria-label="Pilih layer"></div>
+      <span class="kb-desc" id="layerDesc"></span>
+    </div>
+    <div class="kb-canvas">
+      <svg id="boardSvg" class="board-svg" viewBox="0 0 1000 356" role="img" aria-label="Playground interaktif keyboard split Chocofi 36 tombol"></svg>
+    </div>
+    <div class="kb-inspector" aria-live="polite">
+      <div class="insp-cell"><span>Posisi &amp; Profil naen-lame</span><strong id="inspPos">-</strong></div>
+      <div class="insp-cell"><span>Sel Matriks / Dioda</span><strong id="inspCell">-</strong></div>
+      <div class="insp-cell"><span>Aksi Tap</span><strong id="inspTap">-</strong></div>
+      <div class="insp-cell"><span>Aksi Hold / Layer</span><strong id="inspHold">-</strong></div>
+    </div>
+  </div>
+
+  <div class="play-grid">
+    <div class="panel">
+      <h3>Sandbox Latihan Ketik</h3>
+      <p class="sub">Fokus ke kotak di bawah dan ketik bebas. Setiap tombol fisik yang cocok otomatis menyala di diagram atas (tahan/pilih layer <code>NAV</code>, <code>NUM</code>, <code>SYM</code> untuk mengintip posisinya).</p>
+      <div class="prompt-box" id="samplePrompt">const sweep = () =&gt; [36, "naen-sweep"];</div>
+      <textarea id="sandbox" class="sandbox-input" placeholder="Mulai mengetik di sini untuk menguji respons tombol..."></textarea>
+      <div class="sandbox-stats">
+        <span>WPM: <strong id="statWpm">0</strong> | Karakter: <strong id="statChars">0</strong></span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-sm" id="nextPromptBtn">Ganti Kalimat</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="clearSandboxBtn">Bersihkan</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Simulasi Combo &amp; Log Event</h3>
+      <p class="sub">Di 36 tombol, aksi sering seperti <code>ESC</code> atau <code>TAB</code> bisa dipicu dengan menekan 2 tombol berdekatan sekaligus (klik tombol combo atau tekan bareng di keyboard):</p>
+      <div class="combo-list" id="comboList"></div>
+      <div class="event-log" id="eventLog" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <section class="section-block" aria-labelledby="howHeading">
+    <div class="section-bar">
+      <div>
+        <h2 id="howHeading">Alur Cara Kerja Hardware (`naen-sweep`)</h2>
+        <p>Kenapa cuma 10 pin sudah cukup untuk membaca 36 tombol + baterai tahan ~1 minggu di MacBook Air M1.</p>
+      </div>
+    </div>
+    <div class="flow-strip">
+      <div class="flow-step">
+        <span class="idx">01</span>
+        <strong>Switch &amp; Keycap</strong>
+        <p>Kailh Choc v1 + keycap <code>naen-lame v1</code> (<code>R0 +8.5°</code>, <code>R1 0°</code>, <code>R2 -7.0°</code>) menutup kontak listrik saat ditekan.</p>
+      </div>
+      <div class="flow-step">
+        <span class="idx">02</span>
+        <strong>Dioda 1N4148W</strong>
+        <p>1 dioda per switch memaksa arus mengalir satu arah (<code>COL2ROW</code>) sehingga tidak terjadi *ghosting* saat combo cepat.</p>
+      </div>
+      <div class="flow-step">
+        <span class="idx">03</span>
+        <strong>Matriks 4x5</strong>
+        <p>18 switch per sisi disusun di 4 baris x 5 kolom (cukup 9 pin GPIO), menyisakan banyak pin kosong di MCU.</p>
+      </div>
+      <div class="flow-step">
+        <span class="idx">04</span>
+        <strong>nRF52840 + ZMK</strong>
+        <p>Firmware ZMK melakukan debounce (5 ms), mengecek timing *tap-hold* (~200 ms), *combo* (40 ms), dan pindah layer.</p>
+      </div>
+      <div class="flow-step">
+        <span class="idx">05</span>
+        <strong>Hybrid BLE / USB-C</strong>
+        <p>Sisi kanan mengirim event ke sisi kiri lewat BLE, lalu kiri mengirim USB/BLE HID ke MacBook. Baterai <code>PowerPro 401230</code> (110 mAh).</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <span>naen-sweep Playground | Diselaraskan dengan model keymap di <code>docs/04-database-schema.md</code></span>
+    <a href="/cad">Lanjut ke CAD STL Viewer</a>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const LAYERS = [
+    {
+      name: "BASE", desc: "QWERTY default. Baris atas jempol = tap, bawah = hold. F/J dan 6 jempol = aksen naen-lame v1.",
+      left: [["Q",""],["W",""],["E",""],["R",""],["T",""],["A",""],["S",""],["D",""],["F",""],["G",""],["Z",""],["X",""],["C",""],["V",""],["B",""],["ESC","SYM"],["SPC","NAV"],["TAB","SHFT"]],
+      right: [["Y",""],["U",""],["I",""],["O",""],["P",""],["H",""],["J",""],["K",""],["L",""],[";",""],["N",""],["M",""],[",",""],[".",""],["/",""],["ENT","NUM"],["BSPC","SHFT"],["DEL","FN"]]
+    },
+    {
+      name: "CLMK", desc: "Alternatif ergonomis Colemak-DH (diaktifkan lewat toggle di layer FN).",
+      left: [["Q",""],["W",""],["F",""],["P",""],["B",""],["A",""],["R",""],["S",""],["T",""],["G",""],["Z",""],["X",""],["C",""],["D",""],["V",""],["ESC","SYM"],["SPC","NAV"],["TAB","SHFT"]],
+      right: [["J",""],["L",""],["U",""],["Y",""],[";",""],["M",""],["N",""],["E",""],["I",""],["O",""],["K",""],["H",""],[",",""],[".",""],["/",""],["ENT","NUM"],["BSPC","SHFT"],["DEL","FN"]]
+    },
+    {
+      name: "NAV", desc: "Aktif saat menahan jempol kiri tengah (SPC). Panah dan shortcut MacBook tanpa angkat tangan.",
+      left: [["",""],["",""],["",""],["",""],["",""],["CMD",""],["OPT",""],["CTRL",""],["SHFT",""],["",""],["UNDO",""],["CUT",""],["COPY",""],["PSTE",""],["",""],["---",""],["HELD","NAV"],["---",""]],
+      right: [["PGUP",""],["HOME",""],["UP",""],["END",""],["INS",""],["PGDN",""],["LEFT",""],["DOWN",""],["RGHT",""],["DEL",""],["",""],["PREV",""],["PLAY",""],["NEXT",""],["",""],["ENT",""],["BSPC",""],["DEL",""]]
+    },
+    {
+      name: "NUM", desc: "Aktif saat menahan jempol kanan dalam (ENT). Numpad di tangan kanan.",
+      left: [["",""],["",""],["",""],["",""],["",""],["CMD",""],["OPT",""],["CTRL",""],["SHFT",""],["",""],["",""],["",""],["",""],["",""],["",""],["---",""],["SPC",""],["---",""]],
+      right: [["7",""],["8",""],["9",""],["+",""],["-",""],["4",""],["5",""],["6",""],["*",""],["/",""],["1",""],["2",""],["3",""],["=",""],[".",""],["HELD","NUM"],["0",""],["BSPC",""]]
+    },
+    {
+      name: "SYM", desc: "Aktif saat menahan jempol kiri luar (ESC). Simbol coding tanpa menggerakkan pergelangan tangan.",
+      left: [["!",""],["@",""],["#",""],["$",""],["%",""],["~",""],["`",""],["'",""],['"',""],["\\",""],["",""],["",""],["",""],["",""],["",""],["HELD","SYM"],["---",""],["---",""]],
+      right: [["^",""],["&",""],["*",""],["(",""],[")",""],["_",""],["-",""],["{",""],["}",""],["|",""],["+",""],["=",""],["[",""],["]",""],["?",""],["<",""],[">",""],[":",""]]
+    },
+    {
+      name: "FN", desc: "Aktif saat menahan jempol kanan luar (DEL). F1-F12, Bluetooth profile, dan toggle Colemak-DH.",
+      left: [["F1",""],["F2",""],["F3",""],["F4",""],["F5",""],["F6",""],["F7",""],["F8",""],["F9",""],["F10",""],["F11",""],["F12",""],["",""],["",""],["",""],["BT0",""],["BT1",""],["BTCL",""]],
+      right: [["BOOT",""],["",""],["VOL-",""],["VOL+",""],["MUTE",""],["TG","CLMK"],["",""],["BRI-",""],["BRI+",""],["",""],["",""],["",""],["",""],["",""],["",""],["---",""],["---",""],["HELD","FN"]]
+    }
+  ];
+
+  const MATRIX_CELLS = ["R0C0","R0C1","R0C2","R0C3","R0C4","R1C0","R1C1","R1C2","R1C3","R1C4","R2C0","R2C1","R2C2","R2C3","R2C4","R3C2","R3C3","R3C4"];
+  const ROW_PROFILE = (idx, isLeft) => {
+    if (idx >= 15) return idx === 16 ? "Thumb Chevron" : "Thumb Dash";
+    if ((idx === 8 && isLeft) || (idx === 6 && !isLeft)) return "R1 Homing F/J";
+    if (idx < 5) return "R0 (+8.5 deg)";
+    if (idx < 10) return "R1 (0 deg)";
+    return "R2 (-7.0 deg)";
+  };
+
+  const COMBOS = [
+    { id: "esc", keys: ["q", "w"], label: "Q + W", out: "ESC", desc: "Keluar mode / batal dialog (40 ms)" },
+    { id: "tab", keys: ["a", "s"], label: "A + S", out: "TAB", desc: "Indent kode / pindah fokus (40 ms)" },
+    { id: "bspc", keys: ["i", "o"], label: "I + O", out: "BSPC", desc: "Hapus cepat tanpa pindah jempol (40 ms)" }
+  ];
+
+  const PROMPTS = [
+    'const sweep = () => [36, "naen-sweep"];',
+    'halo dunia dari chocofi 36 tombol wireless',
+    'if (layer === "SYM") return "{ [ ( ) ] }";',
+    'mengetik cepat tanpa mengangkat pergelangan tangan'
+  ];
+
+  function getHalfPositions() {
+    const colX = [0, 52, 104, 156, 208], stagY = [46, 24, 12, 22, 32], keys = [];
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) keys.push({ idx: r*5+c, x: colX[c], y: stagY[c]+r*52, rot: 0, thumb: false, row: r, col: c });
+    keys.push({ idx: 15, x: 112, y: 202, rot: 4, thumb: true, row: 3, col: 2 });
+    keys.push({ idx: 16, x: 167, y: 210, rot: 14, thumb: true, row: 3, col: 3 });
+    keys.push({ idx: 17, x: 222, y: 228, rot: 25, thumb: true, row: 3, col: 4 });
+    return keys;
+  }
+  const LEFT_POS = getHalfPositions();
+  const RIGHT_POS = LEFT_POS.map((k) => ({ ...k, x: 208 - k.x, rot: -k.rot }));
+
+  let theme = "dark";
+  let layerIdx = 0;
+  let mode = "keymap";
+  let selected = { side: "LEFT", idx: 8 };
+  let pressedKeys = new Set();
+  let promptIdx = 0;
+  let startTime = null;
+  let hitComboId = null;
+
+  function logEvent(msg) {
+    const box = document.getElementById("eventLog");
+    const row = document.createElement("div");
+    const d = new Date();
+    const ts = [d.getMinutes(), d.getSeconds()].map((x) => String(x).padStart(2, "0")).join(":");
+    row.textContent = `[${ts}] ${msg}`;
+    box.prepend(row);
+    while (box.children.length > 24) box.lastChild.remove();
+  }
+
+  function svgEl(tag, attrs = {}) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+    return el;
+  }
+
+  function renderTabs() {
+    const wrap = document.getElementById("layerTabs"); wrap.innerHTML = "";
+    LAYERS.forEach((l, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "seg-btn";
+      b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(i === layerIdx));
+      b.textContent = l.name;
+      b.addEventListener("click", () => { layerIdx = i; renderTabs(); renderBoard(); renderInspector(); logEvent("Layer -> " + l.name); });
+      wrap.appendChild(b);
+    });
+    document.getElementById("layerDesc").textContent = LAYERS[layerIdx].desc;
+    document.getElementById("modeKeymap").setAttribute("aria-selected", String(mode === "keymap"));
+    document.getElementById("modeMatrix").setAttribute("aria-selected", String(mode === "matrix"));
+  }
+
+  function keyMatchesPhysical(tap) {
+    if (!tap) return false;
+    const t = tap.toLowerCase();
+    for (const pk of pressedKeys) {
+      if (pk === t) return true;
+      if (pk === " " && t === "spc") return true;
+      if (pk === "enter" && t === "ent") return true;
+      if (pk === "backspace" && t === "bspc") return true;
+      if (pk === "escape" && t === "esc") return true;
+      if (pk === "tab" && t === "tab") return true;
+      if (pk === "delete" && t === "del") return true;
+      if (pk === "arrowup" && t === "up") return true;
+      if (pk === "arrowdown" && t === "down") return true;
+      if (pk === "arrowleft" && t === "left") return true;
+      if (pk === "arrowright" && t === "rght") return true;
+    }
+    return false;
+  }
+
+  function drawHalf(svg, side, positions, ox, oy) {
+    const isLeft = side === "LEFT";
+    const layerData = isLeft ? LAYERS[layerIdx].left : LAYERS[layerIdx].right;
+    const outline = isLeft
+      ? "M -12 34 Q -14 22 0 18 L 46 8 Q 76 -4 114 -4 L 218 6 L 340 24 Q 354 26 354 40 L 354 236 Q 354 250 340 256 L 288 294 Q 272 302 254 296 L 210 280 L 106 266 Q 90 264 78 258 L -6 226 Q -18 220 -18 206 L -18 42 Q -18 36 -12 34 Z"
+      : "M -84 24 L 38 6 L 142 -4 Q 180 -4 210 8 L 256 18 Q 270 22 268 34 Q 274 36 274 42 L 274 206 Q 274 220 262 226 L 178 258 Q 166 264 150 266 L 46 280 L 2 296 Q -16 302 -32 294 L -84 256 Q -98 250 -98 236 L -98 40 Q -98 26 -84 24 Z";
+
+    const g = svgEl("g", { transform: `translate(${ox}, ${oy})` });
+    g.appendChild(svgEl("path", { d: outline, fill: "var(--pcb-body)", stroke: "var(--pcb-rim)", "stroke-width": 1.6 }));
+    const title = svgEl("text", { x: isLeft ? 120 : 136, y: -18, class: "silk-side" });
+    title.textContent = isLeft ? "LEFT HALF / CENTRAL" : "RIGHT HALF / PERIPHERAL";
+    g.appendChild(title);
+
+    // MCU bay
+    const mcuX = isLeft ? 270 : -80;
+    g.appendChild(svgEl("rect", { x: mcuX, y: 48, width: 66, height: 118, rx: 6, fill: "rgba(255,255,255,0.03)", stroke: "var(--pcb-rim)", "stroke-dasharray": "3 3" }));
+    const ml = svgEl("text", { x: mcuX + 33, y: 102, class: "silk-text" }); ml.textContent = "nRF52840"; g.appendChild(ml);
+    const ml2 = svgEl("text", { x: mcuX + 33, y: 116, class: "silk-text" }); ml2.textContent = "ZMK BLE"; g.appendChild(ml2);
+
+    // Matrix ROW/COL highlight lines
+    if (mode === "matrix") {
+      const selPos = positions[selected.idx];
+      const sameSide = selected.side === side;
+      for (let r = 0; r < 4; r++) {
+        const rp = positions.filter((k) => k.row === r);
+        const d = rp.map((k, i) => `${i === 0 ? "M" : "L"} ${k.x + 23} ${k.y + 23}`).join(" ");
+        g.appendChild(svgEl("path", { d, class: "trace-line" + (sameSide && selPos.row === r ? " is-active" : "") }));
+      }
+      for (let c = 0; c < 5; c++) {
+        const cp = positions.filter((k) => k.col === c);
+        const d = cp.map((k, i) => `${i === 0 ? "M" : "L"} ${k.x + 23} ${k.y + 23}`).join(" ");
+        g.appendChild(svgEl("path", { d, class: "trace-line" + (sameSide && selPos.col === c ? " is-active" : "") }));
+      }
+    }
+
+    positions.forEach((p) => {
+      const [tap, hold] = layerData[p.idx] || ["", ""];
+      const isHoming = (p.idx === 8 && isLeft) || (p.idx === 6 && !isLeft);
+      const isSel = selected.side === side && selected.idx === p.idx;
+      const isPressed = keyMatchesPhysical(tap);
+      const kg = svgEl("g", {
+        class: "key-group" + (p.thumb || isHoming ? " is-accent" : "") + (isSel ? " is-selected" : "") + (isPressed ? " is-pressed" : ""),
+        transform: `translate(${p.x + 23}, ${p.y + 23}) rotate(${p.rot})`,
+        tabindex: "0", role: "button",
+        "aria-label": `${side} ${MATRIX_CELLS[p.idx]} ${tap}`
+      });
+      kg.appendChild(svgEl("rect", { x: -23, y: -20, width: 46, height: 46, rx: 7, class: "key-skirt" }));
+      kg.appendChild(svgEl("rect", { x: -22.5, y: -23, width: 45, height: 44, rx: 6.5, class: "key-face" }));
+
+      let mTxt = tap, sTxt = hold;
+      if (mode === "matrix") { mTxt = MATRIX_CELLS[p.idx]; sTxt = "D" + (p.idx + 1); }
+
+      const t1 = svgEl("text", { x: 0, y: sTxt ? -6 : -1, class: "key-main" }); t1.textContent = mTxt; kg.appendChild(t1);
+      if (sTxt) { const t2 = svgEl("text", { x: 0, y: 11, class: "key-sub" }); t2.textContent = sTxt; kg.appendChild(t2); }
+
+      const pick = () => {
+        selected = { side, idx: p.idx };
+        renderBoard(); renderInspector();
+        logEvent(`${side} ${MATRIX_CELLS[p.idx]} -> ${LAYERS[layerIdx].name}: ${tap || "(kosong)"}${hold ? " / hold " + hold : ""}`);
+      };
+      kg.addEventListener("click", pick);
+      kg.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+      g.appendChild(kg);
+    });
+    svg.appendChild(g);
+  }
+
+  function renderBoard() {
+    const svg = document.getElementById("boardSvg"); svg.innerHTML = "";
+    drawHalf(svg, "LEFT", LEFT_POS, 54, 42);
+    drawHalf(svg, "RIGHT", RIGHT_POS, 668, 42);
+    const t = svgEl("text", { x: 489, y: 196, class: "silk-side" }); t.textContent = mode === "matrix" ? "COL2ROW" : "NAEN-LAME"; svg.appendChild(t);
+    const t2 = svgEl("text", { x: 489, y: 214, class: "silk-text" }); t2.textContent = mode === "matrix" ? "9 PIN / SISI" : "32 ALPHA + 8 AKSEN"; svg.appendChild(t2);
+  }
+
+  function renderInspector() {
+    const isLeft = selected.side === "LEFT";
+    const [tap, hold] = (isLeft ? LAYERS[layerIdx].left : LAYERS[layerIdx].right)[selected.idx] || ["", ""];
+    document.getElementById("inspPos").textContent = `${selected.side} #${selected.idx} | ${ROW_PROFILE(selected.idx, isLeft)}`;
+    document.getElementById("inspCell").textContent = `${selected.side[0]}_${MATRIX_CELLS[selected.idx]} / D${selected.idx + 1} (1N4148W)`;
+    document.getElementById("inspTap").textContent = tap ? `${LAYERS[layerIdx].name}: ${tap}` : "(transparan)";
+    document.getElementById("inspHold").textContent = hold || "-";
+  }
+
+  function renderCombos() {
+    const wrap = document.getElementById("comboList"); wrap.innerHTML = "";
+    COMBOS.forEach((c) => {
+      const div = document.createElement("div");
+      div.className = "combo-row" + (hitComboId === c.id ? " is-hit" : "");
+      div.innerHTML = `<span><strong>${c.label}</strong> -> <strong>${c.out}</strong></span><span style="color:var(--ink-subtle); font-family:var(--font-sans); font-size:11.5px;">${c.desc}</span>`;
+      div.style.cursor = "pointer";
+      div.addEventListener("click", () => {
+        hitComboId = c.id; renderCombos();
+        logEvent(`COMBO ${c.label} -> ${c.out} (40ms window OK)`);
+        setTimeout(() => { if (hitComboId === c.id) { hitComboId = null; renderCombos(); } }, 650);
+      });
+      wrap.appendChild(div);
+    });
+  }
+
+  // Physical keyboard highlight + combo detection
+  document.addEventListener("keydown", (e) => {
+    const k = e.key.toLowerCase();
+    if (!pressedKeys.has(k)) {
+      pressedKeys.add(k);
+      renderBoard();
+      for (const c of COMBOS) {
+        if (c.keys.every((ck) => pressedKeys.has(ck))) {
+          hitComboId = c.id; renderCombos();
+          logEvent(`COMBO TERPICU: ${c.label} -> ${c.out}`);
+          setTimeout(() => { if (hitComboId === c.id) { hitComboId = null; renderCombos(); } }, 650);
+        }
+      }
+    }
+  });
+  document.addEventListener("keyup", (e) => {
+    pressedKeys.delete(e.key.toLowerCase());
+    renderBoard();
+  });
+  window.addEventListener("blur", () => { pressedKeys.clear(); renderBoard(); });
+
+  // Typing sandbox WPM
+  const sandbox = document.getElementById("sandbox");
+  sandbox.addEventListener("input", () => {
+    const len = sandbox.value.length;
+    if (len === 1 && !startTime) startTime = Date.now();
+    if (len === 0) startTime = null;
+    const mins = startTime ? Math.max(0.01, (Date.now() - startTime) / 60000) : 1;
+    const wpm = startTime ? Math.round((len / 5) / mins) : 0;
+    document.getElementById("statChars").textContent = String(len);
+    document.getElementById("statWpm").textContent = String(wpm);
+  });
+  document.getElementById("nextPromptBtn").addEventListener("click", () => {
+    promptIdx = (promptIdx + 1) % PROMPTS.length;
+    document.getElementById("samplePrompt").textContent = PROMPTS[promptIdx];
+    sandbox.value = ""; startTime = null;
+    document.getElementById("statChars").textContent = "0";
+    document.getElementById("statWpm").textContent = "0";
+    sandbox.focus();
+  });
+  document.getElementById("clearSandboxBtn").addEventListener("click", () => {
+    sandbox.value = ""; startTime = null;
+    document.getElementById("statChars").textContent = "0";
+    document.getElementById("statWpm").textContent = "0";
+    sandbox.focus();
+  });
+
+  document.getElementById("modeKeymap").addEventListener("click", () => { mode = "keymap"; renderTabs(); renderBoard(); });
+  document.getElementById("modeMatrix").addEventListener("click", () => { mode = "matrix"; renderTabs(); renderBoard(); });
+
+  async function syncThemeFromPlan() {
+    try {
+      const r = await fetch("/api/plan", { cache: "no-store" });
+      if (r.ok) { const b = await r.json(); theme = (b.data && b.data.theme === "light") ? "light" : "dark"; }
+    } catch {}
+    document.documentElement.setAttribute("data-theme", theme);
+    document.getElementById("themeToggleBtn").textContent = theme === "dark" ? "Terang" : "Gelap";
+  }
+  document.getElementById("themeToggleBtn").addEventListener("click", async () => {
+    theme = theme === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", theme);
+    document.getElementById("themeToggleBtn").textContent = theme === "dark" ? "Terang" : "Gelap";
+    try {
+      const r = await fetch("/api/plan", { cache: "no-store" });
+      if (r.ok) {
+        const b = await r.json();
+        b.data.theme = theme;
+        await fetch("/api/plan", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b.data) });
+      }
+    } catch {}
+  });
+
+  syncThemeFromPlan();
+  renderTabs();
+  renderBoard();
+  renderInspector();
+  renderCombos();
+  logEvent("Playground siap. Tekan tombol di keyboard atau klik diagram.");
+})();
+</script>
+</body>
+</html>

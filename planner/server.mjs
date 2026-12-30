@@ -13,8 +13,11 @@ const MAX_BODY_BYTES = 1024 * 1024; // 1 MiB
 const STATIC_FILES = {
   "/": { file: path.join(__dirname, "index.html"), type: "text/html; charset=utf-8" },
   "/index.html": { file: path.join(__dirname, "index.html"), type: "text/html; charset=utf-8" },
+  "/playground": { file: path.join(__dirname, "playground.html"), type: "text/html; charset=utf-8" },
+  "/playground.html": { file: path.join(__dirname, "playground.html"), type: "text/html; charset=utf-8" },
   "/cad": { file: path.join(__dirname, "cad-viewer.html"), type: "text/html; charset=utf-8" },
   "/cad-viewer.html": { file: path.join(__dirname, "cad-viewer.html"), type: "text/html; charset=utf-8" },
+  "/styles.css": { file: path.join(__dirname, "styles.css"), type: "text/css; charset=utf-8" },
   "/icon.svg": { file: path.join(__dirname, "icon.svg"), type: "image/svg+xml" },
   "/plan.json": { file: path.join(__dirname, "plan.json"), type: "application/json; charset=utf-8" }
 };
@@ -27,6 +30,7 @@ const STL_FILES = {
   "05_Thumb_Outer_x4.stl": path.join(REPO_ROOT, "cad/keycaps/naen-lame-v1/05_Thumb_Outer_x4.stl"),
   "06_Thumb_Main_Chevron_x2.stl": path.join(REPO_ROOT, "cad/keycaps/naen-lame-v1/06_Thumb_Main_Chevron_x2.stl"),
   "orig_Saddle.stl": path.join(REPO_ROOT, "cad/keycaps/klp-lame/Choc_Stem_Choc_Size_Saddle.stl"),
+  "orig_Saddle_Tilted.stl": path.join(REPO_ROOT, "cad/keycaps/klp-lame/Choc_Stem_Choc_Size_Saddle_Tilted.stl"),
   "case_top.stl": path.join(REPO_ROOT, "cad/chocofi/top.stl"),
   "case_bottom.stl": path.join(REPO_ROOT, "cad/chocofi/bottom.stl")
 };
@@ -155,7 +159,8 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`naen-sweep Planner berjalan di http://${HOST}:${PORT}`);
-  console.log(`CAD STL Viewer berjalan di http://${HOST}:${PORT}/cad`);
+  console.log(`naen-sweep Planner    : http://${HOST}:${PORT}/`);
+  console.log(`naen-sweep Playground : http://${HOST}:${PORT}/playground`);
+  console.log(`naen-sweep CAD Viewer : http://${HOST}:${PORT}/cad`);
   console.log(`Auto-save aktif ke ${PLAN_FILE}`);
 });

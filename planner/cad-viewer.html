@@ -1,83 +1,20 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>naen-sweep CAD Viewer (STL)</title>
+<title>naen-sweep | CAD STL Viewer</title>
 <link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
 <style>
-  :root {
-    --bg: #111110;
-    --surface: #181816;
-    --surface-well: #141412;
-    --border: #2c2c28;
-    --border-strong: #42423c;
-    --ink: #f4f1ea;
-    --ink-muted: #a8a49b;
-    --ink-subtle: #8e8a81;
-    --accent: #f97316;
-    --accent-ink: #111110;
-    --accent-soft: rgba(249, 115, 22, 0.14);
-    --accent-text: #fb923c;
-    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-    --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, monospace;
-  }
-  *, *::before, *::after { box-sizing: border-box; }
-  html, body {
-    margin: 0;
-    padding: 0;
-    height: 100%;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--font-sans);
-    font-size: 13.5px;
-    overflow: hidden;
-  }
-  .layout {
+  html, body { height: 100%; overflow: hidden; }
+  .cad-layout {
     display: grid;
-    grid-template-rows: 52px 1fr;
-    grid-template-columns: 300px 1fr;
+    grid-template-rows: 54px 1fr;
+    grid-template-columns: 312px 1fr;
     height: 100vh;
   }
-  header {
-    grid-column: 1 / -1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 18px;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg);
-  }
-  .brand {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-  }
-  .brand h1 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-  .brand span {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--ink-subtle);
-  }
-  .hdr-link {
-    display: inline-flex;
-    align-items: center;
-    padding: 6px 12px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--ink);
-    text-decoration: none;
-    font-size: 12.5px;
-    font-weight: 600;
-  }
-  .hdr-link:hover { border-color: var(--accent); color: var(--accent-text); }
-
+  .cad-layout > .site-header-fluid { grid-column: 1 / -1; }
   aside {
     border-right: 1px solid var(--border);
     background: var(--surface-well);
@@ -88,130 +25,59 @@
     gap: 16px;
   }
   .group-label {
-    font-size: 10.5px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--ink-subtle);
-    margin: 0 0 6px;
+    font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--ink-subtle); margin: 0 0 6px;
   }
-  .file-list {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
+  .file-list { display: flex; flex-direction: column; gap: 4px; }
   .file-btn {
-    width: 100%;
-    text-align: left;
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--ink-muted);
-    padding: 8px 10px;
-    border-radius: 6px;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    font: inherit;
+    width: 100%; text-align: left; border: 1px solid transparent; background: transparent;
+    color: var(--ink-muted); padding: 8px 10px; border-radius: 6px; cursor: pointer;
+    display: flex; flex-direction: column; gap: 2px; font: inherit;
   }
   .file-btn:hover { background: var(--surface); color: var(--ink); }
-  .file-btn[aria-pressed="true"] {
-    background: var(--accent-soft);
-    border-color: rgba(249, 115, 22, 0.45);
-    color: var(--ink);
-  }
+  .file-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: rgba(249,115,22,0.45); color: var(--ink); }
   .file-name { font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
   .file-sub { font-size: 11px; color: var(--ink-subtle); }
 
   .swatch-row { display: flex; flex-wrap: wrap; gap: 7px; }
-  .swatch {
-    width: 24px; height: 24px; border-radius: 5px;
-    border: 2px solid var(--border-strong); cursor: pointer; padding: 0;
-  }
-  .swatch[aria-pressed="true"] {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
-  }
+  .swatch { width: 24px; height: 24px; border-radius: 5px; border: 2px solid var(--border-strong); cursor: pointer; padding: 0; }
+  .swatch[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
 
   .stats {
-    border: 1px solid var(--border);
-    background: var(--surface);
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    display: grid;
-    gap: 6px;
+    border: 1px solid var(--border); background: var(--surface); border-radius: 8px;
+    padding: 10px 12px; font-family: var(--font-mono); font-size: 11.5px; display: grid; gap: 6px;
   }
   .stat-row { display: flex; justify-content: space-between; gap: 8px; }
   .stat-row span { color: var(--ink-subtle); }
   .stat-row strong { color: var(--ink); }
 
+  .action-col { display: grid; gap: 6px; }
   .stage {
     position: relative;
     background: radial-gradient(circle at 50% 42%, #242420 0%, #141412 66%, #0d0d0c 100%);
-    overflow: hidden;
-    touch-action: none;
+    overflow: hidden; touch-action: none;
   }
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-    cursor: grab;
+  [data-theme="light"] .stage {
+    background: radial-gradient(circle at 50% 42%, #ffffff 0%, #ece9e1 72%, #ded9ce 100%);
   }
+  canvas { display: block; width: 100%; height: 100%; cursor: grab; }
   canvas.is-dragging { cursor: grabbing; }
 
-  .hud-top {
-    position: absolute;
-    left: 16px;
-    top: 14px;
-    pointer-events: none;
-  }
-  .hud-title {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--ink);
-  }
-  .hud-status {
-    margin-top: 2px;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--ink-muted);
-  }
+  .hud-top { position: absolute; left: 16px; top: 14px; pointer-events: none; }
+  .hud-title { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--ink); }
+  .hud-status { margin-top: 2px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); }
 
   .cam-bar {
-    position: absolute;
-    left: 16px;
-    bottom: 16px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    padding: 3px;
-    border-radius: 6px;
-    background: rgba(17, 17, 16, 0.82);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    position: absolute; left: 16px; bottom: 16px; display: flex; flex-wrap: wrap; gap: 4px;
+    padding: 3px; border-radius: 6px; background: rgba(17,17,16,0.82); border: 1px solid rgba(255,255,255,0.12);
   }
-  .cam-btn {
-    border: 0; background: transparent; color: var(--ink-muted);
-    font-family: var(--font-mono); font-size: 11px; font-weight: 600;
-    padding: 6px 10px; border-radius: 4px; cursor: pointer;
-  }
-  .cam-btn:hover, .cam-btn[aria-pressed="true"] {
-    background: var(--accent); color: var(--accent-ink);
-  }
-  .hint {
-    position: absolute;
-    right: 16px;
-    bottom: 20px;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--ink-subtle);
-    pointer-events: none;
-  }
+  [data-theme="light"] .cam-bar { background: rgba(255,255,255,0.88); border-color: var(--border); }
+  .cam-btn { border: 0; background: transparent; color: var(--ink-muted); font-family: var(--font-mono); font-size: 11px; font-weight: 600; padding: 6px 10px; border-radius: 4px; cursor: pointer; }
+  .cam-btn:hover, .cam-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+  .hint { position: absolute; right: 16px; bottom: 20px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-subtle); pointer-events: none; }
 
-  @media (max-width: 780px) {
-    .layout { grid-template-columns: 1fr; grid-template-rows: 52px 46vh 1fr; }
+  @media (max-width: 820px) {
+    .cad-layout { grid-template-columns: 1fr; grid-template-rows: 54px 44vh 1fr; }
     .stage { grid-row: 2; }
     aside { grid-row: 3; border-right: 0; border-top: 1px solid var(--border); }
     .hint { display: none; }
@@ -219,23 +85,30 @@
 </style>
 </head>
 <body>
-<div class="layout">
-  <header>
-    <div class="brand">
-      <h1>naen-sweep CAD Viewer</h1>
-      <span>REAL BINARY STL / WEBGL Z-BUFFER</span>
+<div class="cad-layout">
+  <header class="site-header-fluid">
+    <a class="brand-lockup" href="/">
+      <h1 class="brand-title">naen-sweep</h1>
+      <span class="brand-spec">CHOCOFI 36-KEY</span>
+    </a>
+    <nav class="top-nav" aria-label="Halaman">
+      <a class="nav-link" href="/">Planner</a>
+      <a class="nav-link" href="/playground">Playground</a>
+      <a class="nav-link" href="/cad" aria-current="page">CAD STL</a>
+    </nav>
+    <div class="header-right">
+      <button type="button" class="btn btn-sm" id="themeToggleBtn">Terang</button>
     </div>
-    <a class="hdr-link" href="/">Kembali ke Planner</a>
   </header>
 
   <aside>
     <div>
-      <p class="group-label">Keycaps naen-lame v1</p>
+      <p class="group-label">Keycaps naen-lame v1 (Terkalibrasi)</p>
       <div class="file-list" id="listCustom"></div>
     </div>
 
     <div>
-      <p class="group-label">Pembanding &amp; Case 3D</p>
+      <p class="group-label">Pembanding Resmi &amp; Case 3D</p>
       <div class="file-list" id="listRef"></div>
     </div>
 
@@ -252,6 +125,13 @@
         <div class="stat-row"><span>Volume murni</span><strong id="stVol">-</strong></div>
         <div class="stat-row"><span>Estimasi +35%</span><strong id="stCost">-</strong></div>
       </div>
+    </div>
+
+    <div class="action-col">
+      <p class="group-label" style="margin-bottom:2px;">Aksi Cepat Order</p>
+      <a class="btn btn-sm btn-shop" id="downloadStlBtn" href="/stl/06_Thumb_Main_Chevron_x2.stl" download>Download STL Aktif</a>
+      <button type="button" class="btn btn-sm" id="copyResinBtn">Salin Chat Toko Resin 12K</button>
+      <button type="button" class="btn btn-sm" id="copyCaseBtn">Salin Chat Toko Case PETG</button>
     </div>
   </aside>
 
@@ -272,16 +152,19 @@
   </main>
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
 (() => {
   const FILES = [
     { key: "06_Thumb_Main_Chevron_x2.stl", group: "custom", label: "06_Thumb_Main_Chevron", sub: "x2 | SPC/BSPC + chevron deboss", col: "#e85d1a" },
     { key: "03_R1_Homing_FJ_x2.stl", group: "custom", label: "03_R1_Homing_FJ", sub: "x2 | F & J + titik taktil", col: "#e85d1a" },
     { key: "05_Thumb_Outer_x4.stl", group: "custom", label: "05_Thumb_Outer", sub: "x4 | Thumb roll + dash deboss", col: "#e85d1a" },
-    { key: "01_R0_TopRow_x12.stl", group: "custom", label: "01_R0_TopRow", sub: "x12 | Wave Well -5.5 deg", col: "#f0ece3" },
-    { key: "02_R1_HomeRow_x10.stl", group: "custom", label: "02_R1_HomeRow", sub: "x10 | Neutral balanced dish", col: "#f0ece3" },
-    { key: "04_R2_BotRow_x10.stl", group: "custom", label: "04_R2_BotRow", sub: "x10 | Wave Well +5.0 deg", col: "#f0ece3" },
-    { key: "orig_Saddle.stl", group: "ref", label: "KLP Lame Asli (Saddle)", sub: "Pembanding sebelum modifikasi", col: "#b8bcc2" },
+    { key: "01_R0_TopRow_x12.stl", group: "custom", label: "01_R0_TopRow", sub: "x12 | Calibrated +8.5 deg", col: "#f0ece3" },
+    { key: "02_R1_HomeRow_x10.stl", group: "custom", label: "02_R1_HomeRow", sub: "x10 | Neutral 0.0 deg saddle", col: "#f0ece3" },
+    { key: "04_R2_BotRow_x10.stl", group: "custom", label: "04_R2_BotRow", sub: "x10 | Calibrated -7.0 deg", col: "#f0ece3" },
+    { key: "orig_Saddle.stl", group: "ref", label: "KLP Lame Asli (Saddle)", sub: "Resmi 0.00 deg", col: "#b8bcc2" },
+    { key: "orig_Saddle_Tilted.stl", group: "ref", label: "KLP Lame Asli (Tilted)", sub: "Resmi +20.29 deg", col: "#9aa0a6" },
     { key: "case_top.stl", group: "ref", label: "Case Chocofi top.stl", sub: "v1 cutout 13.9x13.9 mm", col: "#2a2b2e" },
     { key: "case_bottom.stl", group: "ref", label: "Case Chocofi bottom.stl", sub: "v1 base 3.4 mm", col: "#2a2b2e" }
   ];
@@ -295,302 +178,199 @@
     { name: "Bone", hex: "#d6ccb8" }
   ];
 
+  const CHAT_RESIN = `Halo kak, mau cetak 6 file STL keycaps Choc v1 (naen-lame v1, total 40 pcs):
+- 01_R0_TopRow_x12.stl : 12 pcs (warna utama)
+- 02_R1_HomeRow_x10.stl : 10 pcs (warna utama)
+- 04_R2_BotRow_x10.stl : 10 pcs (warna utama)
+- 03_R1_Homing_FJ_x2.stl : 2 pcs (warna aksen)
+- 05_Thumb_Outer_x4.stl : 4 pcs (warna aksen)
+- 06_Thumb_Main_Chevron_x2.stl : 2 pcs (warna aksen)
+
+Bahan: ABS (atau Hard Tough Resin)
+Mohon support tidak menempel di bagian dalam kaki stem Choc v1 supaya presisi di switch.
+Boleh bantu screenshot estimasi total ml di Chitubox dan biayanya ya kak? Terima kasih.`;
+
+  const CHAT_CASE = `Halo kak, mau cetak case split keyboard (2 file STL: top.stl dan bottom.stl).
+Total yang dibutuhkan 4 pcs:
+- top.stl: 1x normal + 1x MIRROR (kiri & kanan)
+- bottom.stl: 1x normal + 1x MIRROR (kiri & kanan)
+
+Spek: PETG, layer height 0.16-0.20 mm, 3-4 walls, infill 20%.
+Dimensi cutout switch standar v1 (13.9x13.9 mm) mohon tidak diubah.
+Boleh bantu estimasi total berat (gram) dan biayanya ya kak? Terima kasih.`;
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+  async function copyText(txt, okMsg) {
+    try { await navigator.clipboard.writeText(txt); showToast(okMsg); }
+    catch { showToast("Gagal menyalin otomatis."); }
+  }
+
   const canvas = document.getElementById("glCanvas");
   const gl = canvas.getContext("webgl", { antialias: true, alpha: true })
           || canvas.getContext("experimental-webgl", { antialias: true, alpha: true });
+  if (!gl) { document.getElementById("hudStatus").textContent = "WebGL tidak didukung browser ini."; return; }
 
-  if (!gl) {
-    document.getElementById("hudStatus").textContent = "WebGL tidak didukung browser ini.";
-    return;
-  }
+  const vsSrc = `attribute vec3 aPos; attribute vec3 aNorm; uniform mat4 uVP; varying vec3 vN; varying vec3 vP; void main(){ gl_Position = uVP * vec4(aPos,1.0); vN=aNorm; vP=aPos; }`;
+  const fsSrc = `precision mediump float; varying vec3 vN; varying vec3 vP; uniform vec3 uEye; uniform vec3 uColor;
+    void main(){ vec3 N=normalize(vN); vec3 V=normalize(uEye-vP); if(dot(N,V)<0.0) N=-N;
+      vec3 L1=normalize(vec3(0.55,0.72,0.85)); vec3 L2=normalize(vec3(-0.70,-0.45,0.45)); vec3 L3=normalize(vec3(0.0,0.15,-0.95));
+      float d1=max(dot(N,L1),0.0), d2=max(dot(N,L2),0.0), d3=max(dot(N,L3),0.0);
+      float spec=pow(max(dot(N,normalize(L1+V)),0.0),32.0)*0.22; float rim=pow(1.0-max(dot(N,V),0.0),3.0)*0.10;
+      gl_FragColor=vec4(clamp(uColor*(0.28+0.56*d1+0.26*d2+0.16*d3)+vec3(spec+rim),0.0,1.0),1.0); }`;
+  const compile = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); return sh; };
+  const prog = gl.createProgram(); gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc)); gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc)); gl.linkProgram(prog);
+  gl.useProgram(prog); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+  const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  const aPos = gl.getAttribLocation(prog, "aPos"), aNorm = gl.getAttribLocation(prog, "aNorm");
+  gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(aNorm); gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, 24, 12);
+  const uVP = gl.getUniformLocation(prog, "uVP"), uEye = gl.getUniformLocation(prog, "uEye"), uColor = gl.getUniformLocation(prog, "uColor");
 
-  const vsSrc = `
-    attribute vec3 aPos;
-    attribute vec3 aNorm;
-    uniform mat4 uVP;
-    varying vec3 vN;
-    varying vec3 vP;
-    void main() {
-      gl_Position = uVP * vec4(aPos, 1.0);
-      vN = aNorm;
-      vP = aPos;
-    }
-  `;
-  const fsSrc = `
-    precision mediump float;
-    varying vec3 vN;
-    varying vec3 vP;
-    uniform vec3 uEye;
-    uniform vec3 uColor;
-    void main() {
-      vec3 N = normalize(vN);
-      vec3 V = normalize(uEye - vP);
-      if (dot(N, V) < 0.0) N = -N;
-      vec3 L1 = normalize(vec3(0.55, 0.72, 0.85));
-      vec3 L2 = normalize(vec3(-0.70, -0.45, 0.45));
-      vec3 L3 = normalize(vec3(0.0, 0.15, -0.95));
-      float d1 = max(dot(N, L1), 0.0);
-      float d2 = max(dot(N, L2), 0.0);
-      float d3 = max(dot(N, L3), 0.0);
-      vec3 H = normalize(L1 + V);
-      float spec = pow(max(dot(N, H), 0.0), 32.0) * 0.22;
-      float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0) * 0.10;
-      vec3 col = uColor * (0.28 + 0.56 * d1 + 0.26 * d2 + 0.16 * d3) + vec3(spec + rim);
-      gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
-    }
-  `;
+  const norm3 = (v) => { const l = Math.hypot(v[0],v[1],v[2]) || 1; return [v[0]/l,v[1]/l,v[2]/l]; };
+  const sub3 = (a,b) => [a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+  const cross3 = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const dot3 = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const persp = (fov, asp, n, f) => { const k=1/Math.tan(fov/2), nf=1/(n-f); return new Float32Array([k/asp,0,0,0,0,k,0,0,0,0,(f+n)*nf,-1,0,0,2*f*n*nf,0]); };
+  const lookAt = (e,t,u) => { const z=norm3(sub3(e,t)), x=norm3(cross3(u,z)), y=cross3(z,x); return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot3(x,e),-dot3(y,e),-dot3(z,e),1]); };
+  const mul = (a,b) => { const o=new Float32Array(16); for(let c=0;c<4;c++) for(let r=0;r<4;r++) o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3]; return o; };
+  const hex01 = (h) => { const n = parseInt(h.replace("#",""), 16); return [((n>>16)&255)/255, ((n>>8)&255)/255, (n&255)/255]; };
 
-  function compile(type, src) {
-    const s = gl.createShader(type);
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-    return s;
-  }
-  const prog = gl.createProgram();
-  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
-  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
-  gl.linkProgram(prog);
-  gl.useProgram(prog);
-  gl.enable(gl.DEPTH_TEST);
-  gl.depthFunc(gl.LEQUAL);
-
-  const vbo = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-  const aPos = gl.getAttribLocation(prog, "aPos");
-  const aNorm = gl.getAttribLocation(prog, "aNorm");
-  gl.enableVertexAttribArray(aPos);
-  gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 24, 0);
-  gl.enableVertexAttribArray(aNorm);
-  gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, 24, 12);
-  const uVP = gl.getUniformLocation(prog, "uVP");
-  const uEye = gl.getUniformLocation(prog, "uEye");
-  const uColor = gl.getUniformLocation(prog, "uColor");
-
-  // 3D math
-  const norm3 = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; };
-  const sub3 = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
-  const cross3 = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
-  const dot3 = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
-  function perspective(fov, aspect, near, far) {
-    const f = 1 / Math.tan(fov / 2), nf = 1 / (near - far);
-    return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
-  }
-  function lookAt(eye, target, up) {
-    const z = norm3(sub3(eye, target));
-    const x = norm3(cross3(up, z));
-    const y = cross3(z, x);
-    return new Float32Array([
-      x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0,
-      -dot3(x,eye),-dot3(y,eye),-dot3(z,eye),1
-    ]);
-  }
-  function mul(a, b) {
-    const o = new Float32Array(16);
-    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
-      o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
-    }
-    return o;
-  }
-  function hexToRgb01(h) {
-    const s = h.replace("#", "");
-    const n = parseInt(s, 16);
-    return [((n>>16)&255)/255, ((n>>8)&255)/255, (n&255)/255];
-  }
-
-  let vertCount = 0;
-  let radius = 10;
-  let activeColor = "#e85d1a";
-  let activeKey = FILES[0].key;
+  let vertCount = 0, radius = 10, activeColor = "#e85d1a", activeKey = FILES[0].key, theme = "dark";
   const cache = new Map();
-
   const cam = { yaw: 0.65, pitch: 0.55, zoom: 1.0, tyaw: 0.65, tpitch: 0.55, tzoom: 1.0 };
   let animId = null;
 
   function parseBinarySTL(buf) {
-    const dv = new DataView(buf);
-    const nTri = dv.getUint32(80, true);
-    const data = new Float32Array(nTri * 18); // 3 verts * (pos3 + norm3)
-    let minx=1e9, miny=1e9, minz=1e9, maxx=-1e9, maxy=-1e9, maxz=-1e9, vol6 = 0;
-    let off = 84;
-    let out = 0;
-    for (let i = 0; i < nTri; i++) {
-      const ax = dv.getFloat32(off+12, true), ay = dv.getFloat32(off+16, true), az = dv.getFloat32(off+20, true);
-      const bx = dv.getFloat32(off+24, true), by = dv.getFloat32(off+28, true), bz = dv.getFloat32(off+32, true);
-      const cx = dv.getFloat32(off+36, true), cy = dv.getFloat32(off+40, true), cz = dv.getFloat32(off+44, true);
-      off += 50;
+    const dv = new DataView(buf), nTri = dv.getUint32(80, true), data = new Float32Array(nTri * 18);
+    let minx=1e9,miny=1e9,minz=1e9,maxx=-1e9,maxy=-1e9,maxz=-1e9,vol6=0,off=84,out=0;
+    for (let i=0;i<nTri;i++) {
+      const ax=dv.getFloat32(off+12,true),ay=dv.getFloat32(off+16,true),az=dv.getFloat32(off+20,true);
+      const bx=dv.getFloat32(off+24,true),by=dv.getFloat32(off+28,true),bz=dv.getFloat32(off+32,true);
+      const cx=dv.getFloat32(off+36,true),cy=dv.getFloat32(off+40,true),cz=dv.getFloat32(off+44,true);
+      off+=50;
       const n = norm3(cross3([bx-ax,by-ay,bz-az],[cx-ax,cy-ay,cz-az]));
-      vol6 += ax*(by*cz-bz*cy) + bx*(cy*az-cz*ay) + cx*(ay*bz-az*by);
-      if (ax<minx) minx=ax; if (ax>maxx) maxx=ax;
-      if (bx<minx) minx=bx; if (bx>maxx) maxx=bx;
-      if (cx<minx) minx=cx; if (cx>maxx) maxx=cx;
-      if (ay<miny) miny=ay; if (ay>maxy) maxy=ay;
-      if (by<miny) miny=by; if (by>maxy) maxy=by;
-      if (cy<miny) miny=cy; if (cy>maxy) maxy=cy;
-      if (az<minz) minz=az; if (az>maxz) maxz=az;
-      if (bz<minz) minz=bz; if (bz>maxz) maxz=bz;
-      if (cz<minz) minz=cz; if (cz>maxz) maxz=cz;
-
-      data[out++]=ax; data[out++]=ay; data[out++]=az; data[out++]=n[0]; data[out++]=n[1]; data[out++]=n[2];
-      data[out++]=bx; data[out++]=by; data[out++]=bz; data[out++]=n[0]; data[out++]=n[1]; data[out++]=n[2];
-      data[out++]=cx; data[out++]=cy; data[out++]=cz; data[out++]=n[0]; data[out++]=n[1]; data[out++]=n[2];
+      vol6 += ax*(by*cz-bz*cy)+bx*(cy*az-cz*ay)+cx*(ay*bz-az*by);
+      if(ax<minx)minx=ax;if(ax>maxx)maxx=ax;if(bx<minx)minx=bx;if(bx>maxx)maxx=bx;if(cx<minx)minx=cx;if(cx>maxx)maxx=cx;
+      if(ay<miny)miny=ay;if(ay>maxy)maxy=ay;if(by<miny)miny=by;if(by>maxy)maxy=by;if(cy<miny)miny=cy;if(cy>maxy)maxy=cy;
+      if(az<minz)minz=az;if(az>maxz)maxz=az;if(bz<minz)minz=bz;if(bz>maxz)maxz=bz;if(cz<minz)minz=cz;if(cz>maxz)maxz=cz;
+      data[out++]=ax;data[out++]=ay;data[out++]=az;data[out++]=n[0];data[out++]=n[1];data[out++]=n[2];
+      data[out++]=bx;data[out++]=by;data[out++]=bz;data[out++]=n[0];data[out++]=n[1];data[out++]=n[2];
+      data[out++]=cx;data[out++]=cy;data[out++]=cz;data[out++]=n[0];data[out++]=n[1];data[out++]=n[2];
     }
-    const cx0 = (minx+maxx)/2, cy0 = (miny+maxy)/2, cz0 = (minz+maxz)/2;
-    for (let i = 0; i < data.length; i += 6) {
-      data[i] -= cx0; data[i+1] -= cy0; data[i+2] -= cz0;
-    }
-    const dx = maxx-minx, dy = maxy-miny, dz = maxz-minz;
-    return {
-      data, nTri, dx, dy, dz,
-      rad: Math.hypot(dx, dy, dz) * 0.5,
-      ml: Math.abs(vol6) / 6 / 1000
-    };
+    const cx0=(minx+maxx)/2,cy0=(miny+maxy)/2,cz0=(minz+maxz)/2;
+    for(let i=0;i<data.length;i+=6){data[i]-=cx0;data[i+1]-=cy0;data[i+2]-=cz0;}
+    const dx=maxx-minx,dy=maxy-miny,dz=maxz-minz;
+    return { data, nTri, dx, dy, dz, rad: Math.hypot(dx,dy,dz)*0.5, ml: Math.abs(vol6)/6/1000 };
   }
 
   function resize() {
-    const r = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(1, Math.round(r.width * dpr));
-    const h = Math.max(1, Math.round(r.height * dpr));
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w; canvas.height = h;
-    }
+    const r = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.round(r.width*dpr)), h = Math.max(1, Math.round(r.height*dpr));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   }
-
   function draw() {
-    resize();
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    resize(); gl.viewport(0,0,canvas.width,canvas.height);
+    gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     if (!vertCount) return;
-    const dist = (radius * 2.55) / cam.zoom;
-    const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
-    const eye = [dist * cp * Math.sin(cam.yaw), -dist * cp * Math.cos(cam.yaw), dist * sp];
-    const upHint = Math.abs(sp) > 0.99 ? [0, 1, 0] : [0, 0, 1];
-    const vp = mul(perspective(36 * Math.PI / 180, canvas.width / canvas.height, radius * 0.05, radius * 30), lookAt(eye, [0,0,0], upHint));
-    gl.uniformMatrix4fv(uVP, false, vp);
+    const dist = (radius * 2.55) / cam.zoom, cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    const eye = [dist*cp*Math.sin(cam.yaw), -dist*cp*Math.cos(cam.yaw), dist*sp];
+    const up = Math.abs(sp) > 0.99 ? [0,1,0] : [0,0,1];
+    gl.uniformMatrix4fv(uVP, false, mul(persp(36*Math.PI/180, canvas.width/canvas.height, radius*0.05, radius*30), lookAt(eye,[0,0,0],up)));
     gl.uniform3f(uEye, eye[0], eye[1], eye[2]);
-    const rgb = hexToRgb01(activeColor);
-    gl.uniform3f(uColor, rgb[0], rgb[1], rgb[2]);
+    const rgb = hex01(activeColor); gl.uniform3f(uColor, rgb[0], rgb[1], rgb[2]);
     gl.drawArrays(gl.TRIANGLES, 0, vertCount);
   }
-
   function stepAnim() {
     let dirty = false;
     [["yaw","tyaw"],["pitch","tpitch"],["zoom","tzoom"]].forEach(([k,tk]) => {
-      const d = cam[tk] - cam[k];
-      if (Math.abs(d) > 0.002) { cam[k] += d * 0.16; dirty = true; } else cam[k] = cam[tk];
+      const d = cam[tk]-cam[k]; if (Math.abs(d)>0.002) { cam[k]+=d*0.16; dirty=true; } else cam[k]=cam[tk];
     });
-    draw();
-    animId = dirty ? requestAnimationFrame(stepAnim) : null;
+    draw(); animId = dirty ? requestAnimationFrame(stepAnim) : null;
   }
   function kick() { if (!animId) animId = requestAnimationFrame(stepAnim); }
 
   function renderSwatches() {
-    const wrap = document.getElementById("swatches");
-    wrap.innerHTML = "";
+    const w = document.getElementById("swatches"); w.innerHTML = "";
     SWATCHES.forEach((s) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "swatch"; b.style.background = s.hex;
-      b.title = s.name; b.setAttribute("aria-label", s.name);
-      b.setAttribute("aria-pressed", String(s.hex.toLowerCase() === activeColor.toLowerCase()));
-      b.addEventListener("click", () => {
-        activeColor = s.hex;
-        renderSwatches();
-        draw();
-      });
-      wrap.appendChild(b);
+      const b = document.createElement("button"); b.type="button"; b.className="swatch"; b.style.background=s.hex;
+      b.title=s.name; b.setAttribute("aria-label", s.name); b.setAttribute("aria-pressed", String(s.hex.toLowerCase()===activeColor.toLowerCase()));
+      b.addEventListener("click", () => { activeColor=s.hex; renderSwatches(); draw(); });
+      w.appendChild(b);
     });
   }
 
   async function loadSTL(meta) {
-    activeKey = meta.key;
-    activeColor = meta.col;
-    renderFileLists();
-    renderSwatches();
+    activeKey = meta.key; activeColor = meta.col;
+    document.getElementById("downloadStlBtn").href = "/stl/" + encodeURIComponent(meta.key);
+    renderFileLists(); renderSwatches();
     document.getElementById("hudTitle").textContent = meta.label;
     document.getElementById("hudStatus").textContent = "Memuat " + meta.key + "...";
-
     try {
       let parsed = cache.get(meta.key);
       if (!parsed) {
         const res = await fetch("/stl/" + encodeURIComponent(meta.key));
         if (!res.ok) throw new Error("HTTP " + res.status);
-        const buf = await res.arrayBuffer();
-        parsed = parseBinarySTL(buf);
+        parsed = parseBinarySTL(await res.arrayBuffer());
         cache.set(meta.key, parsed);
       }
-      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-      gl.bufferData(gl.ARRAY_BUFFER, parsed.data, gl.STATIC_DRAW);
-      vertCount = parsed.nTri * 3;
-      radius = parsed.rad;
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, parsed.data, gl.STATIC_DRAW);
+      vertCount = parsed.nTri * 3; radius = parsed.rad;
       document.getElementById("stTris").textContent = parsed.nTri.toLocaleString("id-ID");
       document.getElementById("stSize").textContent = `${parsed.dx.toFixed(1)} x ${parsed.dy.toFixed(1)} x ${parsed.dz.toFixed(1)}`;
       document.getElementById("stVol").textContent = `${parsed.ml.toFixed(2)} ml`;
-      document.getElementById("stCost").textContent = `Rp${Math.round(parsed.ml * 1.35 * 3500).toLocaleString("id-ID")} /pcs`;
+      document.getElementById("stCost").textContent = `Rp${Math.round(parsed.ml*1.35*3500).toLocaleString("id-ID")} /pcs`;
       document.getElementById("hudStatus").textContent = meta.sub;
       draw();
-    } catch (err) {
-      document.getElementById("hudStatus").textContent = "Gagal memuat STL: " + err.message;
-      console.error(err);
-    }
+    } catch (e) { document.getElementById("hudStatus").textContent = "Gagal memuat: " + e.message; }
   }
 
   function renderFileLists() {
-    const lc = document.getElementById("listCustom");
-    const lr = document.getElementById("listRef");
+    const lc = document.getElementById("listCustom"), lr = document.getElementById("listRef");
     lc.innerHTML = ""; lr.innerHTML = "";
     FILES.forEach((f) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "file-btn";
-      b.setAttribute("aria-pressed", String(f.key === activeKey));
+      const b = document.createElement("button"); b.type="button"; b.className="file-btn";
+      b.setAttribute("aria-pressed", String(f.key===activeKey));
       b.innerHTML = `<span class="file-name">${f.label}</span><span class="file-sub">${f.sub}</span>`;
       b.addEventListener("click", () => loadSTL(f));
-      (f.group === "custom" ? lc : lr).appendChild(b);
+      (f.group==="custom" ? lc : lr).appendChild(b);
     });
   }
 
-  let drag = false, lx = 0, ly = 0;
-  canvas.addEventListener("pointerdown", (e) => {
-    drag = true; lx = e.clientX; ly = e.clientY;
-    canvas.classList.add("is-dragging");
-    canvas.setPointerCapture(e.pointerId);
-  });
-  canvas.addEventListener("pointermove", (e) => {
-    if (!drag) return;
-    const dx = e.clientX - lx, dy = e.clientY - ly;
-    lx = e.clientX; ly = e.clientY;
-    cam.tyaw = cam.yaw = cam.yaw - dx * 0.009;
-    cam.tpitch = cam.pitch = Math.max(-1.52, Math.min(1.52, cam.pitch + dy * 0.009));
-    draw();
-  });
-  const end = () => { drag = false; canvas.classList.remove("is-dragging"); };
-  canvas.addEventListener("pointerup", end);
-  canvas.addEventListener("pointercancel", end);
-  canvas.addEventListener("wheel", (e) => {
-    e.preventDefault();
-    cam.tzoom = cam.zoom = Math.max(0.55, Math.min(3.0, cam.zoom * (e.deltaY > 0 ? 0.92 : 1.09)));
-    draw();
-  }, { passive: false });
+  let drag=false,lx=0,ly=0;
+  canvas.addEventListener("pointerdown",(e)=>{drag=true;lx=e.clientX;ly=e.clientY;canvas.classList.add("is-dragging");canvas.setPointerCapture(e.pointerId);});
+  canvas.addEventListener("pointermove",(e)=>{if(!drag)return;cam.tyaw=cam.yaw=cam.yaw-(e.clientX-lx)*0.009;cam.tpitch=cam.pitch=Math.max(-1.52,Math.min(1.52,cam.pitch+(e.clientY-ly)*0.009));lx=e.clientX;ly=e.clientY;draw();});
+  const end=()=>{drag=false;canvas.classList.remove("is-dragging");};
+  canvas.addEventListener("pointerup",end); canvas.addEventListener("pointercancel",end);
+  canvas.addEventListener("wheel",(e)=>{e.preventDefault();cam.tzoom=cam.zoom=Math.max(0.55,Math.min(3.0,cam.zoom*(e.deltaY>0?0.92:1.09)));draw();},{passive:false});
 
-  const presets = {
-    iso: { yaw: 0.65, pitch: 0.55, zoom: 1.0 },
-    top: { yaw: 0.0, pitch: 1.51, zoom: 1.05 },
-    bottom: { yaw: 0.0, pitch: -1.51, zoom: 1.05 },
-    side: { yaw: Math.PI / 2, pitch: 0.06, zoom: 1.08 },
-    front: { yaw: 0.0, pitch: 0.06, zoom: 1.08 }
-  };
-  document.querySelectorAll(".cam-btn").forEach((b) => {
-    b.addEventListener("click", () => {
-      const p = presets[b.dataset.cam];
-      if (!p) return;
-      document.querySelectorAll(".cam-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-      cam.tyaw = p.yaw; cam.tpitch = p.pitch; cam.tzoom = p.zoom;
-      kick();
-    });
+  const presets = { iso:{yaw:0.65,pitch:0.55,zoom:1.0}, top:{yaw:0,pitch:1.51,zoom:1.05}, bottom:{yaw:0,pitch:-1.51,zoom:1.05}, side:{yaw:Math.PI/2,pitch:0.06,zoom:1.08}, front:{yaw:0,pitch:0.06,zoom:1.08} };
+  document.querySelectorAll(".cam-btn").forEach((b)=>b.addEventListener("click",()=>{
+    const p=presets[b.dataset.cam]; if(!p)return;
+    document.querySelectorAll(".cam-btn").forEach((x)=>x.setAttribute("aria-pressed",String(x===b)));
+    cam.tyaw=p.yaw;cam.tpitch=p.pitch;cam.tzoom=p.zoom;kick();
+  }));
+
+  document.getElementById("copyResinBtn").addEventListener("click", () => copyText(CHAT_RESIN, "Chat toko resin 12K disalin."));
+  document.getElementById("copyCaseBtn").addEventListener("click", () => copyText(CHAT_CASE, "Chat toko case PETG disalin."));
+
+  async function syncTheme() {
+    try { const r = await fetch("/api/plan", { cache: "no-store" }); if (r.ok) { const b = await r.json(); theme = (b.data && b.data.theme==="light") ? "light" : "dark"; } } catch {}
+    document.documentElement.setAttribute("data-theme", theme);
+    document.getElementById("themeToggleBtn").textContent = theme === "dark" ? "Terang" : "Gelap";
+  }
+  document.getElementById("themeToggleBtn").addEventListener("click", async () => {
+    theme = theme === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", theme);
+    document.getElementById("themeToggleBtn").textContent = theme === "dark" ? "Terang" : "Gelap";
+    try { const r = await fetch("/api/plan", { cache: "no-store" }); if (r.ok) { const b = await r.json(); b.data.theme = theme; await fetch("/api/plan", { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(b.data) }); } } catch {}
   });
 
   window.addEventListener("resize", draw);
+  syncTheme();
   loadSTL(FILES[0]);
 })();
 </script>

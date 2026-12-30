@@ -15,14 +15,16 @@ naen-sweep/
 |       |-- generate_naen_lame.py  # Skrip modifier geometri parametrik (stem Z <= 3.35 mm utuh)
 |       `-- naen-lame-v1/          # 6 STL siap cetak resin 12K ABS (40 pcs total) + panduan order
 `-- planner/
-    |-- index.html                 # Web planner + Preview WebGL 3D + editor BOM IDR
-    |-- cad-viewer.html            # WebGL STL viewer langsung untuk file asli di disk
+    |-- styles.css                 # Design system bersama (Obsidian dark / Drafting Bone light)
+    |-- index.html                 # Page 1: Planner, anggaran IDR, daftar belanja & panduan rakit
+    |-- playground.html            # Page 2: Cara kerja 36-key, typing sandbox, combo & matriks 4x5
+    |-- cad-viewer.html            # Page 3: Real WebGL binary STL viewer + tombol salin chat seller
     |-- server.mjs                 # Server lokal ringan (auto-save ke planner/plan.json)
-    |-- plan.json                  # Daftar belanja, link toko/referensi, harga, dan desain 3D
+    |-- plan.json                  # Daftar belanja, link toko/referensi, harga, dan catatan
     `-- icon.svg
 ```
 
-## Menjalankan Planner & CAD Viewer Lokal
+## Menjalankan Planner, Playground & CAD Viewer Lokal
 
 Pastikan Node.js terpasang, lalu jalankan dari root repo:
 
@@ -30,8 +32,9 @@ Pastikan Node.js terpasang, lalu jalankan dari root repo:
 node planner/server.mjs
 ```
 
-- Planner & BOM (auto-save ke `planner/plan.json`): `http://127.0.0.1:4173`
-- Real Binary STL CAD Viewer: `http://127.0.0.1:4173/cad`
+- **Planner & BOM** (auto-save ke `planner/plan.json`): `http://127.0.0.1:4173/`
+- **Cara Kerja & Playground** (live typing + combo + matriks 4x5): `http://127.0.0.1:4173/playground`
+- **CAD STL Viewer** (WebGL asli + compare `Saddle_Tilted`): `http://127.0.0.1:4173/cad`
 
 ## Regenerasi Keycaps `naen-lame v1`
 

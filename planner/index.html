@@ -3,1404 +3,166 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="ghostex-page" content="v2">
-<title>naen-sweep Planner</title>
+<title>naen-sweep | Planner &amp; BOM</title>
 <link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
 <style>
-  :root {
-    --bg: #111110;
-    --surface: #181816;
-    --surface-raised: #20201d;
-    --surface-well: #141412;
-    --surface-hover: #262622;
-    --border: #2c2c28;
-    --border-strong: #42423c;
-    --ink: #f4f1ea;
-    --ink-muted: #a8a49b;
-    --ink-subtle: #8e8a81;
-    --accent: #f97316;
-    --accent-hover: #ea580c;
-    --accent-ink: #111110;
-    --accent-soft: rgba(249, 115, 22, 0.13);
-    --accent-text: #fb923c;
-    --ok: #4ade80;
-    --ok-soft: rgba(74, 222, 128, 0.12);
-    --warn-bg: rgba(245, 158, 11, 0.10);
-    --warn-border: rgba(245, 158, 11, 0.36);
-    --warn-text: #fbbf24;
-    --danger: #f87171;
-    --danger-soft: rgba(248, 113, 113, 0.12);
-
-    /* Tactile keyboard stage tokens */
-    --pcb-body: #151513;
-    --pcb-rim: #3b3b35;
-    --pcb-silk: #8c887f;
-    --pcb-hole: #0a0a09;
-    --pcb-copper: #78716c;
-    --cap-skirt: #0d0d0b;
-    --cap-face: #2a2a26;
-    --cap-edge: #46463f;
-    --cap-top-line: rgba(255, 255, 255, 0.08);
-    --cap-thumb-face: #26211c;
-    --cap-thumb-edge: #7c4a26;
-    --cap-active-face: #f97316;
-    --cap-active-edge: #fdba74;
-    --cap-active-ink: #111110;
-    --cap-ink: #f4f1ea;
-    --cap-sub: #b5b0a5;
-
-    --r-sm: 6px;
-    --r-md: 10px;
-    --r-lg: 14px;
-    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-    --modal-shadow: 0 28px 64px rgba(0, 0, 0, 0.6);
-  }
-
-  [data-theme="light"] {
-    --bg: #f5f3ee;
-    --surface: #ffffff;
-    --surface-raised: #f0ede6;
-    --surface-well: #ebe7de;
-    --surface-hover: #e6e2d8;
-    --border: #d8d3c8;
-    --border-strong: #b6b0a2;
-    --ink: #171614;
-    --ink-muted: #57534e;
-    --ink-subtle: #68635c;
-    --accent: #c2410c;
-    --accent-hover: #9a3412;
-    --accent-ink: #ffffff;
-    --accent-soft: rgba(194, 65, 12, 0.09);
-    --accent-text: #c2410c;
-    --ok: #15803d;
-    --ok-soft: rgba(21, 128, 61, 0.10);
-    --warn-bg: rgba(146, 64, 14, 0.07);
-    --warn-border: rgba(146, 64, 14, 0.30);
-    --warn-text: #92400e;
-    --danger: #b91c1c;
-    --danger-soft: rgba(185, 28, 28, 0.08);
-
-    --pcb-body: #23221f;
-    --pcb-rim: #4b4942;
-    --pcb-silk: #b6b1a6;
-    --pcb-hole: #11110f;
-    --pcb-copper: #a8a29e;
-    --cap-skirt: #0d0d0b;
-    --cap-face: #f4f1ea;
-    --cap-edge: #c9c3b6;
-    --cap-top-line: rgba(255, 255, 255, 0.8);
-    --cap-thumb-face: #f7eae1;
-    --cap-thumb-edge: #c98663;
-    --cap-active-face: #c2410c;
-    --cap-active-edge: #7c2d12;
-    --cap-active-ink: #ffffff;
-    --cap-ink: #171614;
-    --cap-sub: #57534e;
-
-    --modal-shadow: 0 28px 64px rgba(23, 22, 20, 0.22);
-  }
-
-  *, *::before, *::after { box-sizing: border-box; }
-  [hidden] { display: none !important; }
-
-  html { scroll-behavior: smooth; }
-
-  html, body {
-    margin: 0;
-    padding: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--font-sans);
-    font-size: 14px;
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  gx-page {
-    display: block;
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 0 24px 72px;
-  }
-
-  button, input, select, textarea {
-    font: inherit;
-    color: inherit;
-  }
-
-  button:focus-visible,
-  input:focus-visible,
-  select:focus-visible,
-  textarea:focus-visible,
-  a:focus-visible,
-  [tabindex]:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  a {
-    color: var(--accent-text);
-    text-decoration: none;
-  }
-  a:hover { text-decoration: underline; text-underline-offset: 3px; }
-
-  /* Sticky top workbench header */
-  .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 14px 0;
-    margin-bottom: 24px;
-    background: var(--bg);
-    border-bottom: 1px solid var(--border);
-  }
-
-  .brand-lockup {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    min-width: 0;
-  }
-
-  .brand-title {
-    margin: 0;
-    font-size: 19px;
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    white-space: nowrap;
-  }
-
-  .brand-spec {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--ink-subtle);
-    white-space: nowrap;
-  }
-
-  .top-nav {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .nav-link {
-    padding: 7px 12px;
-    border-radius: var(--r-sm);
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--ink-muted);
-    transition: background-color 120ms ease, color 120ms ease;
-  }
-
-  .nav-link:hover {
-    background: var(--surface);
-    color: var(--ink);
-    text-decoration: none;
-  }
-
-  .header-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .sync-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--ink-subtle);
-    padding: 5px 10px;
-    border: 1px solid var(--border);
-    border-radius: var(--r-sm);
-    background: var(--surface);
-    max-width: 260px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .sync-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--ok);
-    flex-shrink: 0;
-  }
-
-  .sync-dot.is-saving { background: var(--accent); }
-  .sync-dot.is-warn { background: var(--warn-text); }
-
-  /* Buttons */
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: 36px;
-    padding: 0 13px;
-    border-radius: var(--r-sm);
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--ink);
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
-  }
-
-  .btn:hover {
-    background: var(--surface-hover);
-    border-color: var(--border-strong);
-  }
-
-  .btn-primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-ink);
-  }
-
-  .btn-primary:hover {
-    background: var(--accent-hover);
-    border-color: var(--accent-hover);
-    color: var(--accent-ink);
-    text-decoration: none;
-  }
-
-  .btn-shop {
-    background: var(--accent-soft);
-    border-color: rgba(249, 115, 22, 0.45);
-    color: var(--accent-text);
-  }
-
-  [data-theme="light"] .btn-shop {
-    border-color: rgba(194, 65, 12, 0.35);
-  }
-
-  .btn-shop:hover {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-ink);
-    text-decoration: none;
-  }
-
-  .btn-ghost {
-    background: transparent;
-    border-color: transparent;
-    color: var(--ink-muted);
-  }
-
-  .btn-ghost:hover {
-    background: var(--surface-hover);
-    color: var(--ink);
-    border-color: var(--border);
-  }
-
-  .btn-danger {
-    background: var(--danger-soft);
-    border-color: transparent;
-    color: var(--danger);
-  }
-
-  .btn-danger:hover {
-    background: rgba(248, 113, 113, 0.22);
-  }
-
-  .btn-sm {
-    min-height: 31px;
-    padding: 0 10px;
-    font-size: 12px;
-  }
-
-  .btn-icon {
-    width: 36px;
-    padding: 0;
-  }
-
-  /* Open Editorial Ledger Bar (no boxy card soup) */
   .ledger-band {
     display: grid;
     grid-template-columns: 1.7fr 1fr 1fr 1.15fr;
-    gap: 0;
-    padding: 20px 0 24px;
+    padding: 16px 0 24px;
     border-bottom: 1px solid var(--border);
   }
-
-  .ledger-cell {
-    padding: 0 24px;
-    border-left: 1px solid var(--border);
-    min-width: 0;
-  }
-
-  .ledger-cell:first-child {
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  .ledger-kicker {
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--ink-subtle);
-  }
-
-  .ledger-hero-val {
-    margin-top: 6px;
-    font-family: var(--font-mono);
-    font-size: 30px;
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .ledger-val {
-    margin-top: 8px;
-    font-family: var(--font-mono);
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .ledger-val-text {
-    margin-top: 8px;
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.3;
-    color: var(--ink);
-  }
-
-  .ledger-sub {
-    margin-top: 5px;
-    font-size: 12px;
-    color: var(--ink-muted);
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .progress-track {
-    margin-top: 10px;
-    height: 4px;
-    background: var(--surface-raised);
-    border-radius: 99px;
-    overflow: hidden;
-  }
-
-  .progress-bar {
-    height: 100%;
-    width: 0%;
-    background: var(--accent);
-    transition: width 220ms ease;
-  }
-
-  /* Sections */
-  section {
-    margin-top: 40px;
-    scroll-margin-top: 76px;
-  }
-
-  .section-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 14px;
-    margin-bottom: 16px;
-  }
-
-  .section-bar h2 {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: -0.025em;
-  }
-
-  .section-bar p {
-    margin: 3px 0 0;
-    font-size: 13px;
-    color: var(--ink-muted);
-  }
-
-  /* Segmented control */
-  .seg {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px;
-    background: var(--surface-well);
-    border: 1px solid var(--border);
-    border-radius: var(--r-sm);
-    gap: 2px;
-  }
-
-  .seg-btn {
-    border: 0;
-    background: transparent;
-    color: var(--ink-muted);
-    padding: 5px 11px;
-    min-height: 30px;
-    border-radius: 4px;
-    font-size: 12px;
-    font-weight: 600;
-    font-family: var(--font-mono);
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background-color 120ms ease, color 120ms ease;
-  }
-
-  .seg-btn:hover { color: var(--ink); }
-
-  .seg-btn[aria-selected="true"] {
-    background: var(--surface-raised);
-    color: var(--ink);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-  }
-
-  [data-theme="light"] .seg-btn[aria-selected="true"] {
-    background: var(--surface);
-    box-shadow: 0 1px 2px rgba(23, 22, 20, 0.08);
-  }
-
-  /* Hero Keyboard Stage */
-  .kb-stage {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--r-lg);
-    overflow: hidden;
-  }
-
-  .kb-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface-well);
-  }
-
-  .kb-desc {
-    font-size: 12px;
-    color: var(--ink-muted);
-  }
-
-  .kb-canvas {
-    padding: 20px 16px 14px;
-    overflow-x: auto;
-  }
-
-  .board-svg {
-    display: block;
-    width: 100%;
-    max-width: 1020px;
-    height: auto;
-    margin: 0 auto;
-  }
-
-  .key-group {
-    cursor: pointer;
-  }
-
-  .key-skirt {
-    fill: var(--cap-skirt);
-  }
-
-  .key-face {
-    fill: var(--cap-face);
-    stroke: var(--cap-edge);
-    stroke-width: 1.1;
-    transition: fill 100ms ease, stroke 100ms ease;
-  }
-
-  .key-group.is-thumb .key-face {
-    fill: var(--cap-thumb-face);
-    stroke: var(--cap-thumb-edge);
-  }
-
-  .key-group:hover .key-face {
-    stroke: var(--accent);
-  }
-
-  .key-group.is-selected .key-face {
-    fill: var(--cap-active-face);
-    stroke: var(--cap-active-edge);
-    stroke-width: 1.5;
-  }
-
-  .key-glint {
-    stroke: var(--cap-top-line);
-    stroke-width: 1;
-    stroke-linecap: round;
-    pointer-events: none;
-  }
-
-  .key-group.is-selected .key-glint {
-    opacity: 0.35;
-  }
-
-  .key-main {
-    fill: var(--cap-ink);
-    font-family: var(--font-mono);
-    font-size: 12.5px;
-    font-weight: 700;
-    text-anchor: middle;
-    dominant-baseline: central;
-    pointer-events: none;
-  }
-
-  .key-sub {
-    fill: var(--cap-sub);
-    font-family: var(--font-mono);
-    font-size: 8px;
-    font-weight: 600;
-    text-anchor: middle;
-    dominant-baseline: central;
-    letter-spacing: 0.03em;
-    pointer-events: none;
-  }
-
-  .key-group.is-selected .key-main,
-  .key-group.is-selected .key-sub {
-    fill: var(--cap-active-ink);
-  }
-
-  .silk-text {
-    fill: var(--pcb-silk);
-    font-family: var(--font-mono);
-    font-size: 8.5px;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-anchor: middle;
-    dominant-baseline: central;
-    pointer-events: none;
-  }
-
-  .silk-side {
-    fill: var(--ink-subtle);
-    font-family: var(--font-mono);
-    font-size: 9.5px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-anchor: middle;
-  }
-
-  .hw-zone {
-    fill: rgba(249, 115, 22, 0.14);
-    stroke: var(--accent);
-    stroke-width: 1.25;
-  }
-
-  /* Flush spec inspector bar at bottom of keyboard stage */
-  .kb-inspector {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    border-top: 1px solid var(--border);
-    background: var(--surface-well);
-  }
-
-  .insp-cell {
-    padding: 12px 16px;
-    border-left: 1px solid var(--border);
-    min-width: 0;
-  }
-
-  .insp-cell:first-child { border-left: 0; }
-
-  .insp-cell span {
-    display: block;
-    font-size: 10.5px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--ink-subtle);
-  }
-
-  .insp-cell strong {
-    display: block;
-    margin-top: 2px;
-    font-family: var(--font-mono);
-    font-size: 13px;
-    color: var(--ink);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  /* Shopping Ledger (Clean open table) */
-  .bom-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 12px;
-  }
-
-  .bom-controls-left {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .search-wrap {
-    position: relative;
-    min-width: 220px;
-  }
-
-  .search-input {
-    width: 100%;
-    min-height: 36px;
-    padding: 0 12px 0 34px;
-    border-radius: var(--r-sm);
-    border: 1px solid var(--border);
-    background: var(--surface);
-    font-size: 13px;
-  }
-
-  .search-icon {
-    position: absolute;
-    left: 11px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--ink-subtle);
-    pointer-events: none;
-  }
-
-  .sheet {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--r-lg);
-    overflow-x: auto;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 820px;
-  }
-
-  thead th {
-    text-align: left;
-    padding: 11px 14px;
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--ink-subtle);
-    background: var(--surface-well);
-    border-bottom: 1px solid var(--border);
-    white-space: nowrap;
-  }
-
-  thead th.num, tbody td.num, tfoot td.num {
-    text-align: right;
-  }
-
-  tbody tr {
-    transition: background-color 100ms ease;
-  }
-
-  tbody tr:hover {
-    background: var(--surface-hover);
-  }
-
-  tbody td {
-    padding: 14px 14px;
-    border-bottom: 1px solid var(--border);
-    vertical-align: middle;
-  }
-
-  tbody tr:last-child td {
-    border-bottom: 0;
-  }
-
-  tbody tr.is-done .item-title {
-    text-decoration: line-through;
-    color: var(--ink-muted);
-  }
-
-  .chk-cell {
-    width: 46px;
-    text-align: center;
-  }
-
-  .chk {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--accent);
-    cursor: pointer;
-    vertical-align: middle;
-  }
-
-  .item-title {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--ink);
-    line-height: 1.3;
-  }
-
-  .item-tags {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    margin-top: 5px;
-  }
-
-  .tag {
-    display: inline-flex;
-    align-items: center;
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    font-weight: 600;
-    padding: 2px 6px;
-    border-radius: 4px;
-    background: var(--surface-raised);
-    color: var(--ink-muted);
-    letter-spacing: 0.03em;
-  }
-
-  .tag-req {
-    background: var(--accent-soft);
-    color: var(--accent-text);
-  }
-
-  .item-note {
-    margin-top: 5px;
-    font-size: 12px;
-    color: var(--ink-muted);
-    max-width: 44ch;
-    line-height: 1.4;
-  }
-
-  .mono-num {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .sub-line {
-    display: block;
-    font-size: 11px;
-    color: var(--ink-subtle);
-    margin-top: 2px;
-  }
-
-  .total-strong {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--ink);
-  }
-
-  .status-pill {
-    min-height: 30px;
-    padding: 0 8px;
-    border-radius: 5px;
-    border: 1px solid var(--border);
-    background: var(--surface-well);
-    font-size: 12px;
-    font-weight: 500;
-    cursor: pointer;
-  }
-
-  .status-pill[data-status="DIPILIH"] {
-    border-color: rgba(249, 115, 22, 0.4);
-    color: var(--accent-text);
-  }
-
-  .status-pill[data-status="CHECKOUT"],
-  .status-pill[data-status="DATANG"],
-  .status-pill[data-status="TERPASANG"] {
-    border-color: rgba(74, 222, 128, 0.4);
-    color: var(--ok);
-    background: var(--ok-soft);
-  }
-
-  .action-stack {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 5px;
-  }
-
-  .action-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    white-space: nowrap;
-  }
-
-  .domain-meta {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    color: var(--ink-subtle);
-    white-space: nowrap;
-  }
-
-  /* Grand total footer */
-  tfoot td {
-    padding: 16px 14px;
-    background: var(--surface-well);
-    border-top: 1px solid var(--border-strong);
-  }
-
-  .foot-title {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--ink);
-  }
-
-  .foot-breakdown {
-    display: block;
-    margin-top: 3px;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--ink-muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .foot-grand {
-    font-family: var(--font-mono);
-    font-size: 17px;
-    font-weight: 700;
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .empty-state {
-    padding: 40px 20px;
-    text-align: center;
-    color: var(--ink-muted);
-  }
-
-  /* Build guide & local assets */
-  .guide-grid {
-    display: grid;
-    grid-template-columns: 1.25fr 1fr;
-    gap: 24px;
-    align-items: start;
-  }
-
-  .step-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-top: 1px solid var(--border);
-  }
-
-  .step-item {
-    display: grid;
-    grid-template-columns: 32px 22px 1fr;
-    align-items: start;
-    gap: 12px;
-    padding: 13px 4px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .step-num {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--accent-text);
-    padding-top: 1px;
-  }
-
-  .step-item label {
-    font-size: 13.5px;
-    line-height: 1.45;
-    cursor: pointer;
-    color: var(--ink);
-  }
-
-  .step-item.is-done label {
-    color: var(--ink-subtle);
-    text-decoration: line-through;
-  }
-
-  .asset-box {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--r-lg);
-    padding: 18px;
-  }
-
-  .asset-box h3 {
-    margin: 0 0 12px;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-  }
-
-  .asset-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 9px 0;
-    border-bottom: 1px solid var(--border);
-    font-size: 12.5px;
-  }
-
-  .asset-row:last-of-type { border-bottom: 0; }
-
-  .asset-row code {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--ink);
-    word-break: break-all;
-  }
-
-  .asset-row span {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--ink-subtle);
-    white-space: nowrap;
-  }
-
-  .safety-callout {
-    margin-top: 14px;
-    padding: 11px 13px;
-    border-radius: var(--r-sm);
-    border: 1px solid var(--warn-border);
-    background: var(--warn-bg);
-    font-size: 12.5px;
-    line-height: 1.45;
-    color: var(--ink);
-  }
-
-  .safety-callout strong { color: var(--warn-text); }
-
-  .notes-label {
-    display: block;
-    margin-top: 16px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--ink-muted);
-  }
-
-  .notes-area {
-    width: 100%;
-    min-height: 108px;
-    margin-top: 6px;
-    padding: 10px 12px;
-    border-radius: var(--r-sm);
-    border: 1px solid var(--border);
-    background: var(--surface-well);
-    font-size: 13px;
-    resize: vertical;
-  }
-
-  /* Footer */
-  .site-footer {
-    margin-top: 44px;
-    padding-top: 18px;
-    border-top: 1px solid var(--border);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    font-size: 12px;
-    color: var(--ink-subtle);
-  }
-
-  .footer-tools {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-
-  /* Modal */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.65);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    z-index: 100;
-  }
-
-  .modal-backdrop.open { display: flex; }
-
-  .modal {
-    width: 100%;
-    max-width: 580px;
-    max-height: 92vh;
-    overflow-y: auto;
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--r-lg);
-    padding: 22px;
-    box-shadow: var(--modal-shadow);
-  }
-
-  .modal-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding-bottom: 14px;
-    margin-bottom: 16px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .modal-head h3 {
-    margin: 0;
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-
-  .form-grid {
+  .ledger-cell { padding: 0 24px; border-left: 1px solid var(--border); min-width: 0; }
+  .ledger-cell:first-child { padding-left: 0; border-left: 0; }
+  .ledger-kicker { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-subtle); }
+  .ledger-hero-val { margin-top: 6px; font-family: var(--font-mono); font-size: 30px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .ledger-val { margin-top: 8px; font-family: var(--font-mono); font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .ledger-val-text { margin-top: 8px; font-size: 15px; font-weight: 600; line-height: 1.3; }
+  .ledger-sub { margin-top: 5px; font-size: 12px; color: var(--ink-muted); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .progress-track { margin-top: 10px; height: 4px; background: var(--surface-raised); border-radius: 99px; overflow: hidden; }
+  .progress-bar { height: 100%; width: 0%; background: var(--accent); transition: width 220ms ease; }
+
+  .quick-links {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 13px;
+    gap: 12px;
+    margin-top: 22px;
   }
-
-  .field {
+  .ql-card {
     display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  .field.full { grid-column: 1 / -1; }
-
-  .field label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--ink-muted);
-  }
-
-  .field input,
-  .field select,
-  .field textarea {
-    min-height: 38px;
-    padding: 7px 11px;
-    border-radius: var(--r-sm);
-    border: 1px solid var(--border);
-    background: var(--surface-well);
-    font-size: 13px;
-  }
-
-  .field textarea { min-height: 74px; resize: vertical; }
-
-  .preset-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .preset-btn {
-    border: 1px solid var(--border);
-    background: var(--surface-well);
-    padding: 5px 10px;
-    border-radius: var(--r-sm);
-    font-size: 12px;
-    cursor: pointer;
-    transition: border-color 120ms ease, color 120ms ease;
-  }
-
-  .preset-btn:hover {
-    border-color: var(--accent);
-    color: var(--accent-text);
-  }
-
-  .price-preview {
-    padding: 10px 12px;
-    border-radius: var(--r-sm);
-    background: var(--accent-soft);
-    border: 1px solid rgba(249, 115, 22, 0.30);
-    font-family: var(--font-mono);
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--accent-text);
-  }
-
-  .form-error {
-    margin-top: 10px;
-    font-size: 12.5px;
-    color: var(--danger);
-    min-height: 16px;
-  }
-
-  .modal-foot {
-    margin-top: 16px;
-    padding-top: 14px;
-    border-top: 1px solid var(--border);
-    display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    transition: border-color 120ms ease, background-color 120ms ease;
   }
+  .ql-card:hover { border-color: var(--accent); background: var(--surface-hover); text-decoration: none; }
+  .ql-card strong { display: block; font-size: 14px; }
+  .ql-card span { display: block; font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+  .ql-tag { font-family: var(--font-mono); font-size: 11px; color: var(--accent-text); white-space: nowrap; }
 
+  .bom-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .search-wrap { position: relative; min-width: 230px; }
+  .search-input { width: 100%; min-height: 36px; padding: 0 12px 0 34px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--surface); font-size: 13px; }
+  .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--ink-subtle); pointer-events: none; }
+
+  .sheet { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 820px; }
+  thead th { text-align: left; padding: 11px 14px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-subtle); background: var(--surface-well); border-bottom: 1px solid var(--border); white-space: nowrap; }
+  thead th.num, tbody td.num, tfoot td.num { text-align: right; }
+  tbody tr:hover { background: var(--surface-hover); }
+  tbody td { padding: 14px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr.is-done .item-title { text-decoration: line-through; color: var(--ink-muted); }
+
+  .chk-cell { width: 46px; text-align: center; }
+  .chk { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; vertical-align: middle; }
+  .item-title { font-size: 14px; font-weight: 600; line-height: 1.3; }
+  .item-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 5px; }
+  .tag { display: inline-flex; align-items: center; font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: var(--surface-raised); color: var(--ink-muted); letter-spacing: 0.03em; }
+  .tag-req { background: var(--accent-soft); color: var(--accent-text); }
+  .item-note { margin-top: 5px; font-size: 12px; color: var(--ink-muted); max-width: 44ch; line-height: 1.4; }
+  .mono-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sub-line { display: block; font-size: 11px; color: var(--ink-subtle); margin-top: 2px; }
+  .total-strong { font-size: 14px; font-weight: 700; }
+
+  .status-pill { min-height: 30px; padding: 0 8px; border-radius: 5px; border: 1px solid var(--border); background: var(--surface-well); font-size: 12px; font-weight: 500; cursor: pointer; }
+  .status-pill[data-status="DIPILIH"] { border-color: rgba(249,115,22,0.4); color: var(--accent-text); }
+  .status-pill[data-status="CHECKOUT"], .status-pill[data-status="DATANG"], .status-pill[data-status="TERPASANG"] { border-color: rgba(74,222,128,0.4); color: var(--ok); background: var(--ok-soft); }
+
+  .action-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+  .action-row { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .domain-meta { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-subtle); white-space: nowrap; }
+
+  tfoot td { padding: 16px 14px; background: var(--surface-well); border-top: 1px solid var(--border-strong); }
+  .foot-title { font-size: 13px; font-weight: 700; }
+  .foot-breakdown { display: block; margin-top: 3px; font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .foot-grand { font-family: var(--font-mono); font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .empty-state { padding: 40px 20px; text-align: center; color: var(--ink-muted); }
+
+  .guide-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; align-items: start; }
+  .step-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+  .step-item { display: grid; grid-template-columns: 32px 22px 1fr; align-items: start; gap: 12px; padding: 13px 4px; border-bottom: 1px solid var(--border); }
+  .step-num { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--accent-text); padding-top: 1px; }
+  .step-item label { font-size: 13.5px; line-height: 1.45; cursor: pointer; }
+  .step-item.is-done label { color: var(--ink-subtle); text-decoration: line-through; }
+
+  .asset-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 18px; }
+  .asset-box h3 { margin: 0 0 12px; font-size: 14px; font-weight: 700; }
+  .asset-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+  .asset-row:last-of-type { border-bottom: 0; }
+  .asset-row code { font-family: var(--font-mono); font-size: 12px; word-break: break-all; }
+  .asset-row span { font-family: var(--font-mono); font-size: 11px; color: var(--ink-subtle); white-space: nowrap; }
+  .safety-callout { margin-top: 14px; padding: 11px 13px; border-radius: var(--r-sm); border: 1px solid var(--warn-border); background: var(--warn-bg); font-size: 12.5px; line-height: 1.45; }
+  .safety-callout strong { color: var(--warn-text); }
+  .notes-label { display: block; margin-top: 16px; font-size: 12px; font-weight: 600; color: var(--ink-muted); }
+  .notes-area { width: 100%; min-height: 108px; margin-top: 6px; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--surface-well); font-size: 13px; resize: vertical; }
+
+  .footer-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+  /* Modal */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+  .modal-backdrop.open { display: flex; }
+  .modal { width: 100%; max-width: 580px; max-height: 92vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-lg); padding: 22px; box-shadow: var(--modal-shadow); }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .modal-head h3 { margin: 0; font-size: 17px; font-weight: 700; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--ink-muted); }
+  .field input, .field select, .field textarea { min-height: 38px; padding: 7px 11px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--surface-well); font-size: 13px; }
+  .field textarea { min-height: 74px; resize: vertical; }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .preset-btn { border: 1px solid var(--border); background: var(--surface-well); padding: 5px 10px; border-radius: var(--r-sm); font-size: 12px; cursor: pointer; }
+  .preset-btn:hover { border-color: var(--accent); color: var(--accent-text); }
+  .price-preview { padding: 10px 12px; border-radius: var(--r-sm); background: var(--accent-soft); border: 1px solid rgba(249,115,22,0.3); font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; color: var(--accent-text); }
+  .form-error { margin-top: 10px; font-size: 12.5px; color: var(--danger); min-height: 16px; }
+  .modal-foot { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
   .modal-foot-right { display: flex; gap: 8px; }
 
-  .toast {
-    position: fixed;
-    left: 50%;
-    bottom: 22px;
-    transform: translateX(-50%);
-    background: var(--ink);
-    color: var(--bg);
-    padding: 9px 15px;
-    border-radius: var(--r-sm);
-    font-size: 13px;
-    font-weight: 600;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 150ms ease;
-    z-index: 200;
-  }
-  .toast.show { opacity: 1; }
-
-  /* Interactive 3D Hardware Studio */
-  .studio-grid {
-    display: grid;
-    grid-template-columns: 1fr 276px;
-    border-top: 0;
-  }
-
-  .canvas-3d-wrap {
-    position: relative;
-    min-height: 430px;
-    background: radial-gradient(circle at 50% 38%, #22221e 0%, #141412 68%, #0e0e0d 100%);
-    overflow: hidden;
-    user-select: none;
-    touch-action: none;
-  }
-
-  [data-theme="light"] .canvas-3d-wrap {
-    background: radial-gradient(circle at 50% 38%, #ffffff 0%, #ece9e1 72%, #dfdbd0 100%);
-  }
-
-  #kb3d {
-    display: block;
-    width: 100%;
-    height: 430px;
-    cursor: grab;
-  }
-
-  #kb3d.is-dragging { cursor: grabbing; }
-
-  #kb3dHud {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 430px;
-    pointer-events: none;
-  }
-
-  .cam-bar {
-    position: absolute;
-    left: 12px;
-    bottom: 12px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    padding: 3px;
-    border-radius: var(--r-sm);
-    background: rgba(17, 17, 16, 0.78);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(8px);
-  }
-
-  [data-theme="light"] .cam-bar {
-    background: rgba(255, 255, 255, 0.85);
-    border-color: var(--border);
-  }
-
-  .cam-btn {
-    border: 0;
-    background: transparent;
-    color: var(--ink-muted);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 600;
-    padding: 5px 9px;
-    border-radius: 4px;
-    cursor: pointer;
-  }
-
-  .cam-btn:hover, .cam-btn[aria-pressed="true"] {
-    background: var(--accent);
-    color: var(--accent-ink);
-  }
-
-  .drag-hint {
-    position: absolute;
-    right: 12px;
-    bottom: 16px;
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    color: var(--ink-subtle);
-    pointer-events: none;
-  }
-
-  .studio-side {
-    padding: 16px;
-    border-left: 1px solid var(--border);
-    background: var(--surface-well);
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .ctrl-group h4 {
-    margin: 0 0 8px;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--ink-subtle);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .ctrl-val {
-    font-family: var(--font-mono);
-    color: var(--accent-text);
-    font-size: 11px;
-  }
-
-  .swatch-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-  }
-
-  .swatch {
-    width: 26px;
-    height: 26px;
-    border-radius: 6px;
-    border: 2px solid var(--border-strong);
-    cursor: pointer;
-    padding: 0;
-    transition: transform 100ms ease, border-color 100ms ease;
-  }
-
-  .swatch:hover { transform: scale(1.08); }
-  .swatch[aria-pressed="true"] {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
-  }
-
-  .range-input {
-    width: 100%;
-    accent-color: var(--accent);
-    cursor: pointer;
-  }
-
-  .toggle-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    font-size: 12.5px;
-    color: var(--ink);
-    padding: 6px 0;
-    cursor: pointer;
-  }
-
-  .toggle-row input {
-    width: 16px;
-    height: 16px;
-    accent-color: var(--accent);
-    cursor: pointer;
-  }
-
-  .studio-note {
-    margin-top: auto;
-    padding-top: 10px;
-    border-top: 1px solid var(--border);
-    font-size: 11.5px;
-    color: var(--ink-muted);
-    line-height: 1.45;
-  }
-
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-  }
-
   @media (max-width: 960px) {
-    .top-nav { display: none; }
-    .studio-grid { grid-template-columns: 1fr; }
-    .studio-side { border-left: 0; border-top: 1px solid var(--border); }
-    .ledger-band {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px 0;
-    }
-    .ledger-cell:nth-child(3) {
-      padding-left: 0;
-      border-left: 0;
-    }
+    .ledger-band { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 0; }
+    .ledger-cell:nth-child(3) { padding-left: 0; border-left: 0; }
     .guide-grid { grid-template-columns: 1fr; }
-    .kb-inspector { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .insp-cell:nth-child(3) { border-left: 0; border-top: 1px solid var(--border); }
-    .insp-cell:nth-child(4) { border-top: 1px solid var(--border); }
+    .quick-links { grid-template-columns: 1fr; }
   }
-
-  @media (max-width: 640px) {
-    gx-page { padding: 0 14px 56px; }
-    .sync-pill { display: none; }
+  @media (max-width: 620px) {
     .ledger-band { grid-template-columns: 1fr 1fr; gap: 16px 0; }
     .ledger-cell { padding: 0 12px; }
     .ledger-cell:first-child { grid-column: 1 / -1; padding: 0; border-left: 0; }
     .ledger-cell:nth-child(2) { padding-left: 0; border-left: 0; }
-    .ledger-cell:nth-child(4) { padding-left: 12px; border-left: 1px solid var(--border); }
     .ledger-hero-val { font-size: 26px; }
     .form-grid { grid-template-columns: 1fr; }
     .search-wrap { width: 100%; }
-    .btn, .seg-btn { min-height: 40px; }
   }
 </style>
 </head>
 <body>
-<gx-page>
+<div class="page-shell">
   <header class="site-header">
-    <div class="brand-lockup">
+    <a class="brand-lockup" href="/">
       <h1 class="brand-title">naen-sweep</h1>
       <span class="brand-spec">CHOCOFI 36-KEY</span>
-    </div>
-
-    <nav class="top-nav" aria-label="Navigasi halaman">
-      <a class="nav-link" href="#desain">Desain &amp; Keymap</a>
-      <a class="nav-link" href="#belanja">Daftar Belanja</a>
-      <a class="nav-link" href="#rakit">Panduan Rakit</a>
+    </a>
+    <nav class="top-nav" aria-label="Halaman">
+      <a class="nav-link" href="/" aria-current="page">Planner</a>
+      <a class="nav-link" href="/playground">Playground</a>
       <a class="nav-link" href="/cad">CAD STL</a>
     </nav>
-
     <div class="header-right">
-      <span class="sync-pill" id="syncPill" title="Status penyimpanan lokal">
+      <span class="sync-pill" title="Status penyimpanan lokal">
         <span class="sync-dot" id="syncDot"></span>
         <span id="storageStatus">Memuat...</span>
       </span>
-      <button type="button" class="btn btn-sm" id="themeToggleBtn" aria-label="Ganti tema">Terang</button>
+      <button type="button" class="btn btn-sm" id="themeToggleBtn">Terang</button>
     </div>
   </header>
 
-  <!-- Command Ledger Summary -->
   <div class="ledger-band" aria-label="Ringkasan anggaran dan progres">
     <div class="ledger-cell">
       <div class="ledger-kicker">Estimasi Total Build</div>
@@ -1424,119 +186,38 @@
     </div>
   </div>
 
-  <!-- Hero 36-Key Real-Time 3D Studio + 2D Keymap -->
-  <section id="desain" aria-labelledby="desainHeading">
-    <div class="section-bar">
+  <div class="quick-links">
+    <a class="ql-card" href="/playground">
       <div>
-        <h2 id="desainHeading">Preview 3D &amp; Peta Tombol</h2>
-        <p>Putar model 3D <strong>naen-sweep</strong> secara bebas, atur warna case/keycaps, sudut tenting MagSafe, dan bongkar lapisan komponen.</p>
+        <strong>Cara Kerja &amp; Playground 36-Key</strong>
+        <span>Coba ketik langsung, simulasi layer, combo, dan jalur matriks 4x5.</span>
       </div>
-      <div class="seg" role="tablist" aria-label="Mode tampilan papan">
-        <button type="button" class="seg-btn" role="tab" id="view3dBtn" aria-selected="true">3D Ril</button>
-        <button type="button" class="seg-btn" role="tab" id="viewKeymapBtn" aria-selected="false">Keymap 2D</button>
-        <button type="button" class="seg-btn" role="tab" id="viewMatrixBtn" aria-selected="false">Matriks</button>
+      <span class="ql-tag">/playground</span>
+    </a>
+    <a class="ql-card" href="/cad">
+      <div>
+        <strong>CAD STL Viewer (WebGL Asli)</strong>
+        <span>Putar 6 file keycaps naen-lame v1, bandingkan KLP Lame asli, dan cek case 3D.</span>
       </div>
-    </div>
+      <span class="ql-tag">/cad</span>
+    </a>
+  </div>
 
-    <div class="kb-stage">
-      <div class="kb-toolbar">
-        <div class="seg" id="layerTabs" role="tablist" aria-label="Pilih layer"></div>
-        <span class="kb-desc" id="activeLayerDesc"></span>
-      </div>
-
-      <!-- Real-Time Interactive 3D Studio -->
-      <div id="stage3d" class="studio-grid">
-        <div class="canvas-3d-wrap">
-          <canvas id="kb3d" aria-label="Model 3D interaktif keyboard split naen-sweep Chocofi 36 tombol"></canvas>
-          <canvas id="kb3dHud" aria-hidden="true"></canvas>
-          <div class="cam-bar" role="group" aria-label="Sudut kamera 3D">
-            <button type="button" class="cam-btn" data-cam="iso" aria-pressed="true">Isometrik</button>
-            <button type="button" class="cam-btn" data-cam="top" aria-pressed="false">Atas</button>
-            <button type="button" class="cam-btn" data-cam="front" aria-pressed="false">Depan</button>
-            <button type="button" class="cam-btn" data-cam="side" aria-pressed="false">Samping</button>
-          </div>
-          <span class="drag-hint">Drag: putar | Scroll: zoom</span>
-        </div>
-
-        <aside class="studio-side" aria-label="Kustomisasi tampilan 3D">
-          <div class="ctrl-group">
-            <h4>Warna Case (PETG) <span class="ctrl-val" id="valCaseName">Obsidian</span></h4>
-            <div class="swatch-row" id="caseSwatches"></div>
-          </div>
-
-          <div class="ctrl-group">
-            <h4>Keycaps Utama (KLP Lame) <span class="ctrl-val" id="valAlphaName">Ivory</span></h4>
-            <div class="swatch-row" id="alphaSwatches"></div>
-          </div>
-
-          <div class="ctrl-group">
-            <h4>Aksen Jempol &amp; F/J <span class="ctrl-val" id="valAccentName">Vermilion</span></h4>
-            <div class="swatch-row" id="accentSwatches"></div>
-          </div>
-
-          <div class="ctrl-group">
-            <h4>Tenting MagSafe <span class="ctrl-val" id="valTenting">10°</span></h4>
-            <input type="range" class="range-input" id="tentingSlider" min="0" max="30" step="1" value="10" aria-label="Sudut kemiringan tenting MagSafe">
-          </div>
-
-          <div class="ctrl-group">
-            <h4>Lapisan &amp; Detail</h4>
-            <label class="toggle-row">
-              <span>Exploded View (bongkar)</span>
-              <input type="checkbox" id="toggleExploded">
-            </label>
-            <label class="toggle-row">
-              <span>Emboss logo naen-sweep</span>
-              <input type="checkbox" id="toggleEmboss" checked>
-            </label>
-            <label class="toggle-row">
-              <span>Ring &amp; Stand MagSafe</span>
-              <input type="checkbox" id="toggleMagsafe" checked>
-            </label>
-            <label class="toggle-row">
-              <span>Magnetic USB-C tip</span>
-              <input type="checkbox" id="toggleMagUsb" checked>
-            </label>
-          </div>
-
-          <div class="studio-note">
-            Semua pilihan warna &amp; sudut tenting tersimpan otomatis ke <code>plan.json</code>. Coba aktifkan <strong>Exploded View</strong> untuk melihat urutan susunan keycaps, case, MCU, baterai <code>401230</code>, PCB, foam, dan bottom case.
-          </div>
-        </aside>
-      </div>
-
-      <!-- 2D Interactive SVG Keymap / Matrix -->
-      <div id="stage2d" class="kb-canvas" hidden>
-        <svg id="boardSvg" class="board-svg" viewBox="0 0 1000 356" role="img" aria-label="Diagram interaktif keyboard split Chocofi 36 tombol"></svg>
-      </div>
-
-      <div class="kb-inspector" aria-live="polite">
-        <div class="insp-cell"><span>Posisi Tombol</span><strong id="inspPos">-</strong></div>
-        <div class="insp-cell"><span>Sel Matriks / Dioda</span><strong id="inspCell">-</strong></div>
-        <div class="insp-cell"><span>Aksi Tap</span><strong id="inspTap">-</strong></div>
-        <div class="insp-cell"><span>Aksi Hold / Layer</span><strong id="inspHold">-</strong></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Shopping & Build Sheet -->
-  <section id="belanja" aria-labelledby="belanjaHeading">
+  <section class="section-block" id="belanja" aria-labelledby="belanjaHeading">
     <div class="section-bar">
       <div>
         <h2 id="belanjaHeading">Daftar Belanja &amp; Komponen</h2>
-        <p>Harga satuan otomatis dikali Qty. Klik <strong>Buka Toko</strong> untuk langsung ke marketplace, atau <strong>Ref</strong> untuk membuka sumber desain.</p>
+        <p>Harga satuan otomatis dikali Qty. Klik <strong>Buka Toko</strong> untuk ke marketplace atau <strong>Ref</strong> untuk membuka sumber desain.</p>
       </div>
       <button type="button" class="btn btn-primary" id="addItemBtn">+ Tambah Bahan</button>
     </div>
 
     <div class="bom-controls">
-      <div class="bom-controls-left">
-        <div class="seg" id="filterTabs" role="tablist" aria-label="Filter daftar bahan">
-          <button type="button" class="seg-btn" role="tab" data-filter="ALL" aria-selected="true">Semua</button>
-          <button type="button" class="seg-btn" role="tab" data-filter="UNCHECKED" aria-selected="false">Belum Dibeli</button>
-          <button type="button" class="seg-btn" role="tab" data-filter="CHECKED" aria-selected="false">Sudah Dibeli</button>
-          <button type="button" class="seg-btn" role="tab" data-filter="WAJIB" aria-selected="false">Wajib Saja</button>
-        </div>
+      <div class="seg" id="filterTabs" role="tablist" aria-label="Filter daftar bahan">
+        <button type="button" class="seg-btn" role="tab" data-filter="ALL" aria-selected="true">Semua</button>
+        <button type="button" class="seg-btn" role="tab" data-filter="UNCHECKED" aria-selected="false">Belum Dibeli</button>
+        <button type="button" class="seg-btn" role="tab" data-filter="CHECKED" aria-selected="false">Sudah Dibeli</button>
+        <button type="button" class="seg-btn" role="tab" data-filter="WAJIB" aria-selected="false">Wajib Saja</button>
       </div>
       <div class="search-wrap">
         <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -1567,31 +248,28 @@
     </div>
   </section>
 
-  <!-- Assembly Guide & Local Files -->
-  <section id="rakit" aria-labelledby="rakitHeading">
+  <section class="section-block" id="rakit" aria-labelledby="rakitHeading">
     <div class="section-bar">
       <div>
         <h2 id="rakitHeading">Panduan Rakit &amp; File Lokal</h2>
-        <p>Langkah perakitan berurutan plus file Gerber dan STL case 3D yang sudah tersimpan di repo ini.</p>
+        <p>Checklist perakitan berurutan dan ringkasan file Gerber/STL yang sudah tersimpan di repo ini.</p>
       </div>
     </div>
-
     <div class="guide-grid">
       <ol class="step-list" id="buildStepsList"></ol>
-
       <div class="asset-box">
         <h3>Aset Hardware di Repo</h3>
         <div class="asset-row"><code>hardware-refs/chocofi/gerber.zip</code><span>540 KB</span></div>
         <div class="asset-row"><code>hardware-refs/chocofi/gerber-plate.zip</code><span>65 KB</span></div>
-        <div class="asset-row"><code>cad/chocofi/top.stl</code><span>116.5 x 95.2 mm</span></div>
-        <div class="asset-row"><code>cad/chocofi/bottom.stl</code><span>116.5 x 95.2 mm</span></div>
+        <div class="asset-row"><code>cad/chocofi/top.stl &amp; bottom.stl</code><span>116.5 x 95.2 mm</span></div>
+        <div class="asset-row"><code>cad/keycaps/naen-lame-v1/*.stl</code><span>40 pcs / 24.46 ml</span></div>
 
         <div class="safety-callout">
-          <strong>Peringatan penting:</strong> Untuk PCB Chocofi, wajib pakai pabrik PCB presisi (min track <code>&lt;= 0.15 mm</code>, min via <code>&lt;= 0.30 mm</code>, PTH FR-4 1.6 mm). Untuk baterai LiPo wireless, cek polaritas <code>B+</code>/<code>B-</code> dan <strong>jangan colok kabel TRRS</strong>. Saat cetak 3D case, minta <strong>1x normal + 1x MIRROR</strong> untuk setiap STL.
+          <strong>Peringatan penting:</strong> PCB Chocofi wajib dicetak di pabrik presisi (min track <code>&lt;= 0.15 mm</code>, min via <code>&lt;= 0.30 mm</code>, PTH FR-4 1.6 mm). Untuk baterai LiPo wireless, cek polaritas <code>B+</code>/<code>B-</code> dan <strong>jangan colok kabel TRRS</strong>. Saat cetak case 3D, minta <strong>1x normal + 1x MIRROR</strong> tiap STL.
         </div>
 
         <label class="notes-label" for="projectNotes">Catatan Belanja / Seller</label>
-        <textarea id="projectNotes" class="notes-area" placeholder="Tulis estimasi ongkir, nama toko, warna PETG, atau catatan uji firmware di sini..."></textarea>
+        <textarea id="projectNotes" class="notes-area" placeholder="Tulis estimasi ongkir, nama toko, warna PETG, atau catatan build di sini..."></textarea>
       </div>
     </div>
   </section>
@@ -1605,16 +283,14 @@
       <input type="file" id="importFileInput" accept="application/json" class="sr-only">
     </div>
   </footer>
-</gx-page>
+</div>
 
-<!-- Edit / Add Modal -->
 <div class="modal-backdrop" id="itemModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <div class="modal-head">
       <h3 id="modalTitle">Edit Komponen</h3>
-      <button type="button" class="btn btn-sm btn-ghost" id="closeModalBtn" aria-label="Tutup dialog">Tutup</button>
+      <button type="button" class="btn btn-sm btn-ghost" id="closeModalBtn">Tutup</button>
     </div>
-
     <form id="itemForm" novalidate>
       <input type="hidden" id="fId">
       <div class="form-grid">
@@ -1622,12 +298,10 @@
           <label for="fName">Nama Komponen</label>
           <input type="text" id="fName" placeholder="Contoh: nRF52840 Pro Micro SuperMini">
         </div>
-
         <div class="field full" id="presetContainer" hidden>
           <label>Preset Cepat</label>
           <div class="preset-row" id="presetRow"></div>
         </div>
-
         <div class="field">
           <label for="fCategory">Kategori</label>
           <select id="fCategory">
@@ -1643,7 +317,6 @@
             <option value="OTHER">Lainnya</option>
           </select>
         </div>
-
         <div class="field">
           <label for="fNeed">Kebutuhan</label>
           <select id="fNeed">
@@ -1651,17 +324,14 @@
             <option value="OPSIONAL">Opsional</option>
           </select>
         </div>
-
         <div class="field">
           <label for="fQty">Qty</label>
           <input type="number" id="fQty" min="1" step="1">
         </div>
-
         <div class="field">
           <label for="fUnit">Satuan</label>
           <input type="text" id="fUnit" placeholder="pcs / set / pasang">
         </div>
-
         <div class="field full">
           <label for="fPriceMode">Cara Hitung Harga</label>
           <select id="fPriceMode">
@@ -1669,21 +339,17 @@
             <option value="TOTAL">Harga Total / Paket (tidak dikali Qty)</option>
           </select>
         </div>
-
         <div class="field">
           <label for="fPriceMin" id="lblPriceMin">Harga Satuan Min (IDR)</label>
           <input type="text" id="fPriceMin" inputmode="numeric" placeholder="86.600 atau 86600">
         </div>
-
         <div class="field">
           <label for="fPriceMax" id="lblPriceMax">Harga Satuan Maks (IDR)</label>
           <input type="text" id="fPriceMax" inputmode="numeric" placeholder="Kosong = sama dengan min">
         </div>
-
         <div class="field full">
           <div class="price-preview" id="pricePreview">Total: Rp0</div>
         </div>
-
         <div class="field">
           <label for="fStatus">Status</label>
           <select id="fStatus">
@@ -1694,25 +360,20 @@
             <option value="TERPASANG">Terpasang</option>
           </select>
         </div>
-
         <div class="field">
           <label for="fShopLink">Link Toko (Shopee / Tokopedia)</label>
           <input type="url" id="fShopLink" placeholder="https://shopee.co.id/...">
         </div>
-
         <div class="field full">
           <label for="fRefLink">Link Referensi (GitHub / Docs, opsional)</label>
           <input type="url" id="fRefLink" placeholder="https://github.com/...">
         </div>
-
         <div class="field full">
           <label for="fNote">Catatan Spesifikasi / Seller</label>
           <textarea id="fNote" placeholder="Contoh: Pastikan USB-C dan pinout cocok dengan PCB Chocofi."></textarea>
         </div>
       </div>
-
       <div class="form-error" id="formError" role="alert"></div>
-
       <div class="modal-foot">
         <button type="button" class="btn btn-danger btn-sm" id="deleteItemBtn">Hapus Item</button>
         <div class="modal-foot-right">
@@ -1729,335 +390,131 @@
 <script>
 (() => {
   const STORAGE_KEY = "naen_sweep_planner_v2";
-
   const PRESETS = {
     MCU: [
-      { label: "nRF52840 SuperMini", name: "nRF52840 Pro Micro SuperMini", need: "WAJIB", priceMode: "UNIT", qty: 2, priceMin: 86600, priceMax: 86600, note: "Hybrid hemat: USB-C kabel sekaligus wireless Bluetooth (ZMK). Cek polaritas baterai sebelum solder." },
-      { label: "nice!nano v2", name: "nice!nano v2 (nRF52840)", need: "WAJIB", priceMode: "UNIT", qty: 2, priceMin: 250000, priceMax: 390000, note: "Versi original paling irit baterai & stabil untuk ZMK BLE + USB-C." },
-      { label: "RP2040 Pro Micro", name: "Pro Micro RP2040 USB-C", need: "WAJIB", priceMode: "UNIT", qty: 2, priceMin: 55000, priceMax: 90000, note: "Mode kabel (QMK/Vial). Flash lega dan drag-and-drop .uf2." },
-      { label: "Sea-Picro RP2040", name: "Sea-Picro RP2040 USB-C", need: "WAJIB", priceMode: "UNIT", qty: 2, priceMin: 85000, priceMax: 120000, note: "Tipis dan rapi, USB-C, pinout Pro Micro." }
+      { label: "nRF52840 SuperMini", name: "nRF52840 Pro Micro SuperMini", need: "WAJIB", priceMode: "UNIT", qty: 2, priceMin: 86600, priceMax: 86600, note: "Hybrid USB-C kabel + BLE ZMK." },
+      { label: "nice!nano v2", name: "nice!nano v2 (nRF52840)", need: "WAJIB", priceMode: "UNIT", qty: 2, priceMin: 250000, priceMax: 390000, note: "Versi ori paling irit baterai." },
+      { label: "RP2040 Pro Micro", name: "Pro Micro RP2040 USB-C", need: "WAJIB", priceMode: "UNIT", qty: 2, priceMin: 55000, priceMax: 90000, note: "Mode kabel QMK/Vial." }
     ],
     SWITCH: [
-      { label: "Choc v1 Linear", name: "Kailh Choc v1 Switch (Linear)", need: "WAJIB", priceMode: "UNIT", qty: 40, priceMin: 7500, priceMax: 7500, note: "36 dipakai + 4 cadangan pin bengkok. Pastikan kaki Choc v1." },
-      { label: "Choc v1 Tactile", name: "Kailh Choc v1 Switch (Tactile)", need: "WAJIB", priceMode: "UNIT", qty: 40, priceMin: 7500, priceMax: 9500, note: "Feel tactile low-profile. Cek ketersediaan stok lokal." },
-      { label: "Choc v1 Pro / Pink", name: "Kailh Choc v1 Pro / Pink", need: "WAJIB", priceMode: "UNIT", qty: 40, priceMin: 5500, priceMax: 8500, note: "Pegas lebih ringan untuk sesi ketik panjang." }
+      { label: "Choc v1 Linear", name: "Kailh Choc v1 Switch (Linear)", need: "WAJIB", priceMode: "UNIT", qty: 40, priceMin: 7500, priceMax: 7500, note: "36 dipakai + 4 cadangan." },
+      { label: "Choc v1 Tactile", name: "Kailh Choc v1 Switch (Tactile)", need: "WAJIB", priceMode: "UNIT", qty: 40, priceMin: 7500, priceMax: 9500, note: "Tactile low-profile." }
     ],
     KEYCAP: [
-      { label: "Blank Choc 1u (PBT)", name: "Keycaps Choc v1 1u Blank (PBT)", need: "WAJIB", priceMode: "TOTAL", qty: 36, priceMin: 70000, priceMax: 160000, note: "Stem khusus Kailh Choc v1 (bukan silang MX)." },
-      { label: "MBK Blank 1u", name: "MBK Choc Low-Profile Blank 1u", need: "WAJIB", priceMode: "TOTAL", qty: 36, priceMin: 140000, priceMax: 260000, note: "Profil ergonomis melengkung, nyaman untuk mengetik cepat." }
-    ],
-    PCB: [
-      { label: "Forwarder JLCPCB (5 pcs)", name: "PCB Chocofi 36-Key Reversible (Gerber)", need: "WAJIB", priceMode: "TOTAL", qty: 5, unit: "pcs", priceMin: 120000, priceMax: 240000, note: "Upload hardware-refs/chocofi/gerber.zip. FR-4 1.6mm PTH pabrik." },
-      { label: "Beli Jadi Lokal (2 pcs)", name: "PCB Chocofi 36-Key (Seller Lokal)", need: "WAJIB", priceMode: "TOTAL", qty: 2, unit: "pcs", priceMin: 110000, priceMax: 220000, note: "Pastikan benar-benar 36-key Chocofi (bukan Sweep 34-key)." }
+      { label: "naen-lame v1 (Resin 12K)", name: "Keycaps naen-lame v1 (Custom Resin ABS 12K)", need: "WAJIB", priceMode: "TOTAL", qty: 40, priceMin: 110000, priceMax: 133000, note: "6 STL di cad/keycaps/naen-lame-v1/: 32 ALPHA + 8 ACCENT (24.46 ml murni)." }
     ],
     CASE: [
-      { label: "PETG (4 pcs, ~Rp25rb)", name: "3D Print Case Chocofi 2-Piece (PETG)", need: "WAJIB", priceMode: "TOTAL", qty: 1, unit: "pasang", priceMin: 18000, priceMax: 35000, note: "Kirim top.stl & bottom.stl: masing-masing 1x normal + 1x MIRROR, layer 0.16-0.20mm." },
-      { label: "PLA+ (4 pcs)", name: "3D Print Case Chocofi 2-Piece (PLA+)", need: "WAJIB", priceMode: "TOTAL", qty: 1, unit: "pasang", priceMin: 20000, priceMax: 45000, note: "Kirim top.stl & bottom.stl: masing-masing 1x normal + 1x MIRROR." },
-      { label: "TPU (Fleksibel)", name: "3D Print Case Chocofi (TPU)", need: "WAJIB", priceMode: "TOTAL", qty: 1, unit: "pasang", priceMin: 60000, priceMax: 120000, note: "Meredam suara dan tidak licin di meja." }
+      { label: "PETG (4 pcs)", name: "3D Print Case Chocofi 2-Piece (PETG)", need: "WAJIB", priceMode: "TOTAL", qty: 1, unit: "pasang", priceMin: 15000, priceMax: 30000, note: "top.stl & bottom.stl: masing-masing 1x normal + 1x MIRROR." }
     ],
-    DIODE: [
-      { label: "SMD 1N4148W (SOD-123)", name: "Dioda SMD 1N4148W (SOD-123)", need: "WAJIB", priceMode: "UNIT", qty: 40, priceMin: 250, priceMax: 700, note: "36 dipakai + 4 cadangan. Cek arah garis katoda di silkscreen." }
+    POWER: [
+      { label: "PowerPro 401230 (110 mAh)", name: "Baterai LiPo PowerPro 401230 3.7V 110mAh", need: "WAJIB", priceMode: "UNIT", qty: 2, priceMin: 24000, priceMax: 24000, note: "4x12x30 mm, pas di bawah nRF52840 SuperMini." }
     ]
   };
+
+  const BUILD_STEPS = [
+    { id: "c1", text: "Upload hardware-refs/chocofi/gerber.zip ke forwarder JLCPCB (FR-4 1.6 mm, PTH) dan kirim STL case (1x normal + 1x MIRROR)." },
+    { id: "c2", text: "Kirim 6 file STL di cad/keycaps/naen-lame-v1/ ke toko resin 12K ABS (total 40 pcs: 32 ALPHA + 8 ACCENT)." },
+    { id: "c3", text: "Solder 36 dioda SMD 1N4148W terlebih dahulu; pastikan arah garis katoda sesuai silkscreen PCB." },
+    { id: "c4", text: "Solder socket hotswap Choc v1, tombol reset DIP 2-pin, dan socket header 12-pin untuk MCU." },
+    { id: "c5", text: "Uji kontinuitas & polaritas baterai B+/B- dengan multimeter sebelum menyambung USB-C atau LiPo PowerPro 401230." },
+    { id: "c6", text: "Flash firmware ZMK (USB-C + BLE), pasang case 3D & keycaps naen-lame v1, lalu uji seluruh 36 tombol." }
+  ];
 
   function getDefaultState() {
     return {
       theme: "dark",
-      selectedLayer: 0,
-      viewMode: "keymap",
       filter: "ALL",
       search: "",
       notes: "",
       buildChecks: { c1: false, c2: false, c3: false, c4: false, c5: false, c6: false },
-      items: [
-        { id: "pcb-chocofi", name: "PCB Chocofi 36-Key Reversible (Gerber)", category: "PCB", need: "WAJIB", priceMode: "TOTAL", qty: 5, unit: "pcs", priceMin: 120000, priceMax: 240000, status: "RENCANA", checked: false, shopLink: "", refLink: "https://github.com/pashutk/chocofi", note: "File sudah ada di hardware-refs/chocofi/gerber.zip. FR-4 1.6mm PTH pabrik." },
-        { id: "mcu-hybrid", name: "nRF52840 Pro Micro SuperMini", category: "MCU", need: "WAJIB", priceMode: "UNIT", qty: 2, unit: "pcs", priceMin: 86600, priceMax: 86600, status: "DIPILIH", checked: false, shopLink: "", refLink: "", note: "Hybrid USB-C kabel + Bluetooth (ZMK)." },
-        { id: "switches", name: "Kailh Choc v1 Switch (Linear)", category: "SWITCH", need: "WAJIB", priceMode: "UNIT", qty: 40, unit: "pcs", priceMin: 7500, priceMax: 7500, status: "DIPILIH", checked: false, shopLink: "", refLink: "", note: "36 dipakai + 4 cadangan pin bengkok." },
-        { id: "hotswap", name: "Kailh Choc v1 Hotswap Socket (CPG135001S30)", category: "HOTSWAP", need: "WAJIB", priceMode: "UNIT", qty: 40, unit: "pcs", priceMin: 1200, priceMax: 1200, status: "DIPILIH", checked: false, shopLink: "", refLink: "", note: "Ganti switch tanpa solder ulang." },
-        { id: "diodes", name: "Dioda SMD 1N4148W (SOD-123)", category: "DIODE", need: "WAJIB", priceMode: "UNIT", qty: 40, unit: "pcs", priceMin: 250, priceMax: 250, status: "DIPILIH", checked: false, shopLink: "", refLink: "", note: "Wajib matriks 36 tombol anti-ghosting." },
-        { id: "keycaps", name: "Keycaps Choc v1 1u Blank", category: "KEYCAP", need: "WAJIB", priceMode: "TOTAL", qty: 36, unit: "pcs", priceMin: 70000, priceMax: 160000, status: "RENCANA", checked: false, shopLink: "", refLink: "", note: "Stem khusus Kailh Choc v1." },
-        { id: "headers", name: "Socket / Pin Header 12-pin (Low-Profile)", category: "CONNECTOR", need: "WAJIB", priceMode: "TOTAL", qty: 4, unit: "strip", priceMin: 15000, priceMax: 65000, status: "RENCANA", checked: false, shopLink: "", refLink: "", note: "Supaya MCU bisa cabut-pasang & akses baterai." },
-        { id: "reset", name: "Tactile Reset Switch (SMD / 2-pin)", category: "CONNECTOR", need: "WAJIB", priceMode: "TOTAL", qty: 2, unit: "pcs", priceMin: 3000, priceMax: 10000, status: "RENCANA", checked: false, shopLink: "", refLink: "", note: "Bootloader UF2 saat flashing firmware." },
-        { id: "case3d", name: "3D Print Case Chocofi 2-Piece (PETG)", category: "CASE", need: "WAJIB", priceMode: "TOTAL", qty: 1, unit: "pasang", priceMin: 18000, priceMax: 35000, status: "RENCANA", checked: false, shopLink: "", refLink: "", note: "STL lokal: 1x normal + 1x MIRROR tiap file." },
-        { id: "bumpons", name: "Rubber Bumpons (Kaki Karet Anti-Slip)", category: "CASE", need: "OPSIONAL", priceMode: "TOTAL", qty: 10, unit: "pcs", priceMin: 10000, priceMax: 25000, status: "RENCANA", checked: false, shopLink: "", refLink: "", note: "4-5 titik di bawah tiap sisi case." },
-        { id: "battery", name: "Baterai LiPo 3.7V 100-110mAh (301230)", category: "POWER", need: "OPSIONAL", priceMode: "TOTAL", qty: 2, unit: "pcs", priceMin: 55000, priceMax: 110000, status: "RENCANA", checked: false, shopLink: "", refLink: "", note: "Untuk mode wireless tanpa kabel USB." },
-        { id: "usbc", name: "Kabel USB-C to USB-C (Data)", category: "CONNECTOR", need: "OPSIONAL", priceMode: "TOTAL", qty: 1, unit: "pcs", priceMin: 35000, priceMax: 85000, status: "RENCANA", checked: false, shopLink: "", refLink: "", note: "Skip jika sudah punya kabel data." }
-      ]
+      items: []
     };
   }
-
-  const BUILD_STEPS = [
-    { id: "c1", text: "Upload hardware-refs/chocofi/gerber.zip ke forwarder JLCPCB (FR-4 1.6 mm, PTH) dan kirim STL case (1x normal + 1x MIRROR)." },
-    { id: "c2", text: "Periksa semua barang saat datang: 36+ switch Choc v1, 36+ dioda 1N4148W, 36+ socket hotswap Choc v1, dan keycaps stem Choc." },
-    { id: "c3", text: "Solder 36 dioda SMD terlebih dahulu; pastikan garis katoda searah tanda silkscreen PCB." },
-    { id: "c4", text: "Solder socket hotswap Choc v1, tombol reset, dan socket header 12-pin untuk MCU." },
-    { id: "c5", text: "Uji kontinuitas & cek polaritas baterai B+/B- pakai multimeter sebelum menyambung USB-C atau LiPo." },
-    { id: "c6", text: "Flash firmware ZMK (USB-C + BLE), pasang case 3D, lalu uji semua 36 tombol satu per satu." }
-  ];
-
-  const LAYERS = [
-    {
-      name: "BASE",
-      desc: "QWERTY default. Baris atas jempol = tap, baris bawah = hold.",
-      left: [["Q",""],["W",""],["E",""],["R",""],["T",""],["A",""],["S",""],["D",""],["F",""],["G",""],["Z",""],["X",""],["C",""],["V",""],["B",""],["ESC","SYM"],["SPC","NAV"],["TAB","SHFT"]],
-      right: [["Y",""],["U",""],["I",""],["O",""],["P",""],["H",""],["J",""],["K",""],["L",""],[";",""],["N",""],["M",""],[",",""],[".",""],["/",""],["ENT","NUM"],["BSPC","SHFT"],["DEL","FN"]]
-    },
-    {
-      name: "CLMK",
-      desc: "Alternatif ergonomis Colemak-DH (toggle lewat layer FN).",
-      left: [["Q",""],["W",""],["F",""],["P",""],["B",""],["A",""],["R",""],["S",""],["T",""],["G",""],["Z",""],["X",""],["C",""],["D",""],["V",""],["ESC","SYM"],["SPC","NAV"],["TAB","SHFT"]],
-      right: [["J",""],["L",""],["U",""],["Y",""],[";",""],["M",""],["N",""],["E",""],["I",""],["O",""],["K",""],["H",""],[",",""],[".",""],["/",""],["ENT","NUM"],["BSPC","SHFT"],["DEL","FN"]]
-    },
-    {
-      name: "NAV",
-      desc: "Tahan jempol kiri tengah (SPC). Panah & navigasi di tangan kanan.",
-      left: [["",""],["",""],["",""],["",""],["",""],["GUI",""],["ALT",""],["CTRL",""],["SHFT",""],["",""],["UNDO",""],["CUT",""],["COPY",""],["PSTE",""],["",""],["---",""],["HELD","NAV"],["---",""]],
-      right: [["PGUP",""],["HOME",""],["UP",""],["END",""],["INS",""],["PGDN",""],["LEFT",""],["DOWN",""],["RGHT",""],["DEL",""],["",""],["PREV",""],["PLAY",""],["NEXT",""],["",""],["ENT",""],["BSPC",""],["DEL",""]]
-    },
-    {
-      name: "NUM",
-      desc: "Tahan jempol kanan dalam (ENT). Numpad di tangan kanan.",
-      left: [["",""],["",""],["",""],["",""],["",""],["GUI",""],["ALT",""],["CTRL",""],["SHFT",""],["",""],["",""],["",""],["",""],["",""],["",""],["---",""],["SPC",""],["---",""]],
-      right: [["7",""],["8",""],["9",""],["+",""],["-",""],["4",""],["5",""],["6",""],["*",""],["/",""],["1",""],["2",""],["3",""],["=",""],[".",""],["HELD","NUM"],["0",""],["BSPC",""]]
-    },
-    {
-      name: "SYM",
-      desc: "Tahan jempol kiri luar (ESC). Simbol coding tanpa pindah tangan jauh.",
-      left: [["!",""],["@",""],["#",""],["$",""],["%",""],["~",""],["`",""],["'",""],['"',""],["\\",""],["",""],["",""],["",""],["",""],["",""],["HELD","SYM"],["---",""],["---",""]],
-      right: [["^",""],["&",""],["*",""],["(",""],[")",""],["_",""],["-",""],["{",""],["}",""],["|",""],["+",""],["=",""],["[",""],["]",""],["?",""],["<",""],[">",""],[":",""]]
-    },
-    {
-      name: "FN",
-      desc: "Tahan jempol kanan luar (DEL). F1-F12, Bluetooth, dan toggle Colemak.",
-      left: [["F1",""],["F2",""],["F3",""],["F4",""],["F5",""],["F6",""],["F7",""],["F8",""],["F9",""],["F10",""],["F11",""],["F12",""],["",""],["",""],["",""],["BT0",""],["BT1",""],["BTCL",""]],
-      right: [["BOOT",""],["",""],["VOL-",""],["VOL+",""],["MUTE",""],["TG","CLMK"],["",""],["BRI-",""],["BRI+",""],["",""],["",""],["",""],["",""],["",""],["",""],["---",""],["---",""],["HELD","FN"]]
-    }
-  ];
-
-  const MATRIX_CELLS = [
-    "R0C0","R0C1","R0C2","R0C3","R0C4",
-    "R1C0","R1C1","R1C2","R1C3","R1C4",
-    "R2C0","R2C1","R2C2","R2C3","R2C4",
-    "R3C2","R3C3","R3C4"
-  ];
-
-  function getHalfPositions() {
-    const colX = [0, 52, 104, 156, 208];
-    const staggerY = [46, 24, 12, 22, 32];
-    const keys = [];
-    for (let r = 0; r < 3; r++) {
-      for (let c = 0; c < 5; c++) {
-        keys.push({ idx: r * 5 + c, x: colX[c], y: staggerY[c] + r * 52, rot: 0, thumb: false });
-      }
-    }
-    keys.push({ idx: 15, x: 112, y: 202, rot: 4, thumb: true });
-    keys.push({ idx: 16, x: 167, y: 210, rot: 14, thumb: true });
-    keys.push({ idx: 17, x: 222, y: 228, rot: 25, thumb: true });
-    return keys;
-  }
-
-  const LEFT_POS = getHalfPositions();
-  const RIGHT_POS = LEFT_POS.map((k) => ({ ...k, x: 208 - k.x, rot: -k.rot }));
 
   let state = getDefaultState();
-  let storageBackend = "localStorage";
   let useFileApi = false;
+  let storageBackend = "localStorage";
   let saveTimer = null;
-  let selectedKey = { side: "LEFT", idx: 16 };
   let toastTimer = null;
+  let lastFocused = null;
 
-  function hasGhostexData() {
-    return Boolean(window.ghostex && window.ghostex.app && window.ghostex.app.available && window.ghostex.app.data);
-  }
+  const formatIDR = (n) => "Rp" + (Number(n) || 0).toLocaleString("id-ID");
+  const formatRange = (a, b) => a === b ? formatIDR(a) : formatIDR(a) + " - " + formatIDR(b);
+  const parseIDR = (raw) => { const c = String(raw ?? "").replace(/[^0-9]/g, ""); return c ? Number(c) : NaN; };
+  const formatDomain = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
+  const itemTotals = (it) => { const m = it.priceMode === "UNIT" ? (Number(it.qty) || 1) : 1; return { min: (Number(it.priceMin)||0)*m, max: (Number(it.priceMax)||0)*m }; };
 
-  function formatIDR(num) {
-    return "Rp" + (Number(num) || 0).toLocaleString("id-ID");
-  }
-
-  function formatRange(min, max) {
-    return min === max ? formatIDR(min) : formatIDR(min) + " - " + formatIDR(max);
-  }
-
-  function parseIDR(raw) {
-    const cleaned = String(raw ?? "").replace(/[^0-9]/g, "");
-    if (!cleaned) return NaN;
-    return Number(cleaned);
-  }
-
-  function formatDomain(url) {
-    try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; }
-  }
-
-  function isMarketplaceUrl(url) {
-    const d = formatDomain(url).toLowerCase();
-    return ["shopee", "tokopedia", "lazada", "blibli", "bukalapak", "aliexpress", "tiktok"].some((k) => d.includes(k));
-  }
-
-  function normalizeItem(item) {
-    let need = item.need;
-    if (!need) need = (item.variant === "WIRED" || item.variant === "WIRELESS") ? "OPSIONAL" : "WAJIB";
-    const priceMode = item.priceMode === "UNIT" || item.priceMode === "TOTAL" ? item.priceMode : "TOTAL";
-    let shopLink = typeof item.shopLink === "string" ? item.shopLink : "";
-    let refLink = typeof item.refLink === "string" ? item.refLink : "";
-    if (!shopLink && !refLink && item.link) {
-      if (isMarketplaceUrl(item.link)) shopLink = item.link;
-      else refLink = item.link;
-    }
+  function normalizeItem(it) {
     return {
-      id: item.id || "item-" + Date.now(),
-      name: item.name || "Item",
-      category: item.category || "OTHER",
-      need: need === "OPSIONAL" ? "OPSIONAL" : "WAJIB",
-      priceMode,
-      qty: Number(item.qty) || 1,
-      unit: item.unit || "pcs",
-      priceMin: Number(item.priceMin) || 0,
-      priceMax: Number(item.priceMax) || 0,
-      status: item.status || "RENCANA",
-      checked: Boolean(item.checked),
-      shopLink,
-      refLink,
-      note: item.note || ""
-    };
-  }
-
-  function itemTotals(item) {
-    const mult = item.priceMode === "UNIT" ? (Number(item.qty) || 1) : 1;
-    return { min: (Number(item.priceMin) || 0) * mult, max: (Number(item.priceMax) || 0) * mult };
-  }
-
-  const DEFAULT_DESIGN = {
-    caseColor: "#1f2023",
-    alphaColor: "#f0ece3",
-    accentColor: "#e85d1a",
-    tentingDeg: 10,
-    showMagsafe: true,
-    showEmboss: true,
-    showMagUsb: true,
-    exploded: false
-  };
-
-  const CASE_SWATCHES = [
-    { name: "Obsidian", hex: "#1f2023" },
-    { name: "Charcoal", hex: "#383b40" },
-    { name: "Bone", hex: "#e5e0d6" },
-    { name: "Slate", hex: "#394857" },
-    { name: "Olive", hex: "#3f4a3c" },
-    { name: "Clay", hex: "#6e473b" }
-  ];
-  const ALPHA_SWATCHES = [
-    { name: "Ivory", hex: "#f0ece3" },
-    { name: "Matte Black", hex: "#262624" },
-    { name: "Warm Sand", hex: "#dfd5c3" },
-    { name: "Fog Grey", hex: "#b8bcc2" },
-    { name: "Sage", hex: "#c3d0c4" }
-  ];
-  const ACCENT_SWATCHES = [
-    { name: "Vermilion", hex: "#e85d1a" },
-    { name: "Amber", hex: "#d9921c" },
-    { name: "Cobalt", hex: "#2b5fd9" },
-    { name: "Emerald", hex: "#1e8a5c" },
-    { name: "Charcoal", hex: "#2c2e33" },
-    { name: "Ivory", hex: "#f0ece3" }
-  ];
-
-  function mergeState(raw) {
-    const def = getDefaultState();
-    const items = Array.isArray(raw.items) ? raw.items.map(normalizeItem) : def.items;
-    const validFilter = ["ALL", "UNCHECKED", "CHECKED", "WAJIB"].includes(raw.filter) ? raw.filter : "ALL";
-    const rawView = raw.viewMode;
-    const viewMode = ["3d", "keymap", "matrix"].includes(rawView) ? rawView : "3d";
-    return {
-      theme: raw.theme === "light" ? "light" : "dark",
-      selectedLayer: typeof raw.selectedLayer === "number" ? Math.max(0, Math.min(LAYERS.length - 1, raw.selectedLayer)) : 0,
-      viewMode,
-      filter: validFilter,
-      search: typeof raw.search === "string" ? raw.search : "",
-      notes: typeof raw.notes === "string" ? raw.notes : "",
-      buildChecks: { ...def.buildChecks, ...(raw.buildChecks || {}) },
-      design: { ...DEFAULT_DESIGN, ...(raw.design || {}) },
-      items
+      id: it.id || "item-" + Date.now(),
+      name: it.name || "Item",
+      category: it.category || "OTHER",
+      need: it.need === "OPSIONAL" ? "OPSIONAL" : "WAJIB",
+      priceMode: it.priceMode === "UNIT" ? "UNIT" : "TOTAL",
+      qty: Number(it.qty) || 1,
+      unit: it.unit || "pcs",
+      priceMin: Number(it.priceMin) || 0,
+      priceMax: Number(it.priceMax) || 0,
+      status: it.status || "RENCANA",
+      checked: Boolean(it.checked),
+      shopLink: typeof it.shopLink === "string" ? it.shopLink : "",
+      refLink: typeof it.refLink === "string" ? it.refLink : "",
+      note: it.note || ""
     };
   }
 
   function setSyncUI(text, mode = "ok") {
     document.getElementById("storageStatus").textContent = text;
-    const dot = document.getElementById("syncDot");
-    dot.className = "sync-dot" + (mode === "saving" ? " is-saving" : mode === "warn" ? " is-warn" : "");
+    document.getElementById("syncDot").className = "sync-dot" + (mode === "saving" ? " is-saving" : mode === "warn" ? " is-warn" : "");
   }
 
-  function formatTimeNow() {
-    const now = new Date();
-    return [now.getHours(), now.getMinutes(), now.getSeconds()].map((n) => String(n).padStart(2, "0")).join(":");
+  function timeNow() {
+    const d = new Date();
+    return [d.getHours(), d.getMinutes(), d.getSeconds()].map((x) => String(x).padStart(2, "0")).join(":");
   }
 
-  async function probeFileApi() {
-    if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return null;
-    try {
-      const res = await fetch("/api/plan", { cache: "no-store" });
-      if (res.ok) {
-        const body = await res.json();
-        return { available: true, data: body && body.data ? body.data : null };
-      }
-      if (res.status === 404) return { available: true, data: null };
-      return null;
-    } catch { return null; }
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg; el.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
   }
 
   async function loadState() {
     try {
-      const fileApi = await probeFileApi();
-      if (fileApi && fileApi.available) {
-        useFileApi = true;
-        storageBackend = "plan.json";
-        if (fileApi.data && Array.isArray(fileApi.data.items)) {
-          state = mergeState(fileApi.data);
+      if (window.location.protocol.startsWith("http")) {
+        const res = await fetch("/api/plan", { cache: "no-store" });
+        if (res.ok) {
+          const body = await res.json();
+          useFileApi = true;
+          storageBackend = "plan.json";
+          state = { ...getDefaultState(), ...(body.data || {}), items: ((body.data || {}).items || []).map(normalizeItem) };
           setSyncUI("plan.json aktif");
-        } else {
-          state = getDefaultState();
-          await flushSave();
+          return;
         }
-        return;
-      }
-      if (hasGhostexData()) {
-        storageBackend = "Ghostex App";
-        const raw = await window.ghostex.app.data.get(STORAGE_KEY);
-        if (raw && Array.isArray(raw.items)) state = mergeState(raw);
-        setSyncUI("Ghostex App lokal");
-        return;
       }
       storageBackend = "localStorage";
-      const str = window.localStorage.getItem(STORAGE_KEY);
-      const raw = str ? JSON.parse(str) : null;
-      if (raw && Array.isArray(raw.items)) state = mergeState(raw);
+      const raw = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "null");
+      if (raw && Array.isArray(raw.items)) state = { ...getDefaultState(), ...raw, items: raw.items.map(normalizeItem) };
       setSyncUI("Browser lokal");
-    } catch (err) {
-      setSyncUI("Gagal muat lokal", "warn");
-      console.error(err);
+    } catch (e) {
+      setSyncUI("Gagal muat", "warn");
+      console.error(e);
     }
   }
 
   async function flushSave() {
     try {
       if (useFileApi) {
-        const res = await fetch("/api/plan", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(state)
-        });
+        const res = await fetch("/api/plan", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state) });
         if (!res.ok) throw new Error("HTTP " + res.status);
-        setSyncUI("plan.json " + formatTimeNow());
+        setSyncUI("plan.json " + timeNow());
         return;
       }
-      if (hasGhostexData()) {
-        await window.ghostex.app.data.set(STORAGE_KEY, state);
-      } else {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      }
-      setSyncUI(storageBackend + " " + formatTimeNow());
-    } catch (err) {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      setSyncUI("Lokal " + timeNow());
+    } catch (e) {
       setSyncUI("Gagal simpan", "warn");
-      console.error(err);
+      console.error(e);
     }
   }
 
@@ -2071,540 +528,144 @@
     flushSave();
   }
 
-  function showToast(msg) {
-    const el = document.getElementById("toast");
-    el.textContent = msg;
-    el.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
-  }
-
   function applyTheme() {
-    document.documentElement.setAttribute("data-theme", state.theme);
-    document.getElementById("themeToggleBtn").textContent = state.theme === "dark" ? "Terang" : "Gelap";
+    const t = state.theme === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", t);
+    document.getElementById("themeToggleBtn").textContent = t === "dark" ? "Terang" : "Gelap";
   }
 
   function renderSummary() {
-    const allItems = state.items;
-    const checkedItems = allItems.filter((i) => i.checked);
-    const reqItems = allItems.filter((i) => i.need === "WAJIB");
-    const pct = allItems.length ? Math.round((checkedItems.length / allItems.length) * 100) : 0;
-
-    const totalMin = allItems.reduce((s, i) => s + itemTotals(i).min, 0);
-    const totalMax = allItems.reduce((s, i) => s + itemTotals(i).max, 0);
-    const reqMin = reqItems.reduce((s, i) => s + itemTotals(i).min, 0);
-    const spentMin = checkedItems.reduce((s, i) => s + itemTotals(i).min, 0);
-    const spentMax = checkedItems.reduce((s, i) => s + itemTotals(i).max, 0);
-    const remMin = Math.max(0, totalMin - spentMin);
-    const remMax = Math.max(0, totalMax - spentMax);
-
-    document.getElementById("metricTotal").textContent = formatIDR(totalMin);
-    document.getElementById("metricRange").textContent =
-      (totalMin === totalMax ? "Wajib: " + formatIDR(reqMin) : "s/d " + formatIDR(totalMax) + " | Wajib " + formatIDR(reqMin));
-    document.getElementById("metricSpent").textContent = formatIDR(spentMin);
-    document.getElementById("metricRemaining").textContent = "Sisa " + formatRange(remMin, remMax);
-    document.getElementById("metricProgress").textContent = checkedItems.length + " / " + allItems.length;
-    document.getElementById("progressFill").style.width = pct + "%";
-
-    const mcu = allItems.find((i) => i.category === "MCU");
+    const all = state.items;
+    const chk = all.filter((i) => i.checked);
+    const req = all.filter((i) => i.need === "WAJIB");
+    const tMin = all.reduce((s, i) => s + itemTotals(i).min, 0);
+    const tMax = all.reduce((s, i) => s + itemTotals(i).max, 0);
+    const rMin = req.reduce((s, i) => s + itemTotals(i).min, 0);
+    const sMin = chk.reduce((s, i) => s + itemTotals(i).min, 0);
+    const sMax = chk.reduce((s, i) => s + itemTotals(i).max, 0);
+    document.getElementById("metricTotal").textContent = formatIDR(tMin);
+    document.getElementById("metricRange").textContent = (tMin === tMax ? "" : "s/d " + formatIDR(tMax) + " | ") + "Wajib " + formatIDR(rMin);
+    document.getElementById("metricSpent").textContent = formatIDR(sMin);
+    document.getElementById("metricRemaining").textContent = "Sisa " + formatRange(Math.max(0, tMin - sMin), Math.max(0, tMax - sMax));
+    document.getElementById("metricProgress").textContent = chk.length + " / " + all.length;
+    document.getElementById("progressFill").style.width = (all.length ? Math.round((chk.length / all.length) * 100) : 0) + "%";
+    const mcu = all.find((i) => i.category === "MCU");
     document.getElementById("metricMcu").textContent = mcu ? mcu.name : "Belum dipilih";
   }
 
-  function renderLayerTabs() {
-    const wrap = document.getElementById("layerTabs");
-    wrap.innerHTML = "";
-    LAYERS.forEach((layer, idx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "seg-btn";
-      btn.setAttribute("role", "tab");
-      btn.setAttribute("aria-selected", String(state.selectedLayer === idx));
-      btn.textContent = layer.name;
-      btn.addEventListener("click", () => {
-        state.selectedLayer = idx;
-        renderLayerTabs();
-        renderBoard();
-        renderInspector();
-        if (state.viewMode === "3d") draw3D();
-        saveState();
-      });
-      wrap.appendChild(btn);
-    });
-    document.getElementById("activeLayerDesc").textContent = LAYERS[state.selectedLayer].desc;
-  }
-
-  function renderViewTabs() {
-    const is3d = state.viewMode === "3d";
-    document.getElementById("view3dBtn").setAttribute("aria-selected", String(is3d));
-    document.getElementById("viewKeymapBtn").setAttribute("aria-selected", String(state.viewMode === "keymap"));
-    document.getElementById("viewMatrixBtn").setAttribute("aria-selected", String(state.viewMode === "matrix"));
-    document.getElementById("stage3d").hidden = !is3d;
-    document.getElementById("stage2d").hidden = is3d;
-    if (is3d) {
-      resize3D();
-      draw3D();
-    }
-  }
-
-  function svgEl(tag, attrs = {}) {
-    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
-    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
-    return el;
-  }
-
-  function drawHalf(parent, side, positions, offsetX, offsetY) {
-    const layer = LAYERS[state.selectedLayer];
-    const data = side === "LEFT" ? layer.left : layer.right;
-    const isLeft = side === "LEFT";
-
-    // Contoured Chocofi-style PCB plate with rounded bevel corners
-    const outline = isLeft
-      ? "M -12 34 Q -14 22 0 18 L 46 8 Q 76 -4 114 -4 L 218 6 L 340 24 Q 354 26 354 40 L 354 236 Q 354 250 340 256 L 288 294 Q 272 302 254 296 L 210 280 L 106 266 Q 90 264 78 258 L -6 226 Q -18 220 -18 206 L -18 42 Q -18 36 -12 34 Z"
-      : "M -84 24 L 38 6 L 142 -4 Q 180 -4 210 8 L 256 18 Q 270 22 268 34 Q 274 36 274 42 L 274 206 Q 274 220 262 226 L 178 258 Q 166 264 150 266 L 46 280 L 2 296 Q -16 302 -32 294 L -84 256 Q -98 250 -98 236 L -98 40 Q -98 26 -84 24 Z";
-
-    const g = svgEl("g", { transform: `translate(${offsetX}, ${offsetY})` });
-
-    // Ground shadow for physical depth
-    g.appendChild(svgEl("path", {
-      d: outline,
-      fill: "rgba(0,0,0,0.28)",
-      transform: "translate(0, 6)"
-    }));
-
-    // Main PCB body
-    g.appendChild(svgEl("path", {
-      d: outline,
-      fill: "var(--pcb-body)",
-      stroke: "var(--pcb-rim)",
-      "stroke-width": 1.6
-    }));
-
-    // Corner mounting screw holes (M2)
-    const screws = isLeft
-      ? [[10, 42], [180, 20], [334, 42], [334, 232], [18, 210]]
-      : [[-78, 42], [76, 20], [246, 42], [238, 210], [-78, 232]];
-    screws.forEach(([sx, sy]) => {
-      g.appendChild(svgEl("circle", { cx: sx, cy: sy, r: 5.5, fill: "none", stroke: "var(--pcb-copper)", "stroke-width": 1.4 }));
-      g.appendChild(svgEl("circle", { cx: sx, cy: sy, r: 2.8, fill: "var(--pcb-hole)" }));
-    });
-
-    // Side silkscreen header label above board
-    const title = svgEl("text", { x: isLeft ? 120 : 136, y: -18, class: "silk-side" });
-    title.textContent = isLeft ? "LEFT HALF / CENTRAL" : "RIGHT HALF / PERIPHERAL";
-    g.appendChild(title);
-
-    // MCU bay with realistic dual-row pin header pads
-    const mcuX = isLeft ? 270 : -80;
-    const isHw = state.viewMode === "hardware";
-    g.appendChild(svgEl("rect", {
-      x: mcuX,
-      y: 48,
-      width: 66,
-      height: 118,
-      rx: 6,
-      class: isHw ? "hw-zone" : "",
-      fill: isHw ? "" : "rgba(255,255,255,0.025)",
-      stroke: isHw ? "" : "var(--pcb-rim)",
-      "stroke-width": 1.1,
-      "stroke-dasharray": isHw ? "none" : "3 3"
-    }));
-
-    // 12x2 Pro Micro pin pad dots
-    for (let i = 0; i < 12; i++) {
-      const py = 58 + i * 9;
-      g.appendChild(svgEl("circle", { cx: mcuX + 6, cy: py, r: 1.7, fill: "var(--pcb-copper)" }));
-      g.appendChild(svgEl("circle", { cx: mcuX + 60, cy: py, r: 1.7, fill: "var(--pcb-copper)" }));
-    }
-
-    const activeMcu = state.items.find((i) => i.category === "MCU");
-    const mcuName = (activeMcu ? activeMcu.name : "MCU").toLowerCase();
-    let mcuShort = "MCU";
-    if (mcuName.includes("supermini")) mcuShort = "nRF52840";
-    else if (mcuName.includes("nice!nano")) mcuShort = "nice!nano";
-    else if (mcuName.includes("rp2040")) mcuShort = "RP2040";
-    else if (mcuName.includes("atmega")) mcuShort = "ATmega";
-
-    const mcuLbl1 = svgEl("text", { x: mcuX + 33, y: 100, class: "silk-text" });
-    mcuLbl1.textContent = mcuShort;
-    g.appendChild(mcuLbl1);
-    const mcuLbl2 = svgEl("text", { x: mcuX + 33, y: 114, class: "silk-text" });
-    mcuLbl2.textContent = "USB-C / BLE";
-    g.appendChild(mcuLbl2);
-
-    // Battery / power bay
-    const batX = isLeft ? 276 : -74;
-    g.appendChild(svgEl("rect", {
-      x: batX, y: 178, width: 54, height: 26, rx: 4,
-      class: isHw ? "hw-zone" : "",
-      fill: isHw ? "" : "rgba(255,255,255,0.03)",
-      stroke: isHw ? "" : "var(--pcb-rim)"
-    }));
-    const batLbl = svgEl("text", { x: batX + 27, y: 191, class: "silk-text" });
-    batLbl.textContent = "BAT 3.7V";
-    g.appendChild(batLbl);
-
-    // Tactile reset button
-    const rstCx = isLeft ? 303 : -47;
-    g.appendChild(svgEl("circle", {
-      cx: rstCx, cy: 226, r: 8.5,
-      class: isHw ? "hw-zone" : "",
-      fill: isHw ? "" : "rgba(255,255,255,0.05)",
-      stroke: isHw ? "" : "var(--pcb-silk)",
-      "stroke-width": 1.2
-    }));
-    g.appendChild(svgEl("circle", { cx: rstCx, cy: 226, r: 3.5, fill: "var(--pcb-silk)" }));
-    const rstLbl = svgEl("text", { x: rstCx, y: 244, class: "silk-text" });
-    rstLbl.textContent = "RST";
-    g.appendChild(rstLbl);
-
-    // Tactile dual-bevel Choc v1 keycaps
-    positions.forEach((p) => {
-      const [tap, hold] = data[p.idx];
-      const cell = MATRIX_CELLS[p.idx];
-      const isSelected = selectedKey.side === side && selectedKey.idx === p.idx;
-
-      const kg = svgEl("g", {
-        class: "key-group" + (p.thumb ? " is-thumb" : "") + (isSelected ? " is-selected" : ""),
-        transform: `translate(${p.x + 23}, ${p.y + 23}) rotate(${p.rot})`,
-        tabindex: "0",
-        role: "button",
-        "aria-label": `${side} ${cell} ${tap || "kosong"} ${hold ? "hold " + hold : ""}`
-      });
-
-      // Skirt / shadow bevel
-      kg.appendChild(svgEl("rect", { x: -23, y: -20, width: 46, height: 46, rx: 7, class: "key-skirt" }));
-      // Keycap top face
-      kg.appendChild(svgEl("rect", { x: -22.5, y: -23, width: 45, height: 44, rx: 6.5, class: "key-face" }));
-      // Subtle top rim highlight for real low-profile keycap sheen
-      kg.appendChild(svgEl("line", { x1: -14, y1: -19, x2: 14, y2: -19, class: "key-glint" }));
-
-      let mainTxt = tap || "";
-      let subTxt = hold || "";
-      if (state.viewMode === "matrix") {
-        mainTxt = cell;
-        subTxt = (isLeft ? "L" : "R") + p.idx;
-      } else if (state.viewMode === "hardware") {
-        mainTxt = "D" + (p.idx + 1);
-        subTxt = "Choc";
-      }
-
-      const t1 = svgEl("text", { x: 0, y: subTxt ? -6 : -1, class: "key-main" });
-      t1.textContent = mainTxt;
-      kg.appendChild(t1);
-
-      if (subTxt) {
-        const t2 = svgEl("text", { x: 0, y: 11, class: "key-sub" });
-        t2.textContent = subTxt;
-        kg.appendChild(t2);
-      }
-
-      const onPick = () => {
-        selectedKey = { side, idx: p.idx };
-        renderBoard();
-        renderInspector();
-      };
-      kg.addEventListener("click", onPick);
-      kg.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(); }
-      });
-
-      g.appendChild(kg);
-    });
-
-    parent.appendChild(g);
-  }
-
-  function renderBoard() {
-    const svg = document.getElementById("boardSvg");
-    svg.innerHTML = "";
-    drawHalf(svg, "LEFT", LEFT_POS, 54, 42);
-    drawHalf(svg, "RIGHT", RIGHT_POS, 668, 42);
-
-    // Subtle center bridge specification text
-    const cx = 489;
-    const t1 = svgEl("text", { x: cx, y: 184, class: "silk-side" });
-    t1.textContent = "CHOCOFI";
-    svg.appendChild(t1);
-    const t2 = svgEl("text", { x: cx, y: 202, class: "silk-text" });
-    t2.textContent = "36 KEYS";
-    svg.appendChild(t2);
-    const t3 = svgEl("text", { x: cx, y: 218, class: "silk-text" });
-    t3.textContent = "HYBRID BLE / USB-C";
-    svg.appendChild(t3);
-  }
-
-  function renderInspector() {
-    const layer = LAYERS[state.selectedLayer];
-    const data = selectedKey.side === "LEFT" ? layer.left : layer.right;
-    const [tap, hold] = data[selectedKey.idx] || ["", ""];
-    const cell = MATRIX_CELLS[selectedKey.idx] || "-";
-    const zone = selectedKey.idx >= 15 ? "Thumb" : "Alpha";
-
-    document.getElementById("inspPos").textContent = `${selectedKey.side} #${selectedKey.idx} (${zone})`;
-    document.getElementById("inspCell").textContent = `${selectedKey.side[0]}_${cell} / D${selectedKey.idx + 1}`;
-    document.getElementById("inspTap").textContent = tap ? `${layer.name}: ${tap}` : "(transparan)";
-    document.getElementById("inspHold").textContent = hold || "-";
-  }
-
-  function getFilteredItems() {
-    const q = state.search.trim().toLowerCase();
-    return state.items.filter((item) => {
-      if (state.filter === "UNCHECKED" && item.checked) return false;
-      if (state.filter === "CHECKED" && !item.checked) return false;
-      if (state.filter === "WAJIB" && item.need !== "WAJIB") return false;
-      if (q) {
-        const hay = [item.name, item.category, item.note, item.status, item.need, item.shopLink, item.refLink].join(" ").toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
+  function getFiltered() {
+    const q = (state.search || "").trim().toLowerCase();
+    return state.items.filter((i) => {
+      if (state.filter === "UNCHECKED" && i.checked) return false;
+      if (state.filter === "CHECKED" && !i.checked) return false;
+      if (state.filter === "WAJIB" && i.need !== "WAJIB") return false;
+      if (q && ![i.name, i.category, i.note, i.status, i.need, i.shopLink, i.refLink].join(" ").toLowerCase().includes(q)) return false;
       return true;
     });
   }
 
   function renderFilterTabs() {
-    document.querySelectorAll("#filterTabs .seg-btn").forEach((btn) => {
-      btn.setAttribute("aria-selected", String(btn.dataset.filter === state.filter));
-    });
+    document.querySelectorAll("#filterTabs .seg-btn").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.filter === state.filter)));
   }
 
   function renderBom() {
     const tbody = document.getElementById("bomTbody");
     const tfoot = document.getElementById("bomTfoot");
     const empty = document.getElementById("bomEmpty");
-    const items = getFilteredItems();
-    tbody.innerHTML = "";
-    tfoot.innerHTML = "";
-
-    if (!items.length) {
-      empty.hidden = false;
-      document.getElementById("bomEmptyMsg").textContent =
-        state.items.length === 0
-          ? "Belum ada bahan. Klik '+ Tambah Bahan' atau 'Reset Default'."
-          : "Tidak ada bahan yang cocok dengan filter atau pencarian saat ini.";
-      return;
-    }
+    const list = getFiltered();
+    tbody.innerHTML = ""; tfoot.innerHTML = "";
+    if (!list.length) { empty.hidden = false; return; }
     empty.hidden = true;
 
-    let sumMin = 0, sumMax = 0, boughtMin = 0, boughtMax = 0, reqMin = 0, reqMax = 0;
-
-    items.forEach((item) => {
+    let sumMin = 0, sumMax = 0, bMin = 0, bMax = 0, reqMin = 0, reqMax = 0;
+    list.forEach((item) => {
       const tot = itemTotals(item);
       sumMin += tot.min; sumMax += tot.max;
       if (item.need === "WAJIB") { reqMin += tot.min; reqMax += tot.max; }
-      if (item.checked) { boughtMin += tot.min; boughtMax += tot.max; }
+      if (item.checked) { bMin += tot.min; bMax += tot.max; }
 
       const tr = document.createElement("tr");
       if (item.checked) tr.classList.add("is-done");
 
-      // Check
-      const tdChk = document.createElement("td");
-      tdChk.className = "chk-cell";
-      const cb = document.createElement("input");
-      cb.type = "checkbox";
-      cb.className = "chk";
-      cb.checked = Boolean(item.checked);
+      const tdChk = document.createElement("td"); tdChk.className = "chk-cell";
+      const cb = document.createElement("input"); cb.type = "checkbox"; cb.className = "chk"; cb.checked = item.checked;
       cb.setAttribute("aria-label", "Tandai " + item.name);
       cb.addEventListener("change", () => {
         item.checked = cb.checked;
         if (item.checked && (item.status === "RENCANA" || item.status === "DIPILIH")) item.status = "CHECKOUT";
-        renderBom();
-        renderSummary();
-        saveState();
+        renderBom(); renderSummary(); saveState();
       });
-      tdChk.appendChild(cb);
-      tr.appendChild(tdChk);
+      tdChk.appendChild(cb); tr.appendChild(tdChk);
 
-      // Component
       const tdItem = document.createElement("td");
-      const title = document.createElement("div");
-      title.className = "item-title";
-      title.textContent = item.name;
-      tdItem.appendChild(title);
-
-      const tags = document.createElement("div");
-      tags.className = "item-tags";
-      const needTag = document.createElement("span");
-      needTag.className = "tag" + (item.need === "WAJIB" ? " tag-req" : "");
-      needTag.textContent = item.need;
-      tags.appendChild(needTag);
-      const catTag = document.createElement("span");
-      catTag.className = "tag";
-      catTag.textContent = item.category;
-      tags.appendChild(catTag);
-      tdItem.appendChild(tags);
-
-      if (item.note) {
-        const note = document.createElement("div");
-        note.className = "item-note";
-        note.textContent = item.note;
-        tdItem.appendChild(note);
-      }
+      tdItem.innerHTML = `<div class="item-title"></div><div class="item-tags"><span class="tag ${item.need === "WAJIB" ? "tag-req" : ""}">${item.need}</span><span class="tag">${item.category}</span></div>`;
+      tdItem.querySelector(".item-title").textContent = item.name;
+      if (item.note) { const n = document.createElement("div"); n.className = "item-note"; n.textContent = item.note; tdItem.appendChild(n); }
       tr.appendChild(tdItem);
 
-      // Qty
-      const tdQty = document.createElement("td");
-      tdQty.className = "num mono-num";
-      tdQty.textContent = item.qty + " " + (item.unit || "pcs");
-      tr.appendChild(tdQty);
+      const tdQty = document.createElement("td"); tdQty.className = "num mono-num"; tdQty.textContent = item.qty + " " + (item.unit || "pcs"); tr.appendChild(tdQty);
 
-      // Unit / mode price
-      const tdPrice = document.createElement("td");
-      tdPrice.className = "num mono-num";
-      if (item.priceMode === "UNIT") {
-        tdPrice.textContent = formatRange(item.priceMin, item.priceMax);
-        const sub = document.createElement("span");
-        sub.className = "sub-line";
-        sub.textContent = "per " + (item.unit || "pcs");
-        tdPrice.appendChild(sub);
-      } else {
-        tdPrice.textContent = "Paket";
-        const sub = document.createElement("span");
-        sub.className = "sub-line";
-        sub.textContent = "harga total";
-        tdPrice.appendChild(sub);
-      }
-      tr.appendChild(tdPrice);
+      const tdPr = document.createElement("td"); tdPr.className = "num mono-num";
+      tdPr.textContent = item.priceMode === "UNIT" ? formatRange(item.priceMin, item.priceMax) : "Paket";
+      const sub = document.createElement("span"); sub.className = "sub-line"; sub.textContent = item.priceMode === "UNIT" ? "per " + (item.unit || "pcs") : "harga total";
+      tdPr.appendChild(sub); tr.appendChild(tdPr);
 
-      // Total
-      const tdTot = document.createElement("td");
-      tdTot.className = "num mono-num total-strong";
-      tdTot.textContent = formatRange(tot.min, tot.max);
-      tr.appendChild(tdTot);
+      const tdTot = document.createElement("td"); tdTot.className = "num mono-num total-strong"; tdTot.textContent = formatRange(tot.min, tot.max); tr.appendChild(tdTot);
 
-      // Status
       const tdSt = document.createElement("td");
-      const sel = document.createElement("select");
-      sel.className = "status-pill";
-      sel.setAttribute("data-status", item.status);
-      sel.setAttribute("aria-label", "Status " + item.name);
-      [["RENCANA","Rencana"],["DIPILIH","Dipilih"],["CHECKOUT","Checkout"],["DATANG","Datang"],["TERPASANG","Terpasang"]]
-        .forEach(([val, lbl]) => {
-          const opt = document.createElement("option");
-          opt.value = val; opt.textContent = lbl;
-          if (item.status === val) opt.selected = true;
-          sel.appendChild(opt);
-        });
+      const sel = document.createElement("select"); sel.className = "status-pill"; sel.setAttribute("data-status", item.status); sel.setAttribute("aria-label", "Status " + item.name);
+      [["RENCANA","Rencana"],["DIPILIH","Dipilih"],["CHECKOUT","Checkout"],["DATANG","Datang"],["TERPASANG","Terpasang"]].forEach(([v, l]) => {
+        const o = document.createElement("option"); o.value = v; o.textContent = l; if (item.status === v) o.selected = true; sel.appendChild(o);
+      });
       sel.addEventListener("change", () => {
         item.status = sel.value;
-        if (["CHECKOUT", "DATANG", "TERPASANG"].includes(item.status)) item.checked = true;
-        renderBom();
-        renderSummary();
-        saveState();
+        if (["CHECKOUT","DATANG","TERPASANG"].includes(item.status)) item.checked = true;
+        renderBom(); renderSummary(); saveState();
       });
-      tdSt.appendChild(sel);
-      tr.appendChild(tdSt);
+      tdSt.appendChild(sel); tr.appendChild(tdSt);
 
-      // Shop & Actions
-      const tdAct = document.createElement("td");
-      tdAct.className = "num";
-      const stack = document.createElement("div");
-      stack.className = "action-stack";
-
-      const row = document.createElement("div");
-      row.className = "action-row";
-
+      const tdAct = document.createElement("td"); tdAct.className = "num";
+      const stack = document.createElement("div"); stack.className = "action-stack";
+      const row = document.createElement("div"); row.className = "action-row";
       if (item.shopLink) {
-        const a = document.createElement("a");
-        a.href = item.shopLink;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        a.className = "btn btn-sm btn-shop";
-        a.innerHTML = 'Buka Toko <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M14 4h6v6M20 4L10 14M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
-        row.appendChild(a);
+        const a = document.createElement("a"); a.href = item.shopLink; a.target = "_blank"; a.rel = "noopener noreferrer"; a.className = "btn btn-sm btn-shop";
+        a.textContent = "Buka Toko"; row.appendChild(a);
       } else {
-        const addShop = document.createElement("button");
-        addShop.type = "button";
-        addShop.className = "btn btn-sm";
-        addShop.textContent = "+ Toko";
-        addShop.addEventListener("click", () => openModal(item, true));
-        row.appendChild(addShop);
+        const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-sm"; b.textContent = "+ Toko";
+        b.addEventListener("click", () => openModal(item, true)); row.appendChild(b);
       }
-
       if (item.refLink) {
-        const ra = document.createElement("a");
-        ra.href = item.refLink;
-        ra.target = "_blank";
-        ra.rel = "noopener noreferrer";
-        ra.className = "btn btn-sm";
-        ra.title = item.refLink;
-        ra.textContent = "Ref";
-        row.appendChild(ra);
+        const r = document.createElement("a"); r.href = item.refLink; r.target = "_blank"; r.rel = "noopener noreferrer"; r.className = "btn btn-sm"; r.title = item.refLink; r.textContent = "Ref"; row.appendChild(r);
       }
-
-      const editBtn = document.createElement("button");
-      editBtn.type = "button";
-      editBtn.className = "btn btn-sm btn-ghost";
-      editBtn.textContent = "Edit";
-      editBtn.addEventListener("click", () => openModal(item, false));
-      row.appendChild(editBtn);
-
+      const ed = document.createElement("button"); ed.type = "button"; ed.className = "btn btn-sm btn-ghost"; ed.textContent = "Edit";
+      ed.addEventListener("click", () => openModal(item, false)); row.appendChild(ed);
       stack.appendChild(row);
-
       const hints = [];
       if (item.shopLink) { const d = formatDomain(item.shopLink); if (d) hints.push(d); }
       if (item.refLink) { const d = formatDomain(item.refLink); if (d) hints.push("ref: " + d); }
-      if (hints.length) {
-        const dm = document.createElement("span");
-        dm.className = "domain-meta";
-        dm.textContent = hints.join(" / ");
-        stack.appendChild(dm);
-      }
-
-      tdAct.appendChild(stack);
-      tr.appendChild(tdAct);
+      if (hints.length) { const dm = document.createElement("span"); dm.className = "domain-meta"; dm.textContent = hints.join(" / "); stack.appendChild(dm); }
+      tdAct.appendChild(stack); tr.appendChild(tdAct);
       tbody.appendChild(tr);
     });
 
-    // Grand total footer
     const ftr = document.createElement("tr");
-    const tdLbl = document.createElement("td");
-    tdLbl.colSpan = 4;
-    tdLbl.innerHTML = `<span class="foot-title">Total (${items.length} item tampil)</span><span class="foot-breakdown">Wajib: ${formatRange(reqMin, reqMax)}  |  Tercentang: ${formatRange(boughtMin, boughtMax)}  |  Sisa: ${formatRange(Math.max(0, sumMin - boughtMin), Math.max(0, sumMax - boughtMax))}</span>`;
-    ftr.appendChild(tdLbl);
-
-    const tdGrand = document.createElement("td");
-    tdGrand.className = "num foot-grand";
-    tdGrand.colSpan = 3;
-    tdGrand.textContent = formatRange(sumMin, sumMax);
-    ftr.appendChild(tdGrand);
-    tfoot.appendChild(ftr);
+    const tdL = document.createElement("td"); tdL.colSpan = 4;
+    tdL.innerHTML = `<span class="foot-title">Total (${list.length} item tampil)</span><span class="foot-breakdown">Wajib: ${formatRange(reqMin, reqMax)} | Tercentang: ${formatRange(bMin, bMax)} | Sisa: ${formatRange(Math.max(0, sumMin-bMin), Math.max(0, sumMax-bMax))}</span>`;
+    const tdG = document.createElement("td"); tdG.className = "num foot-grand"; tdG.colSpan = 3; tdG.textContent = formatRange(sumMin, sumMax);
+    ftr.appendChild(tdL); ftr.appendChild(tdG); tfoot.appendChild(ftr);
   }
 
   function renderBuildSteps() {
-    const ol = document.getElementById("buildStepsList");
-    ol.innerHTML = "";
-    BUILD_STEPS.forEach((step, idx) => {
-      const li = document.createElement("li");
-      li.className = "step-item" + (state.buildChecks[step.id] ? " is-done" : "");
-
-      const num = document.createElement("span");
-      num.className = "step-num";
-      num.textContent = String(idx + 1).padStart(2, "0");
-
-      const cb = document.createElement("input");
-      cb.type = "checkbox";
-      cb.className = "chk";
-      cb.id = "step-" + step.id;
-      cb.checked = Boolean(state.buildChecks[step.id]);
-      cb.addEventListener("change", () => {
-        state.buildChecks[step.id] = cb.checked;
-        li.classList.toggle("is-done", cb.checked);
-        saveState();
-      });
-
-      const lbl = document.createElement("label");
-      lbl.htmlFor = cb.id;
-      lbl.textContent = step.text;
-
-      li.appendChild(num);
-      li.appendChild(cb);
-      li.appendChild(lbl);
-      ol.appendChild(li);
+    const ol = document.getElementById("buildStepsList"); ol.innerHTML = "";
+    BUILD_STEPS.forEach((s, i) => {
+      const li = document.createElement("li"); li.className = "step-item" + (state.buildChecks[s.id] ? " is-done" : "");
+      const num = document.createElement("span"); num.className = "step-num"; num.textContent = String(i+1).padStart(2, "0");
+      const cb = document.createElement("input"); cb.type = "checkbox"; cb.className = "chk"; cb.id = "step-" + s.id; cb.checked = Boolean(state.buildChecks[s.id]);
+      cb.addEventListener("change", () => { state.buildChecks[s.id] = cb.checked; li.classList.toggle("is-done", cb.checked); saveState(); });
+      const lbl = document.createElement("label"); lbl.htmlFor = cb.id; lbl.textContent = s.text;
+      li.appendChild(num); li.appendChild(cb); li.appendChild(lbl); ol.appendChild(li);
     });
   }
-
-  // Modal
-  const modalBackdrop = document.getElementById("itemModal");
-  let lastFocused = null;
 
   function updatePricePreview() {
     const mode = document.getElementById("fPriceMode").value;
@@ -2613,943 +674,151 @@
     const pMin = parseIDR(document.getElementById("fPriceMin").value);
     const pMaxRaw = document.getElementById("fPriceMax").value.trim();
     const pMax = pMaxRaw === "" ? pMin : parseIDR(pMaxRaw);
-
     document.getElementById("lblPriceMin").textContent = mode === "UNIT" ? "Harga Satuan Min (IDR)" : "Harga Total Min (IDR)";
     document.getElementById("lblPriceMax").textContent = mode === "UNIT" ? "Harga Satuan Maks (IDR)" : "Harga Total Maks (IDR)";
-
-    const preview = document.getElementById("pricePreview");
-    if (Number.isNaN(pMin) || Number.isNaN(pMax)) { preview.textContent = "Total: -"; return; }
+    const pv = document.getElementById("pricePreview");
+    if (Number.isNaN(pMin) || Number.isNaN(pMax)) { pv.textContent = "Total: -"; return; }
     const mult = mode === "UNIT" ? qty : 1;
-    preview.textContent = mode === "UNIT"
-      ? `${qty} ${unit} x ${formatRange(pMin, pMax)} = ${formatRange(pMin * mult, pMax * mult)}`
-      : `Total paket: ${formatRange(pMin, pMax)}`;
+    pv.textContent = mode === "UNIT" ? `${qty} ${unit} x ${formatRange(pMin, pMax)} = ${formatRange(pMin*mult, pMax*mult)}` : `Total paket: ${formatRange(pMin, pMax)}`;
   }
 
-  function renderPresetsForCategory(cat) {
-    const container = document.getElementById("presetContainer");
-    const row = document.getElementById("presetRow");
-    const list = PRESETS[cat];
-    row.innerHTML = "";
-    if (!list || !list.length) { container.hidden = true; return; }
-    container.hidden = false;
+  function renderPresets(cat) {
+    const c = document.getElementById("presetContainer"), r = document.getElementById("presetRow");
+    const list = PRESETS[cat]; r.innerHTML = "";
+    if (!list || !list.length) { c.hidden = true; return; }
+    c.hidden = false;
     list.forEach((p) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "preset-btn";
-      btn.textContent = p.label;
-      btn.addEventListener("click", () => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "preset-btn"; b.textContent = p.label;
+      b.addEventListener("click", () => {
         document.getElementById("fName").value = p.name;
-        if (p.need) document.getElementById("fNeed").value = p.need;
+        document.getElementById("fNeed").value = p.need || "WAJIB";
         document.getElementById("fPriceMode").value = p.priceMode || "TOTAL";
         if (p.qty) document.getElementById("fQty").value = p.qty;
         if (p.unit) document.getElementById("fUnit").value = p.unit;
         document.getElementById("fPriceMin").value = Number(p.priceMin || 0).toLocaleString("id-ID");
         document.getElementById("fPriceMax").value = Number(p.priceMax || 0).toLocaleString("id-ID");
         if (p.note) document.getElementById("fNote").value = p.note;
-        updatePricePreview();
-        showToast("Preset diterapkan: " + p.label);
+        updatePricePreview(); showToast("Preset diterapkan: " + p.label);
       });
-      row.appendChild(btn);
+      r.appendChild(b);
     });
   }
 
+  const modal = document.getElementById("itemModal");
   function openModal(item = null, focusShop = false) {
     lastFocused = document.activeElement;
     document.getElementById("formError").textContent = "";
     const isEdit = Boolean(item);
     document.getElementById("modalTitle").textContent = isEdit ? "Edit Komponen" : "Tambah Bahan";
     document.getElementById("deleteItemBtn").hidden = !isEdit;
-
     document.getElementById("fId").value = isEdit ? item.id : "";
     document.getElementById("fName").value = isEdit ? item.name : "";
     document.getElementById("fCategory").value = isEdit ? item.category : "OTHER";
     document.getElementById("fNeed").value = isEdit ? item.need : "WAJIB";
-    document.getElementById("fPriceMode").value = isEdit ? (item.priceMode || "TOTAL") : "UNIT";
+    document.getElementById("fPriceMode").value = isEdit ? item.priceMode : "UNIT";
     document.getElementById("fQty").value = isEdit ? item.qty : 1;
-    document.getElementById("fUnit").value = isEdit ? (item.unit || "pcs") : "pcs";
+    document.getElementById("fUnit").value = isEdit ? item.unit : "pcs";
     document.getElementById("fPriceMin").value = isEdit ? Number(item.priceMin || 0).toLocaleString("id-ID") : "0";
     document.getElementById("fPriceMax").value = isEdit ? Number(item.priceMax || 0).toLocaleString("id-ID") : "0";
     document.getElementById("fStatus").value = isEdit ? item.status : "RENCANA";
     document.getElementById("fShopLink").value = isEdit ? (item.shopLink || "") : "";
     document.getElementById("fRefLink").value = isEdit ? (item.refLink || "") : "";
     document.getElementById("fNote").value = isEdit ? (item.note || "") : "";
-
-    renderPresetsForCategory(document.getElementById("fCategory").value);
+    renderPresets(document.getElementById("fCategory").value);
     updatePricePreview();
-    modalBackdrop.classList.add("open");
+    modal.classList.add("open");
     document.getElementById(focusShop ? "fShopLink" : "fName").focus();
   }
-
-  function closeModal() {
-    modalBackdrop.classList.remove("open");
-    if (lastFocused && typeof lastFocused.focus === "function") lastFocused.focus();
-  }
-
-  // =========================================================================
-  // REAL HARDWARE WEBGL 3D STUDIO (true Z-buffer, zero clipping/popping)
-  // =========================================================================
-  const cam = {
-    yaw: 0.0,
-    pitch: 0.92,
-    zoom: 1.0,
-    targetYaw: 0.0,
-    targetPitch: 0.92,
-    targetZoom: 1.0,
-    explodeT: 0.0,
-    targetExplode: 0.0
-  };
-  let animId = null;
-  let glState = null;
-
-  function hexToRgb01(hex) {
-    const h = String(hex || "#888888").replace("#", "");
-    const n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16);
-    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
-  }
-
-  function hexToRgb(hex) {
-    const [r, g, b] = hexToRgb01(hex);
-    return [r * 255, g * 255, b * 255];
-  }
-
-  function shadeRgb(rgb, f) {
-    return [
-      Math.max(0, Math.min(1, rgb[0] * f)),
-      Math.max(0, Math.min(1, rgb[1] * f)),
-      Math.max(0, Math.min(1, rgb[2] * f))
-    ];
-  }
-
-  function isLightColor(hex) {
-    const [r, g, b] = hexToRgb(hex);
-    return (0.2126 * r + 0.7152 * g + 0.0722 * b) > 150;
-  }
-
-  function normalize3(v) {
-    const l = Math.hypot(v[0], v[1], v[2]) || 1;
-    return [v[0] / l, v[1] / l, v[2] / l];
-  }
-  function cross3(a, b) {
-    return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
-  }
-  function sub3(a, b) { return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
-  function dot3(a, b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
-
-  function mat4Perspective(fovRad, aspect, near, far) {
-    const f = 1.0 / Math.tan(fovRad / 2);
-    const nf = 1 / (near - far);
-    return new Float32Array([
-      f / aspect, 0, 0, 0,
-      0, f, 0, 0,
-      0, 0, (far + near) * nf, -1,
-      0, 0, 2 * far * near * nf, 0
-    ]);
-  }
-
-  function mat4LookAt(eye, target, upHint) {
-    const zAxis = normalize3(sub3(eye, target));
-    const xAxis = normalize3(cross3(upHint, zAxis));
-    const yAxis = cross3(zAxis, xAxis);
-    return new Float32Array([
-      xAxis[0], yAxis[0], zAxis[0], 0,
-      xAxis[1], yAxis[1], zAxis[1], 0,
-      xAxis[2], yAxis[2], zAxis[2], 0,
-      -dot3(xAxis, eye), -dot3(yAxis, eye), -dot3(zAxis, eye), 1
-    ]);
-  }
-
-  function mat4Mul(a, b) {
-    const out = new Float32Array(16);
-    for (let c = 0; c < 4; c++) {
-      for (let r = 0; r < 4; r++) {
-        out[c * 4 + r] =
-          a[0 * 4 + r] * b[c * 4 + 0] +
-          a[1 * 4 + r] * b[c * 4 + 1] +
-          a[2 * 4 + r] * b[c * 4 + 2] +
-          a[3 * 4 + r] * b[c * 4 + 3];
-      }
-    }
-    return out;
-  }
-
-  function projectPoint(vp, p, w, h) {
-    const x = p[0], y = p[1], z = p[2];
-    const cx = vp[0]*x + vp[4]*y + vp[8]*z + vp[12];
-    const cy = vp[1]*x + vp[5]*y + vp[9]*z + vp[13];
-    const cw = vp[3]*x + vp[7]*y + vp[11]*z + vp[15];
-    if (cw <= 0.001) return null;
-    return { x: (cx / cw * 0.5 + 0.5) * w, y: (0.5 - cy / cw * 0.5) * h, w: cw };
-  }
-
-  function initWebGL() {
-    if (glState) return glState;
-    const canvas = document.getElementById("kb3d");
-    const gl = canvas.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: false })
-            || canvas.getContext("experimental-webgl", { antialias: true, alpha: true });
-    if (!gl) return null;
-
-    const vsSrc = `
-      attribute vec3 aPos;
-      attribute vec3 aNorm;
-      attribute vec3 aCol;
-      attribute float aAlpha;
-      uniform mat4 uVP;
-      varying vec3 vNorm;
-      varying vec3 vCol;
-      varying vec3 vPos;
-      varying float vAlpha;
-      void main() {
-        gl_Position = uVP * vec4(aPos, 1.0);
-        vNorm = aNorm;
-        vCol = aCol;
-        vPos = aPos;
-        vAlpha = aAlpha;
-      }
-    `;
-    const fsSrc = `
-      precision mediump float;
-      varying vec3 vNorm;
-      varying vec3 vCol;
-      varying vec3 vPos;
-      varying float vAlpha;
-      uniform vec3 uEye;
-      void main() {
-        vec3 N = normalize(vNorm);
-        vec3 V = normalize(uEye - vPos);
-        if (dot(N, V) < 0.0) N = -N;
-        vec3 L1 = normalize(vec3(-0.42, 0.52, 0.85));
-        vec3 L2 = normalize(vec3(0.68, -0.45, 0.42));
-        float d1 = max(dot(N, L1), 0.0);
-        float d2 = max(dot(N, L2), 0.0);
-        vec3 H = normalize(L1 + V);
-        float spec = pow(max(dot(N, H), 0.0), 26.0) * 0.16;
-        float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0) * 0.06;
-        vec3 lit = vCol * (0.40 + 0.52 * d1 + 0.22 * d2) + vec3(spec + rim);
-        gl_FragColor = vec4(clamp(lit, 0.0, 1.0), vAlpha);
-      }
-    `;
-    const compile = (type, src) => {
-      const sh = gl.createShader(type);
-      gl.shaderSource(sh, src);
-      gl.compileShader(sh);
-      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-        console.error(gl.getShaderInfoLog(sh));
-        return null;
-      }
-      return sh;
-    };
-    const vs = compile(gl.VERTEX_SHADER, vsSrc);
-    const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
-    if (!vs || !fs) return null;
-    const prog = gl.createProgram();
-    gl.attachShader(prog, vs);
-    gl.attachShader(prog, fs);
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-      console.error(gl.getProgramInfoLog(prog));
-      return null;
-    }
-    gl.useProgram(prog);
-    gl.enable(gl.DEPTH_TEST);
-    gl.depthFunc(gl.LEQUAL);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    const STRIDE = 10 * 4;
-    const aPos = gl.getAttribLocation(prog, "aPos");
-    const aNorm = gl.getAttribLocation(prog, "aNorm");
-    const aCol = gl.getAttribLocation(prog, "aCol");
-    const aAlpha = gl.getAttribLocation(prog, "aAlpha");
-    gl.enableVertexAttribArray(aPos);
-    gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, STRIDE, 0);
-    gl.enableVertexAttribArray(aNorm);
-    gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, STRIDE, 12);
-    gl.enableVertexAttribArray(aCol);
-    gl.vertexAttribPointer(aCol, 3, gl.FLOAT, false, STRIDE, 24);
-    gl.enableVertexAttribArray(aAlpha);
-    gl.vertexAttribPointer(aAlpha, 1, gl.FLOAT, false, STRIDE, 36);
-
-    glState = {
-      gl, prog, buf,
-      uVP: gl.getUniformLocation(prog, "uVP"),
-      uEye: gl.getUniformLocation(prog, "uEye")
-    };
-    return glState;
-  }
-
-  // Exact Chocofi 36-key local coordinates in mm
-  function buildHalfKeyCoords() {
-    const colX = [-36, -18, 0, 18, 36]; // 18 mm Choc pitch
-    const stagY = [10, 2, -3, 1, 5];    // Chocofi aggressive pinky stagger
-    const out = [];
-    for (let r = 0; r < 3; r++) {
-      for (let c = 0; c < 5; c++) {
-        out.push({ idx: r * 5 + c, x: colX[c], y: stagY[c] + (r - 1) * 17, rot: 0, thumb: false });
-      }
-    }
-    out.push({ idx: 15, x: 4, y: 31, rot: 6 * Math.PI / 180, thumb: true });
-    out.push({ idx: 16, x: 23, y: 34, rot: 16 * Math.PI / 180, thumb: true });
-    out.push({ idx: 17, x: 41, y: 41, rot: 26 * Math.PI / 180, thumb: true });
-    return out;
-  }
-
-  const HALF_KEYS_MM = buildHalfKeyCoords();
-
-  // Simple CCW polygon around Chocofi body (ear-clip safe!)
-  const CASE_POLY_LEFT = [
-    [-47, -23], [-31, -29], [-12, -34], [25, -31], [68, -24], [73, -18],
-    [73, 36], [68, 42], [48, 56], [35, 53], [12, 46], [-18, 40], [-42, 33], [-47, 26]
-  ];
-
-  // Clean ear-clipping triangulator for arbitrary simple 2D polygon
-  function triangulate2D(poly) {
-    const area2 = (a, b, c) => (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0]);
-    const insideTri = (p, a, b, c) => {
-      const s1 = area2(a, b, p), s2 = area2(b, c, p), s3 = area2(c, a, p);
-      return (s1 >= 0 && s2 >= 0 && s3 >= 0) || (s1 <= 0 && s2 <= 0 && s3 <= 0);
-    };
-    const signed = poly.reduce((acc, cur, i) => {
-      const nxt = poly[(i + 1) % poly.length];
-      return acc + (cur[0]*nxt[1] - nxt[0]*cur[1]);
-    }, 0);
-    const idxs = poly.map((_, i) => i);
-    if (signed < 0) idxs.reverse();
-    const tris = [];
-    let guard = 0;
-    while (idxs.length > 3 && guard++ < 500) {
-      let clipped = false;
-      for (let i = 0; i < idxs.length; i++) {
-        const a = poly[idxs[(i - 1 + idxs.length) % idxs.length]];
-        const b = poly[idxs[i]];
-        const c = poly[idxs[(i + 1) % idxs.length]];
-        if (area2(a, b, c) <= 0.0001) continue;
-        let hasInside = false;
-        for (let j = 0; j < idxs.length; j++) {
-          if (j === i || j === (i - 1 + idxs.length) % idxs.length || j === (i + 1) % idxs.length) continue;
-          if (insideTri(poly[idxs[j]], a, b, c)) { hasInside = true; break; }
-        }
-        if (!hasInside) {
-          tris.push([idxs[(i - 1 + idxs.length) % idxs.length], idxs[i], idxs[(i + 1) % idxs.length]]);
-          idxs.splice(i, 1);
-          clipped = true;
-          break;
-        }
-      }
-      if (!clipped) break;
-    }
-    if (idxs.length === 3) tris.push([idxs[0], idxs[1], idxs[2]]);
-    return tris;
-  }
-
-  const CASE_TRIS = triangulate2D(CASE_POLY_LEFT);
-
-  function transformHalfPoint(pt, isLeft, tentRad, gapHalf, liftZ) {
-    const lx = isLeft ? pt[0] : -pt[0];
-    const ly = pt[1];
-    const lz = pt[2];
-    const pivotLocalX = isLeft ? 73 : -73;
-    const dx = lx - pivotLocalX;
-    const angle = isLeft ? tentRad : -tentRad;
-    return [
-      (isLeft ? -gapHalf : gapHalf) + dx * Math.cos(angle) + lz * Math.sin(angle),
-      ly,
-      -dx * Math.sin(angle) + lz * Math.cos(angle) + liftZ
-    ];
-  }
-
-  function resize3D() {
-    const canvas = document.getElementById("kb3d");
-    const hud = document.getElementById("kb3dHud");
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const tw = Math.round(rect.width * dpr), th = Math.round(rect.height * dpr);
-    if (canvas.width !== tw || canvas.height !== th) {
-      canvas.width = tw; canvas.height = th;
-      if (hud) { hud.width = tw; hud.height = th; }
-    }
-  }
-
-  function draw3D() {
-    const canvas = document.getElementById("kb3d");
-    const hud = document.getElementById("kb3dHud");
-    if (!canvas || canvas.offsetParent === null) return;
-    resize3D();
-    const g = initWebGL();
-    if (!g) {
-      // Fallback safely to 2D SVG if WebGL unavailable
-      state.viewMode = "keymap";
-      renderViewTabs();
-      renderBoard();
-      showToast("WebGL tidak tersedia; beralih ke tampilan Keymap 2D.");
-      return;
-    }
-
-    const { gl, prog, buf, uVP, uEye } = g;
-    const w = canvas.width, h = canvas.height;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    gl.viewport(0, 0, w, h);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-
-    const design = state.design || DEFAULT_DESIGN;
-    const tentRad = ((Number(design.tentingDeg) || 0) * Math.PI) / 180;
-    const ex = cam.explodeT;
-    const gapHalf = 19 + ex * 6;
-    // Lift halves cleanly so bottom outer edge rests at Z = 0
-    const liftZ = Math.sin(tentRad) * 120 + (design.showMagsafe ? 1.8 : 0.2);
-
-    const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
-    const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
-    const camDist = (320 + ex * 55) / cam.zoom;
-    const target = [0, 8, 8 + ex * 26];
-    const eye = [
-      target[0] + camDist * cp * sy,
-      target[1] + camDist * cp * cy,
-      target[2] + camDist * sp
-    ];
-    const view = mat4LookAt(eye, target, [0, 0, 1]);
-    const proj = mat4Perspective(38 * Math.PI / 180, w / Math.max(1, h), 10, 1500);
-    const vp = mat4Mul(proj, view);
-
-    // Vertex builders (pos3, norm3, col3, alpha1)
-    const verts = [];
-    const pushTri = (a, b, c, col, alpha = 1.0) => {
-      const n = normalize3(cross3(sub3(b, a), sub3(c, a)));
-      for (const p of [a, b, c]) {
-        verts.push(p[0], p[1], p[2], n[0], n[1], n[2], col[0], col[1], col[2], alpha);
-      }
-    };
-    const pushQuad = (a, b, c, d, col, alpha = 1.0) => {
-      pushTri(a, b, c, col, alpha);
-      pushTri(a, c, d, col, alpha);
-    };
-
-    const addExtrudedPoly = (poly, z0, z1, isLeft, topCol, sideCol, alpha = 1.0, tris = null) => {
-      const useTris = tris || triangulate2D(poly);
-      const bot = poly.map(([x, y]) => transformHalfPoint([x, y, z0], isLeft, tentRad, gapHalf, liftZ));
-      const top = poly.map(([x, y]) => transformHalfPoint([x, y, z1], isLeft, tentRad, gapHalf, liftZ));
-      useTris.forEach(([i, j, k]) => {
-        pushTri(top[i], top[j], top[k], topCol, alpha);
-        pushTri(bot[i], bot[k], bot[j], shadeRgb(sideCol, 0.72), alpha);
-      });
-      for (let i = 0; i < poly.length; i++) {
-        const j = (i + 1) % poly.length;
-        pushQuad(bot[i], bot[j], top[j], top[i], sideCol, alpha);
-      }
-    };
-
-    const addBox = (cx, cy0, wmm, hmm, z0, z1, rot, isLeft, topCol, sideCol, alpha = 1.0) => {
-      const hw = wmm / 2, hh = hmm / 2;
-      const c = Math.cos(rot), s = Math.sin(rot);
-      const rect = [[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]].map(([lx,ly]) => [cx+lx*c-ly*s, cy0+lx*s+ly*c]);
-      addExtrudedPoly(rect, z0, z1, isLeft, topCol, sideCol, alpha, [[0,1,2],[0,2,3]]);
-    };
-
-    const addHollowRing = (cx, cy0, rOut, rIn, z0, z1, segs, isLeft, col) => {
-      for (let i = 0; i < segs; i++) {
-        const a0 = (i / segs) * Math.PI * 2;
-        const a1 = ((i + 1) / segs) * Math.PI * 2;
-        const co0 = Math.cos(a0), si0 = Math.sin(a0), co1 = Math.cos(a1), si1 = Math.sin(a1);
-        const o0b = transformHalfPoint([cx+co0*rOut, cy0+si0*rOut, z0], isLeft, tentRad, gapHalf, liftZ);
-        const o1b = transformHalfPoint([cx+co1*rOut, cy0+si1*rOut, z0], isLeft, tentRad, gapHalf, liftZ);
-        const o0t = transformHalfPoint([cx+co0*rOut, cy0+si0*rOut, z1], isLeft, tentRad, gapHalf, liftZ);
-        const o1t = transformHalfPoint([cx+co1*rOut, cy0+si1*rOut, z1], isLeft, tentRad, gapHalf, liftZ);
-        const i0b = transformHalfPoint([cx+co0*rIn, cy0+si0*rIn, z0], isLeft, tentRad, gapHalf, liftZ);
-        const i1b = transformHalfPoint([cx+co1*rIn, cy0+si1*rIn, z0], isLeft, tentRad, gapHalf, liftZ);
-        const i0t = transformHalfPoint([cx+co0*rIn, cy0+si0*rIn, z1], isLeft, tentRad, gapHalf, liftZ);
-        const i1t = transformHalfPoint([cx+co1*rIn, cy0+si1*rIn, z1], isLeft, tentRad, gapHalf, liftZ);
-        pushQuad(i0t, o0t, o1t, i1t, col);
-        pushQuad(o0b, i0b, i1b, o1b, shadeRgb(col, 0.72));
-        pushQuad(o0b, o1b, o1t, o0t, shadeRgb(col, 0.86));
-        pushQuad(i1b, i0b, i0t, i1t, shadeRgb(col, 0.82));
-      }
-    };
-
-    const addKeycap = (k, isLeft, zBase, capRgb, isSelected) => {
-      const hwBot = 8.4, hhBot = 7.9;
-      const hwTop = 7.2, hhTop = 6.7;
-      const hCap = 4.6;
-      const c = Math.cos(k.rot), s = Math.sin(k.rot);
-      const rp = ([lx, ly]) => [k.x + lx * c - ly * s, k.y + lx * s + ly * c];
-      const bot = [[-hwBot,-hhBot],[hwBot,-hhBot],[hwBot,hhBot],[-hwBot,hhBot]].map(rp)
-        .map(([x,y]) => transformHalfPoint([x, y, zBase], isLeft, tentRad, gapHalf, liftZ));
-      const top = [[-hwTop,-hhTop],[hwTop,-hhTop],[hwTop,hhTop],[-hwTop,hhTop]].map(rp)
-        .map(([x,y]) => transformHalfPoint([x, y, zBase + hCap], isLeft, tentRad, gapHalf, liftZ));
-      const sideRgb = shadeRgb(capRgb, 0.74);
-      const topFaceRgb = isSelected ? [0.98, 0.45, 0.09] : capRgb;
-      pushQuad(bot[0], bot[1], bot[2], bot[3], shadeRgb(capRgb, 0.55));
-      for (let i = 0; i < 4; i++) {
-        const j = (i + 1) % 4;
-        pushQuad(bot[i], bot[j], top[j], top[i], sideRgb);
-      }
-      // Subtle sculpted saddle top (inner dip plane)
-      const hwMid = 5.4, hhMid = 4.8;
-      const mid = [[-hwMid,-hhMid],[hwMid,-hhMid],[hwMid,hhMid],[-hwMid,hhMid]].map(rp)
-        .map(([x,y]) => transformHalfPoint([x, y, zBase + hCap - 0.55], isLeft, tentRad, gapHalf, liftZ));
-      for (let i = 0; i < 4; i++) {
-        const j = (i + 1) % 4;
-        pushQuad(top[i], top[j], mid[j], mid[i], shadeRgb(topFaceRgb, 1.06));
-      }
-      pushQuad(mid[0], mid[1], mid[2], mid[3], topFaceRgb);
-    };
-
-    const caseRgb = hexToRgb01(design.caseColor || DEFAULT_DESIGN.caseColor);
-    const alphaRgb = hexToRgb01(design.alphaColor || DEFAULT_DESIGN.alphaColor);
-    const accentRgb = hexToRgb01(design.accentColor || DEFAULT_DESIGN.accentColor);
-    const activeLayer = LAYERS[state.selectedLayer];
-    const legendsToDraw = [];
-
-    // Ground plane shadow discs under each half (zero Z-fighting at Z = -0.2)
-    const isLightUI = state.theme === "light";
-    const shAlpha = isLightUI ? 0.14 : 0.42;
-    [true, false].forEach((isLeft) => {
-      const sh = CASE_POLY_LEFT.map(([x, y]) => {
-        const p = transformHalfPoint([x, y, 0], isLeft, tentRad, gapHalf, liftZ);
-        return [p[0] + 2, p[1] + 4, 0.0];
-      });
-      CASE_TRIS.forEach(([i, j, k]) => pushTri(sh[i], sh[j], sh[k], [0, 0, 0], shAlpha));
-    });
-
-    [true, false].forEach((isLeft) => {
-      const side = isLeft ? "LEFT" : "RIGHT";
-      // Strictly non-overlapping Z stack!
-      const zBot = 0.0;                           // 0.0 .. 3.4  (3.4 mm bottom case)
-      const zFoam = 3.5 + ex * 11;                // foam pad (exploded visible)
-      const zPcb = 5.2 + ex * 23;                 // 1.6 mm Chocofi PCB
-      const zTop = 6.9 + ex * 38;                 // 3.6 mm top case bezel
-      const zKeys = zTop + 3.8 + ex * 22;         // keycaps ALWAYS sit cleanly ABOVE top case!
-
-      // Optional sleek hollow brushed-aluminum MagSafe ring flush under bottom case
-      if (design.showMagsafe) {
-        addHollowRing(10, 6, 27, 20, -1.6 - ex * 10, -0.2 - ex * 10, 28, isLeft, [0.56, 0.58, 0.62]);
-      }
-
-      // Bottom case (3.4 mm)
-      addExtrudedPoly(CASE_POLY_LEFT, zBot, zBot + 3.4, isLeft, caseRgb, shadeRgb(caseRgb, 0.80), 1.0, CASE_TRIS);
-
-      // Foam mod (visible when exploded)
-      if (ex > 0.03) {
-        const fp = CASE_POLY_LEFT.map(([x, y]) => [x * 0.90, y * 0.90]);
-        addExtrudedPoly(fp, zFoam, zFoam + 1.5, isLeft, [0.22, 0.23, 0.25], [0.16, 0.17, 0.18], 1.0, CASE_TRIS);
-      }
-
-      // Chocofi matte-black PCB (1.6 mm)
-      addExtrudedPoly(CASE_POLY_LEFT, zPcb, zPcb + 1.6, isLeft, [0.09, 0.11, 0.10], [0.16, 0.19, 0.17], 1.0, CASE_TRIS);
-
-      // PowerPro 401230 LiPo pouch (4 x 12 x 30 mm) - visible clearly in exploded view
-      if (ex > 0.04) {
-        addBox(58, -1, 12, 30, zPcb + 1.7, zPcb + 5.7, 0, isLeft, [0.80, 0.82, 0.86], [0.58, 0.60, 0.64]);
-        addBox(58, -13.5, 12, 5, zPcb + 1.75, zPcb + 5.75, 0, isLeft, [0.90, 0.70, 0.08], [0.70, 0.52, 0.05]);
-      }
-
-      // Top Case (3.6 mm) - MCU & switch deck sits cleanly above this
-      addExtrudedPoly(CASE_POLY_LEFT, zTop, zTop + 3.6, isLeft, shadeRgb(caseRgb, 1.04), shadeRgb(caseRgb, 0.82), 1.0, CASE_TRIS);
-
-      // nRF52840 SuperMini MCU board resting cleanly on the controller bay ABOVE top plate
-      const zMcu = zTop + 3.8 + ex * 4;
-      addBox(58, -2, 18, 33, zMcu, zMcu + 1.8, 0, isLeft, [0.09, 0.20, 0.21], [0.06, 0.13, 0.14]);
-      // Metallic USB-C port housing
-      addBox(58, -18.5, 9, 6.2, zMcu + 1.6, zMcu + 4.8, 0, isLeft, [0.78, 0.80, 0.84], [0.55, 0.58, 0.62]);
-      // Optional clean anodized Magnetic USB-C tip
-      if (design.showMagUsb) {
-        addBox(58, -23.2, 9.6, 3.6, zMcu + 1.5, zMcu + 4.9, 0, isLeft, accentRgb, shadeRgb(accentRgb, 0.72));
-      }
-      // Subtle reset button & mini power switch
-      addBox(58, 22, 5.2, 8.2, zTop + 3.7, zTop + 5.4, 0, isLeft, [0.28, 0.30, 0.34], [0.18, 0.20, 0.22]);
-      addBox(58, 33, 4.2, 5.6, zTop + 3.7, zTop + 5.3, 0, isLeft, [0.80, 0.82, 0.85], [0.52, 0.54, 0.58]);
-
-      // Sleek embossed naen-sweep accent bar on front-outer rim of left case
-      if (design.showEmboss && isLeft) {
-        addBox(-14, 34.8, 32, 3.4, zTop + 3.6, zTop + 4.4, 0.20, isLeft, accentRgb, shadeRgb(accentRgb, 0.72));
-        legendsToDraw.push({
-          text: "NAEN-SWEEP",
-          pt: transformHalfPoint([-14, 34.8, zTop + 4.8], isLeft, tentRad, gapHalf, liftZ),
-          isLight: isLightColor(design.accentColor || DEFAULT_DESIGN.accentColor),
-          small: true
-        });
-      }
-
-      // 18 Sculpted KLP Lame 3D Keycaps per half (cleanly above top case!)
-      const layerKeys = isLeft ? activeLayer.left : activeLayer.right;
-      HALF_KEYS_MM.forEach((k) => {
-        const [tap] = layerKeys[k.idx] || [""];
-        const isHoming = (k.idx === 8 && isLeft) || (k.idx === 6 && !isLeft);
-        const capHex = (k.thumb || isHoming) ? (design.accentColor || DEFAULT_DESIGN.accentColor) : (design.alphaColor || DEFAULT_DESIGN.alphaColor);
-        const capRgb = hexToRgb01(capHex);
-        const isSel = selectedKey.side === side && selectedKey.idx === k.idx;
-        if (ex > 0.08) {
-          // Kailh Choc v1 switch body underneath keycap
-          addBox(k.x, k.y, 13.8, 13.8, zTop + 3.7, zTop + 6.4, k.rot, isLeft, [0.82, 0.84, 0.86], [0.34, 0.36, 0.38]);
-        }
-        addKeycap(k, isLeft, zKeys, capRgb, isSel);
-        if (tap) {
-          legendsToDraw.push({
-            text: tap.slice(0, 4),
-            pt: transformHalfPoint([k.x, k.y, zKeys + 4.8], isLeft, tentRad, gapHalf, liftZ),
-            isLight: isSel ? false : isLightColor(capHex),
-            small: false
-          });
-        }
-      });
-    });
-
-    gl.useProgram(prog);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.DYNAMIC_DRAW);
-    gl.uniformMatrix4fv(uVP, false, vp);
-    gl.uniform3f(uEye, eye[0], eye[1], eye[2]);
-    gl.drawArrays(gl.TRIANGLES, 0, verts.length / 10);
-
-    // Crisp 2D legend overlay (only when looking mainly from top so legends never look odd)
-    if (hud) {
-      const hctx = hud.getContext("2d");
-      hctx.clearRect(0, 0, w, h);
-      if (cam.pitch > 0.42) {
-        legendsToDraw.forEach((lg) => {
-          const p = projectPoint(vp, lg.pt, w, h);
-          if (!p) return;
-          hctx.fillStyle = lg.isLight ? "rgba(20,20,18,0.88)" : "rgba(248,246,240,0.94)";
-          hctx.textAlign = "center";
-          hctx.textBaseline = "middle";
-          const fs = lg.small ? Math.max(6, Math.round(6.2 * cam.zoom * dpr)) : Math.max(7, Math.round(9.5 * cam.zoom * dpr));
-          hctx.font = `700 ${fs}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-          hctx.fillText(lg.text, p.x, p.y);
-        });
-      }
-    }
-  }
-
-  function step3DAnim() {
-    let dirty = false;
-    ["yaw", "pitch", "zoom"].forEach((k) => {
-      const tk = "target" + k[0].toUpperCase() + k.slice(1);
-      const diff = cam[tk] - cam[k];
-      if (Math.abs(diff) > 0.002) { cam[k] += diff * 0.16; dirty = true; }
-      else cam[k] = cam[tk];
-    });
-    const ediff = cam.targetExplode - cam.explodeT;
-    if (Math.abs(ediff) > 0.002) { cam.explodeT += ediff * 0.14; dirty = true; }
-    else cam.explodeT = cam.targetExplode;
-
-    draw3D();
-    if (dirty) animId = requestAnimationFrame(step3DAnim);
-    else animId = null;
-  }
-
-  function kick3DAnim() {
-    if (!animId) animId = requestAnimationFrame(step3DAnim);
-  }
-
-  function renderStudioControls() {
-    const design = state.design || DEFAULT_DESIGN;
-    const renderSwatchSet = (elId, valId, list, key) => {
-      const wrap = document.getElementById(elId);
-      wrap.innerHTML = "";
-      const activeHex = (design[key] || list[0].hex).toLowerCase();
-      let activeName = list[0].name;
-      list.forEach((sw) => {
-        if (sw.hex.toLowerCase() === activeHex) activeName = sw.name;
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "swatch";
-        b.style.background = sw.hex;
-        b.title = sw.name;
-        b.setAttribute("aria-label", sw.name);
-        b.setAttribute("aria-pressed", String(sw.hex.toLowerCase() === activeHex));
-        b.addEventListener("click", () => {
-          state.design[key] = sw.hex;
-          renderStudioControls();
-          draw3D();
-          saveState();
-        });
-        wrap.appendChild(b);
-      });
-      document.getElementById(valId).textContent = activeName;
-    };
-
-    renderSwatchSet("caseSwatches", "valCaseName", CASE_SWATCHES, "caseColor");
-    renderSwatchSet("alphaSwatches", "valAlphaName", ALPHA_SWATCHES, "alphaColor");
-    renderSwatchSet("accentSwatches", "valAccentName", ACCENT_SWATCHES, "accentColor");
-
-    const deg = Number(design.tentingDeg) || 0;
-    document.getElementById("tentingSlider").value = String(deg);
-    document.getElementById("valTenting").textContent = deg + "°";
-    document.getElementById("toggleExploded").checked = Boolean(design.exploded);
-    document.getElementById("toggleEmboss").checked = design.showEmboss !== false;
-    document.getElementById("toggleMagsafe").checked = design.showMagsafe !== false;
-    document.getElementById("toggleMagUsb").checked = design.showMagUsb !== false;
-    cam.targetExplode = design.exploded ? 1 : 0;
-  }
-
-  function bind3DEvents() {
-    const canvas = document.getElementById("kb3d");
-    let dragging = false, lx = 0, ly = 0;
-
-    canvas.addEventListener("pointerdown", (e) => {
-      dragging = true;
-      lx = e.clientX; ly = e.clientY;
-      canvas.classList.add("is-dragging");
-      canvas.setPointerCapture(e.pointerId);
-    });
-    canvas.addEventListener("pointermove", (e) => {
-      if (!dragging) return;
-      const dx = e.clientX - lx, dy = e.clientY - ly;
-      lx = e.clientX; ly = e.clientY;
-      cam.targetYaw = cam.yaw = cam.yaw - dx * 0.008;
-      cam.targetPitch = cam.pitch = Math.max(0.14, Math.min(1.52, cam.pitch + dy * 0.007));
-      draw3D();
-    });
-    const endDrag = () => { dragging = false; canvas.classList.remove("is-dragging"); };
-    canvas.addEventListener("pointerup", endDrag);
-    canvas.addEventListener("pointercancel", endDrag);
-
-    canvas.addEventListener("wheel", (e) => {
-      e.preventDefault();
-      cam.targetZoom = cam.zoom = Math.max(0.65, Math.min(1.85, cam.zoom * (e.deltaY > 0 ? 0.93 : 1.07)));
-      draw3D();
-    }, { passive: false });
-
-    const presets = {
-      iso: { yaw: 0.0, pitch: 0.88, zoom: 1.0 },
-      top: { yaw: 0.0, pitch: 1.50, zoom: 1.02 },
-      front: { yaw: 0.0, pitch: 0.22, zoom: 1.05 },
-      side: { yaw: -1.18, pitch: 0.42, zoom: 1.05 }
-    };
-    document.querySelectorAll(".cam-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const p = presets[btn.dataset.cam];
-        if (!p) return;
-        document.querySelectorAll(".cam-btn").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-        cam.targetYaw = p.yaw; cam.targetPitch = p.pitch; cam.targetZoom = p.zoom;
-        kick3DAnim();
-      });
-    });
-
-    document.getElementById("tentingSlider").addEventListener("input", (e) => {
-      const deg = Number(e.target.value) || 0;
-      state.design.tentingDeg = deg;
-      document.getElementById("valTenting").textContent = deg + "°";
-      draw3D();
-      saveState();
-    });
-
-    document.getElementById("toggleExploded").addEventListener("change", (e) => {
-      state.design.exploded = e.target.checked;
-      cam.targetExplode = e.target.checked ? 1 : 0;
-      kick3DAnim();
-      saveState();
-    });
-    document.getElementById("toggleEmboss").addEventListener("change", (e) => {
-      state.design.showEmboss = e.target.checked; draw3D(); saveState();
-    });
-    document.getElementById("toggleMagsafe").addEventListener("change", (e) => {
-      state.design.showMagsafe = e.target.checked; draw3D(); saveState();
-    });
-    document.getElementById("toggleMagUsb").addEventListener("change", (e) => {
-      state.design.showMagUsb = e.target.checked; draw3D(); saveState();
-    });
-
-    window.addEventListener("resize", () => { if (state.viewMode === "3d") draw3D(); });
-  }
-
-  // Events
-  document.getElementById("themeToggleBtn").addEventListener("click", () => {
-    state.theme = state.theme === "dark" ? "light" : "dark";
-    applyTheme();
-    if (state.viewMode === "3d") draw3D();
-    saveState();
-  });
-
-  ["3d", "keymap", "matrix"].forEach((mode) => {
-    const id = mode === "3d" ? "view3dBtn" : mode === "keymap" ? "viewKeymapBtn" : "viewMatrixBtn";
-    document.getElementById(id).addEventListener("click", () => {
-      state.viewMode = mode;
-      renderViewTabs();
-      renderBoard();
-      saveState();
-    });
-  });
-
-  document.querySelectorAll("#filterTabs .seg-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.filter = btn.dataset.filter;
-      renderFilterTabs();
-      renderBom();
-      saveState();
-    });
-  });
-
-  document.getElementById("searchBom").addEventListener("input", (e) => {
-    state.search = e.target.value;
-    renderBom();
-  });
-
-  document.getElementById("clearFilterBtn").addEventListener("click", () => {
-    state.filter = "ALL";
-    state.search = "";
-    document.getElementById("searchBom").value = "";
-    renderFilterTabs();
-    renderBom();
-    saveState();
-  });
-
+  function closeModal() { modal.classList.remove("open"); if (lastFocused && lastFocused.focus) lastFocused.focus(); }
+
+  document.getElementById("themeToggleBtn").addEventListener("click", () => { state.theme = state.theme === "dark" ? "light" : "dark"; applyTheme(); saveState(); });
+  document.querySelectorAll("#filterTabs .seg-btn").forEach((b) => b.addEventListener("click", () => { state.filter = b.dataset.filter; renderFilterTabs(); renderBom(); saveState(); }));
+  document.getElementById("searchBom").addEventListener("input", (e) => { state.search = e.target.value; renderBom(); });
+  document.getElementById("clearFilterBtn").addEventListener("click", () => { state.filter = "ALL"; state.search = ""; document.getElementById("searchBom").value = ""; renderFilterTabs(); renderBom(); saveState(); });
   document.getElementById("addItemBtn").addEventListener("click", () => openModal(null));
   document.getElementById("closeModalBtn").addEventListener("click", closeModal);
   document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
-  modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeModal(); });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && modalBackdrop.classList.contains("open")) closeModal();
-  });
-
-  document.getElementById("fCategory").addEventListener("change", (e) => renderPresetsForCategory(e.target.value));
-  ["fPriceMode", "fQty", "fUnit", "fPriceMin", "fPriceMax"].forEach((id) => {
+  modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("open")) closeModal(); });
+  document.getElementById("fCategory").addEventListener("change", (e) => renderPresets(e.target.value));
+  ["fPriceMode","fQty","fUnit","fPriceMin","fPriceMax"].forEach((id) => {
     document.getElementById(id).addEventListener("input", updatePricePreview);
     document.getElementById(id).addEventListener("change", updatePricePreview);
   });
 
   document.getElementById("itemForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    const errEl = document.getElementById("formError");
+    const err = document.getElementById("formError");
     const name = document.getElementById("fName").value.trim();
-    const priceMin = parseIDR(document.getElementById("fPriceMin").value);
-    const priceMaxRaw = document.getElementById("fPriceMax").value.trim();
-    const priceMax = priceMaxRaw === "" ? priceMin : parseIDR(priceMaxRaw);
+    const pMin = parseIDR(document.getElementById("fPriceMin").value);
+    const pMaxRaw = document.getElementById("fPriceMax").value.trim();
+    const pMax = pMaxRaw === "" ? pMin : parseIDR(pMaxRaw);
     const qty = Number(document.getElementById("fQty").value);
-
-    if (!name) { errEl.textContent = "Nama komponen wajib diisi."; return; }
-    if (qty < 1 || Number.isNaN(qty)) { errEl.textContent = "Qty minimal 1."; return; }
-    if (Number.isNaN(priceMin) || priceMin < 0 || Number.isNaN(priceMax) || priceMax < 0) {
-      errEl.textContent = "Masukkan nominal harga yang valid (contoh: 86.600 atau 86600).";
-      return;
-    }
-    if (priceMax < priceMin) { errEl.textContent = "Harga maks harus lebih besar atau sama dengan harga min."; return; }
-
+    if (!name) { err.textContent = "Nama komponen wajib diisi."; return; }
+    if (qty < 1 || Number.isNaN(qty)) { err.textContent = "Qty minimal 1."; return; }
+    if (Number.isNaN(pMin) || Number.isNaN(pMax) || pMin < 0 || pMax < 0) { err.textContent = "Masukkan nominal harga valid (contoh: 86.600 atau 86600)."; return; }
+    if (pMax < pMin) { err.textContent = "Harga maks harus >= harga min."; return; }
     const id = document.getElementById("fId").value;
+    const prev = id ? state.items.find((x) => x.id === id) : null;
     const payload = {
-      id: id || "item-" + Date.now(),
-      name,
+      id: id || "item-" + Date.now(), name,
       category: document.getElementById("fCategory").value,
       need: document.getElementById("fNeed").value,
       priceMode: document.getElementById("fPriceMode").value,
-      qty,
-      unit: document.getElementById("fUnit").value.trim() || "pcs",
-      priceMin,
-      priceMax,
+      qty, unit: document.getElementById("fUnit").value.trim() || "pcs",
+      priceMin: pMin, priceMax: pMax,
       status: document.getElementById("fStatus").value,
       shopLink: document.getElementById("fShopLink").value.trim(),
       refLink: document.getElementById("fRefLink").value.trim(),
       note: document.getElementById("fNote").value.trim(),
-      checked: id ? Boolean((state.items.find((x) => x.id === id) || {}).checked) : false
+      checked: prev ? Boolean(prev.checked) : false
     };
-    if (["CHECKOUT", "DATANG", "TERPASANG"].includes(payload.status)) payload.checked = true;
-
-    if (id) {
-      const idx = state.items.findIndex((x) => x.id === id);
-      if (idx >= 0) state.items[idx] = payload;
-      showToast("Komponen diperbarui.");
-    } else {
-      state.items.push(payload);
-      showToast("Bahan baru ditambahkan.");
-    }
-
-    closeModal();
-    renderSummary();
-    renderBoard();
-    renderBom();
-    saveState();
+    if (["CHECKOUT","DATANG","TERPASANG"].includes(payload.status)) payload.checked = true;
+    if (id) { const idx = state.items.findIndex((x) => x.id === id); if (idx >= 0) state.items[idx] = payload; showToast("Komponen diperbarui."); }
+    else { state.items.push(payload); showToast("Bahan ditambahkan."); }
+    closeModal(); renderSummary(); renderBom(); saveState();
   });
 
   document.getElementById("deleteItemBtn").addEventListener("click", () => {
-    const id = document.getElementById("fId").value;
-    if (!id) return;
+    const id = document.getElementById("fId").value; if (!id) return;
     state.items = state.items.filter((x) => x.id !== id);
-    closeModal();
-    renderSummary();
-    renderBoard();
-    renderBom();
-    saveState();
-    showToast("Item dihapus.");
+    closeModal(); renderSummary(); renderBom(); saveState(); showToast("Item dihapus.");
   });
-
-  document.getElementById("projectNotes").addEventListener("input", (e) => {
-    state.notes = e.target.value;
-    saveState();
-  });
-
+  document.getElementById("projectNotes").addEventListener("input", (e) => { state.notes = e.target.value; saveState(); });
   document.getElementById("exportJsonBtn").addEventListener("click", () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = "plan.json";
-    document.body.appendChild(a); a.click(); a.remove();
-    URL.revokeObjectURL(url);
-    showToast("File plan.json diunduh.");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "plan.json"; a.click(); URL.revokeObjectURL(a.href);
+    showToast("plan.json diunduh.");
   });
-
-  document.getElementById("importJsonBtn").addEventListener("click", () => {
-    document.getElementById("importFileInput").click();
-  });
-
+  document.getElementById("importJsonBtn").addEventListener("click", () => document.getElementById("importFileInput").click());
   document.getElementById("importFileInput").addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
+    const file = e.target.files[0]; if (!file) return;
+    const r = new FileReader();
+    r.onload = () => {
       try {
-        const parsed = JSON.parse(String(reader.result));
-        if (!parsed || !Array.isArray(parsed.items)) throw new Error("Format JSON tidak valid");
-        state = mergeState(parsed);
-        renderAll();
-        saveState();
-        showToast("Rancangan berhasil diimpor.");
-      } catch (err) {
-        showToast("Gagal impor: format JSON tidak sesuai.");
-        console.error(err);
-      }
+        const parsed = JSON.parse(String(r.result));
+        if (!parsed || !Array.isArray(parsed.items)) throw new Error("invalid");
+        state = { ...getDefaultState(), ...parsed, items: parsed.items.map(normalizeItem) };
+        renderAll(); saveState(); showToast("Rancangan diimpor.");
+      } catch { showToast("Format JSON tidak valid."); }
       e.target.value = "";
     };
-    reader.readAsText(file);
+    r.readAsText(file);
   });
-
   document.getElementById("resetDefaultBtn").addEventListener("click", () => {
-    if (!window.confirm("Kembalikan daftar bahan dan catatan ke default?")) return;
-    state = getDefaultState();
-    renderAll();
-    saveState();
-    showToast("Reset ke default selesai.");
+    if (!window.confirm("Kosongkan catatan & reset filter? (Untuk keamanan, item tidak dihapus otomatis.)")) return;
+    state.filter = "ALL"; state.search = ""; document.getElementById("searchBom").value = "";
+    renderFilterTabs(); renderBom(); saveState();
   });
 
   function renderAll() {
-    applyTheme();
-    renderSummary();
-    renderStudioControls();
-    renderViewTabs();
-    renderLayerTabs();
-    renderBoard();
-    renderInspector();
-    renderFilterTabs();
+    applyTheme(); renderSummary(); renderFilterTabs();
     document.getElementById("searchBom").value = state.search || "";
-    renderBom();
-    renderBuildSteps();
+    renderBom(); renderBuildSteps();
     document.getElementById("projectNotes").value = state.notes || "";
-    if (state.viewMode === "3d") {
-      cam.explodeT = state.design && state.design.exploded ? 1 : 0;
-      cam.targetExplode = cam.explodeT;
-      draw3D();
-    }
   }
 
-  bind3DEvents();
-
-  (async () => {
-    await loadState();
-    state = mergeState(state);
-    renderAll();
-  })();
+  (async () => { await loadState(); renderAll(); })();
 })();
 </script>
 </body>
