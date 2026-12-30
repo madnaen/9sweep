@@ -57,7 +57,24 @@ Chip `nRF52840` cuma punya `256 KB` RAM / `1 MB` Flash, jadi fitur pintar ditaru
 
 ---
 
-## 4. Urutan Pengerjaan yang Disarankan
+## 4. OS Action & Global Shortcut Engine (`9sweep GUI` / WanGUI)
+
+Bisa banget dibuat **tanpa nunggu custom USB/BLE protocol**, langsung jalan dari hari pertama pakai teknik **`Hyper Key` (`Cmd + Ctrl + Opt + Shift`)**:
+
+1. **Cara kerja sederhana:**
+   - Keyboard `9sweep` mengirim kombinasi unik yang tidak bentrok dengan aplikasi lain (misal `Hyper + T`, `Hyper + S`, `Hyper + V`).
+   - Aplikasi pendamping `9sweep GUI` (Wang + WanGUI) berjalan ringan di latar belakang / menu bar, menangkap kombinasi tersebut, lalu menjalankan aksi OS:
+     - **App Launcher / Focus Switcher:** buka atau pindah langsung ke aplikasi favorit (Terminal, Browser, Editor, Finder, Notes).
+     - **Screenshot Instan:** *full screen*, area seleksi, atau langsung masuk *clipboard*.
+     - **Clipboard & Prompt Snippet Manager:** *multi-slot* copy/paste, template *prompt* AI, dan *text expansion* (`m+n -> makan`, email, perintah Git).
+     - **Auto-Switch Profil per Aplikasi:** deteksi aplikasi aktif (misal buka game -> otomatis `GAME`, buka editor -> `Coding`).
+     - **AI Assistant Trigger:** kirim teks terpilih (*selection*) ke asisten AI atau aktifkan *dictation*.
+2. **Kelebihan:** nol beban ekstra di chip `nRF52840`, tidak menguras baterai LiPo, dan tetap berfungsi bahkan saat *firmware* standar ZMK belum diubah.
+3. **Catatan keamanan:** di macOS nanti perlu izin **Accessibility** (dan **Screen Recording** jika fitur screenshot ditangani sendiri di luar utilitas bawaan `screencapture`).
+
+---
+
+## 5. Urutan Pengerjaan yang Disarankan
 
 1. **Selesaikan dulu hardware + `firmware/zmk-config/`:** pastikan 36 tombol & BLE berfungsi normal di keyboard fisik.
 2. **Tentukan format schema keymap tunggal** (misal `keymap.json`) yang dipakai bersama oleh web planner, Kara `.kr`, dan generator `.keymap` ZMK.
@@ -70,7 +87,7 @@ Chip `nRF52840` cuma punya `256 KB` RAM / `1 MB` Flash, jadi fitur pintar ditaru
 
 ---
 
-## 5. Catatan Terkait
+## 6. Catatan Terkait
 
 - Repo utama: `https://github.com/madnaen/9sweep`
 - Referensi layer saat ini: `planner/plan.json` dan `docs/04-database-schema.md`
