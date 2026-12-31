@@ -543,6 +543,7 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
   // App state
   let mode = "split";
   let splitPresetId = "clean";
+  let splitVisor = "oled"; // "oled" | "wireless" | "trrs"
   let splitTilt = "L2"; // "L2" | "flat"
   let casePartKey = CASE_PARTS[0].key;
   let keycapPresetId = "clean";
@@ -867,9 +868,12 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
   async function loadSplitView() {
     setError("");
     const preset = SPLIT_PRESETS.find((p) => p.id === splitPresetId) || SPLIT_PRESETS[0];
-    const asmKey = splitTilt === "flat" ? "9sweep_assembly_closed_LEFT.stl" : "9sweep_assembly_open_L2_LEFT.stl";
-    document.getElementById("downloadStlBtn").href = "/stl/" + encodeURIComponent(preset.v1 ? asmKey : preset.accL);
-    document.getElementById("hudTitle").textContent = `Full Split ${preset.label} (${splitTilt === "flat" ? "Datar" : "L2 7.8 deg"})`;
+    const visorSuffix = splitVisor === "trrs" ? "" : `_${splitVisor}`;
+    const visorLabel = splitVisor === "oled" ? "Visor OLED" : (splitVisor === "wireless" ? "Visor Wireless" : "Visor TRRS");
+    const mcuLKey = `9sweep_mcu_cover${visorSuffix}_LEFT.stl`;
+    const mcuRKey = `9sweep_mcu_cover${visorSuffix}_RIGHT.stl`;
+    document.getElementById("downloadStlBtn").href = "/stl/" + encodeURIComponent(preset.v1 ? mcuLKey : preset.accL);
+    document.getElementById("hudTitle").textContent = `Full Split ${preset.label} (${visorLabel})`;
     document.getElementById("hudStatus").textContent = "Memuat rakitan split penuh...";
     try {
       const halfShiftX = -212.0, centerY = 86.0, keyZ = 6.80;
@@ -880,22 +884,26 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
 
       if (preset.v1) {
         const uniqueCaps = [...new Set(SWITCH_LAYOUT.map((s) => s[3]))];
-        const [caseL, botR, topR, mcuR, ...capMeshes] = await Promise.all([
-          getGpuMesh(asmKey, false),
+        const [botL, topL, mcuL, botR, topR, mcuR, ...capMeshes] = await Promise.all([
+          getGpuMesh("9sweep_bottom_LEFT.stl", false),
+          getGpuMesh("9sweep_top_LEFT.stl", false),
+          getGpuMesh(mcuLKey, false),
           getGpuMesh("9sweep_bottom_RIGHT.stl", false),
           getGpuMesh("9sweep_top_RIGHT.stl", false),
-          getGpuMesh("9sweep_mcu_cover_RIGHT.stl", false),
+          getGpuMesh(mcuRKey, false),
           ...uniqueCaps.map((k) => getGpuMesh(k, false))
         ]);
         const capMap = new Map(uniqueCaps.map((k, i) => [k, capMeshes[i]]));
         const mRightKey = mul(rightSplay, mul(matT(-halfShiftX, centerY, 0), matMx()));
         const items = [
-          { vbo: caseL.vbo, count: caseL.count, model: mLeft, useCaseColor: true },
+          { vbo: botL.vbo, count: botL.count, model: mLeft, useCaseColor: true },
+          { vbo: topL.vbo, count: topL.count, model: mLeft, useCaseColor: true },
+          { vbo: mcuL.vbo, count: mcuL.count, model: mLeft, useCaseColor: true },
           { vbo: botR.vbo, count: botR.count, model: mRight, useCaseColor: true },
           { vbo: topR.vbo, count: topR.count, model: mRight, useCaseColor: true },
           { vbo: mcuR.vbo, count: mcuR.count, model: mRight, useCaseColor: true }
         ];
-        let totalTris = caseL.parsed.nTri + botR.parsed.nTri + topR.parsed.nTri + mcuR.parsed.nTri;
+        let totalTris = botL.parsed.nTri + topL.parsed.nTri + mcuL.parsed.nTri + botR.parsed.nTri + topR.parsed.nTri + mcuR.parsed.nTri;
         SWITCH_LAYOUT.forEach(([sx, sy, ang, capKey, isAccent]) => {
           const cm = capMap.get(capKey);
           const capLocal = mul(matT(sx, sy, keyZ), matRz(ang));
@@ -912,11 +920,13 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
         document.getElementById("stVol").textContent = "45.0g + 24.5ml";
         document.getElementById("stCost").textContent = "~Rp132k-155k (all)";
       } else {
-        const [caseL, botR, topR, mcuR, alphaL, alphaR, accL, accR] = await Promise.all([
-          getGpuMesh(asmKey, false),
+        const [botL, topL, mcuL, botR, topR, mcuR, alphaL, alphaR, accL, accR] = await Promise.all([
+          getGpuMesh("9sweep_bottom_LEFT.stl", false),
+          getGpuMesh("9sweep_top_LEFT.stl", false),
+          getGpuMesh(mcuLKey, false),
           getGpuMesh("9sweep_bottom_RIGHT.stl", false),
           getGpuMesh("9sweep_top_RIGHT.stl", false),
-          getGpuMesh("9sweep_mcu_cover_RIGHT.stl", false),
+          getGpuMesh(mcuRKey, false),
           getGpuMesh(preset.alphaL, false),
           getGpuMesh(preset.alphaR, false),
           getGpuMesh(preset.accL, false),
@@ -925,7 +935,9 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
         const mLeftKey = mul(mLeft, matT(0, 0, keyZ));
         const mRightKey = mul(mRight, matT(0, 0, keyZ));
         sceneItems = [
-          { vbo: caseL.vbo, count: caseL.count, model: mLeft, useCaseColor: true },
+          { vbo: botL.vbo, count: botL.count, model: mLeft, useCaseColor: true },
+          { vbo: topL.vbo, count: topL.count, model: mLeft, useCaseColor: true },
+          { vbo: mcuL.vbo, count: mcuL.count, model: mLeft, useCaseColor: true },
           { vbo: botR.vbo, count: botR.count, model: mRight, useCaseColor: true },
           { vbo: topR.vbo, count: topR.count, model: mRight, useCaseColor: true },
           { vbo: mcuR.vbo, count: mcuR.count, model: mRight, useCaseColor: true },
@@ -934,7 +946,8 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
           { vbo: accL.vbo, count: accL.count, model: mLeftKey, color: activeAccentColor, role: "accent" },
           { vbo: accR.vbo, count: accR.count, model: mRightKey, color: activeAccentColor, role: "accent" }
         ];
-        const totalTris = caseL.parsed.nTri + botR.parsed.nTri + topR.parsed.nTri + mcuR.parsed.nTri
+        const totalTris = botL.parsed.nTri + topL.parsed.nTri + mcuL.parsed.nTri
+                        + botR.parsed.nTri + topR.parsed.nTri + mcuR.parsed.nTri
                         + alphaL.parsed.nTri + alphaR.parsed.nTri + accL.parsed.nTri + accR.parsed.nTri;
         radius = 152;
         document.getElementById("stTris").textContent = totalTris.toLocaleString("id-ID");
@@ -1005,11 +1018,14 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
         }));
       });
       const sep = document.createElement("span"); sep.className = "dock-sep"; bar.appendChild(sep);
-      bar.appendChild(makeOptBtn("L2 7.8°", splitTilt === "L2", () => {
-        splitTilt = "L2"; renderOptionBar(); loadSplitView();
+      bar.appendChild(makeOptBtn("OLED", splitVisor === "oled", () => {
+        splitVisor = "oled"; renderOptionBar(); loadSplitView();
       }));
-      bar.appendChild(makeOptBtn("Datar 0°", splitTilt === "flat", () => {
-        splitTilt = "flat"; renderOptionBar(); loadSplitView();
+      bar.appendChild(makeOptBtn("Polos", splitVisor === "wireless", () => {
+        splitVisor = "wireless"; renderOptionBar(); loadSplitView();
+      }));
+      bar.appendChild(makeOptBtn("TRRS", splitVisor === "trrs", () => {
+        splitVisor = "trrs"; renderOptionBar(); loadSplitView();
       }));
     } else if (mode === "case") {
       CASE_PARTS.forEach((p) => {
