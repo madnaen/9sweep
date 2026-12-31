@@ -73,6 +73,8 @@
 
   .status-pill { min-height: 30px; padding: 0 8px; border-radius: 5px; border: 1px solid var(--border); background: var(--surface-well); font-size: 12px; font-weight: 500; cursor: pointer; }
   .status-pill[data-status="DIPILIH"] { border-color: rgba(249,115,22,0.4); color: var(--accent-text); }
+  .status-pill[data-status="SUDAH_ADA"] { border-color: rgba(56,189,248,0.45); color: #38bdf8; background: rgba(56,189,248,0.12); }
+  [data-theme="light"] .status-pill[data-status="SUDAH_ADA"] { border-color: rgba(2,132,199,0.35); color: #0369a1; background: rgba(2,132,199,0.1); }
   .status-pill[data-status="CHECKOUT"], .status-pill[data-status="DATANG"], .status-pill[data-status="TERPASANG"] { border-color: rgba(74,222,128,0.4); color: var(--ok); background: var(--ok-soft); }
 
   .action-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
@@ -396,6 +398,7 @@
           <select id="fStatus">
             <option value="RENCANA">Rencana</option>
             <option value="DIPILIH">Sudah Dipilih</option>
+            <option value="SUDAH_ADA">Sudah Ada</option>
             <option value="CHECKOUT">Sudah Checkout</option>
             <option value="DATANG">Sudah Datang</option>
             <option value="TERPASANG">Terpasang</option>
@@ -582,24 +585,30 @@
     document.getElementById("themeToggleBtn").textContent = t === "dark" ? "Terang" : "Gelap";
   }
 
+  const DONE_STATUSES = ["SUDAH_ADA", "CHECKOUT", "DATANG", "TERPASANG"];
+
   function renderSummary() {
     const all = state.items;
     const isTool = (i) => i.category === "TOOL";
+    const isOwned = (i) => i.status === "SUDAH_ADA";
     const parts = all.filter((i) => !isTool(i));
     const tools = all.filter(isTool);
-    const chk = all.filter((i) => i.checked);
+    const chk = all.filter((i) => i.checked || isOwned(i));
     const reqParts = parts.filter((i) => i.need === "WAJIB");
-    const tMin = all.reduce((s, i) => s + itemTotals(i).min, 0);
-    const tMax = all.reduce((s, i) => s + itemTotals(i).max, 0);
-    const pMin = parts.reduce((s, i) => s + itemTotals(i).min, 0);
-    const tlMin = tools.reduce((s, i) => s + itemTotals(i).min, 0);
-    const rMin = reqParts.reduce((s, i) => s + itemTotals(i).min, 0);
-    const sMin = chk.reduce((s, i) => s + itemTotals(i).min, 0);
-    const sMax = chk.reduce((s, i) => s + itemTotals(i).max, 0);
+    const toBuyAll = all.filter((i) => !isOwned(i));
+    const spentItems = all.filter((i) => i.checked && !isOwned(i));
+    const tMin = toBuyAll.reduce((s, i) => s + itemTotals(i).min, 0);
+    const tMax = toBuyAll.reduce((s, i) => s + itemTotals(i).max, 0);
+    const pMin = parts.filter((i) => !isOwned(i)).reduce((s, i) => s + itemTotals(i).min, 0);
+    const tlMin = tools.filter((i) => !isOwned(i)).reduce((s, i) => s + itemTotals(i).min, 0);
+    const rMin = reqParts.filter((i) => !isOwned(i)).reduce((s, i) => s + itemTotals(i).min, 0);
+    const sMin = spentItems.reduce((s, i) => s + itemTotals(i).min, 0);
+    const sMax = spentItems.reduce((s, i) => s + itemTotals(i).max, 0);
+    const ownedCount = all.filter(isOwned).length;
     document.getElementById("metricTotal").textContent = formatIDR(pMin);
-    document.getElementById("metricRange").textContent = "Wajib " + formatIDR(rMin) + " | Alat " + formatIDR(tlMin);
+    document.getElementById("metricRange").textContent = "Wajib " + formatIDR(rMin) + " | Alat " + formatIDR(tlMin) + (ownedCount ? " | Ada " + ownedCount : "");
     document.getElementById("metricSpent").textContent = formatIDR(sMin);
-    document.getElementById("metricRemaining").textContent = "Sisa total " + formatRange(Math.max(0, tMin - sMin), Math.max(0, tMax - sMax));
+    document.getElementById("metricRemaining").textContent = "Sisa beli " + formatRange(Math.max(0, tMin - sMin), Math.max(0, tMax - sMax));
     document.getElementById("metricProgress").textContent = chk.length + " / " + all.length;
     document.getElementById("progressFill").style.width = (all.length ? Math.round((chk.length / all.length) * 100) : 0) + "%";
     const mcu = all.find((i) => i.category === "MCU");
@@ -630,12 +639,17 @@
     if (!list.length) { empty.hidden = false; return; }
     empty.hidden = true;
 
-    let sumMin = 0, sumMax = 0, bMin = 0, bMax = 0, reqMin = 0, reqMax = 0;
+    let sumMin = 0, sumMax = 0, bMin = 0, bMax = 0, reqMin = 0, reqMax = 0, ownedCount = 0;
     list.forEach((item) => {
       const tot = itemTotals(item);
-      sumMin += tot.min; sumMax += tot.max;
-      if (item.need === "WAJIB") { reqMin += tot.min; reqMax += tot.max; }
-      if (item.checked) { bMin += tot.min; bMax += tot.max; }
+      const isOwned = item.status === "SUDAH_ADA";
+      if (isOwned) {
+        ownedCount += 1;
+      } else {
+        sumMin += tot.min; sumMax += tot.max;
+        if (item.need === "WAJIB") { reqMin += tot.min; reqMax += tot.max; }
+        if (item.checked) { bMin += tot.min; bMax += tot.max; }
+      }
 
       const tr = document.createElement("tr");
       if (item.checked) tr.classList.add("is-done");
@@ -646,6 +660,7 @@
       cb.addEventListener("change", () => {
         item.checked = cb.checked;
         if (item.checked && (item.status === "RENCANA" || item.status === "DIPILIH")) item.status = "CHECKOUT";
+        if (!item.checked && item.status === "SUDAH_ADA") item.status = "RENCANA";
         renderBom(); renderSummary(); saveState();
       });
       tdChk.appendChild(cb); tr.appendChild(tdChk);
@@ -667,12 +682,12 @@
 
       const tdSt = document.createElement("td");
       const sel = document.createElement("select"); sel.className = "status-pill"; sel.setAttribute("data-status", item.status); sel.setAttribute("aria-label", "Status " + item.name);
-      [["RENCANA","Rencana"],["DIPILIH","Dipilih"],["CHECKOUT","Checkout"],["DATANG","Datang"],["TERPASANG","Terpasang"]].forEach(([v, l]) => {
+      [["RENCANA","Rencana"],["DIPILIH","Dipilih"],["SUDAH_ADA","Sudah Ada"],["CHECKOUT","Checkout"],["DATANG","Datang"],["TERPASANG","Terpasang"]].forEach(([v, l]) => {
         const o = document.createElement("option"); o.value = v; o.textContent = l; if (item.status === v) o.selected = true; sel.appendChild(o);
       });
       sel.addEventListener("change", () => {
         item.status = sel.value;
-        if (["CHECKOUT","DATANG","TERPASANG"].includes(item.status)) item.checked = true;
+        if (DONE_STATUSES.includes(item.status)) item.checked = true;
         renderBom(); renderSummary(); saveState();
       });
       tdSt.appendChild(sel); tr.appendChild(tdSt);
@@ -704,7 +719,8 @@
     const ftr = document.createElement("tr");
     const tdL = document.createElement("td"); tdL.colSpan = 4;
     const reqPart = reqMin > 0 || reqMax > 0 ? `Wajib: ${formatRange(reqMin, reqMax)} | ` : "";
-    tdL.innerHTML = `<span class="foot-title">Subtotal ${label} (${list.length} item)</span><span class="foot-breakdown">${reqPart}Tercentang: ${formatRange(bMin, bMax)} | Sisa: ${formatRange(Math.max(0, sumMin-bMin), Math.max(0, sumMax-bMax))}</span>`;
+    const ownedPart = ownedCount > 0 ? ` | Sudah ada: ${ownedCount} item` : "";
+    tdL.innerHTML = `<span class="foot-title">Subtotal ${label} (${list.length} item)</span><span class="foot-breakdown">${reqPart}Tercentang: ${formatRange(bMin, bMax)} | Sisa beli: ${formatRange(Math.max(0, sumMin-bMin), Math.max(0, sumMax-bMax))}${ownedPart}</span>`;
     const tdG = document.createElement("td"); tdG.className = "num foot-grand"; tdG.colSpan = 3; tdG.textContent = formatRange(sumMin, sumMax);
     ftr.appendChild(tdL); ftr.appendChild(tdG); tfoot.appendChild(ftr);
   }
@@ -839,7 +855,7 @@
       note: document.getElementById("fNote").value.trim(),
       checked: prev ? Boolean(prev.checked) : false
     };
-    if (["CHECKOUT","DATANG","TERPASANG"].includes(payload.status)) payload.checked = true;
+    if (DONE_STATUSES.includes(payload.status)) payload.checked = true;
     if (id) { const idx = state.items.findIndex((x) => x.id === id); if (idx >= 0) state.items[idx] = payload; showToast("Komponen diperbarui."); }
     else { state.items.push(payload); showToast("Bahan ditambahkan."); }
     closeModal(); renderSummary(); renderBom(); saveState();
