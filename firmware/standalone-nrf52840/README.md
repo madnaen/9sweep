@@ -15,7 +15,9 @@ Firmware mandiri **Kara (`9sweep_core_f32.h`)** di `nRF52840 Pro Micro SuperMini
 - `src/split_proto.{h,c}`: protokol split sync 8-byte (`CRC-8/SMBUS`, dedup `seq`, keepalive anti-stuck `> 5000 ms`, dan **Dynamic Central Swap**).
 - `src/config_blob.{h,c}`: codec biner `20 B` untuk *live config* / NVM (`"9SWP"`, `CRC-16/CCITT`, validasi batas parameter ketat).
 - `src/nvm_ring.{h,c}`: *append-only wear-leveled flash ring log* (`170` slot / page `4 KB`, pemulihan *torn write*, *factory reset*).
-- `src/live_proto.{h,c}`: *streaming framing protocol* (`0x9E` + `cmd` + `len` + `payload` + `CRC-16`) untuk komunikasi `9sweep GUI` <-> MCU.
+- `src/nvm_nrf52840.{h,c}`: backend flash hardware `NRF_NVMC` (`0x4001E000`) pada halaman `0x000EC000`.
+- `src/live_proto.{h,c}` & `src/live_handler.{h,c}`: *streaming framing protocol* (`0x9E` + `cmd` + `len` + `payload` + `CRC-16`) dan dispatcher perintah `PING`/`GET_STATUS`/`GET_CONFIG`/`SET_CONFIG`/`FACTORY_RESET`/`ENTER_BOOTLOAD`.
+- `scripts/sweep_ctl.py`: CLI host zero-dependency untuk encode/decode frame & `config_blob` (terverifikasi paritas byte-identik Python <-> C99).
 - `src/main.c`: menyatukan seluruh driver + core **`9sweep_core_f32.h`** (`float32` hardware FPU, zero double promotion).
 - `tests/test_keymap_engine.c`: suite unit test host C99 (`-std=c99 -O2 -Wall -Wextra -Wdouble-promotion -Werror`).
 - `scripts/bin2uf2.py`: konverter zero-dependency `.bin -> .uf2` (`family ID 0xADA52840`).
