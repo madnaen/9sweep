@@ -1,6 +1,7 @@
-CC      ?= arm-none-eabi-gcc
-OBJCOPY ?= arm-none-eabi-objcopy
-SIZE    ?= arm-none-eabi-size
+CROSS   ?= arm-none-eabi-
+CC      := $(CROSS)gcc
+OBJCOPY := $(CROSS)objcopy
+SIZE    := $(CROSS)size
 PYTHON  ?= python3
 
 BUILD   := build
