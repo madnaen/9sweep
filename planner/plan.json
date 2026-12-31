@@ -182,13 +182,13 @@
       "priceMode": "TOTAL",
       "qty": 1,
       "unit": "roll",
-      "priceMin": 12250,
-      "priceMax": 25000,
-      "status": "RENCANA",
-      "checked": false,
-      "shopLink": "",
+      "priceMin": 27440,
+      "priceMax": 27440,
+      "status": "DIPILIH",
+      "shopLink": "https://shopee.co.id/Isolasi-Anti-Panas-0.5cm-0.6cm-0.8cm-1cm-1.2cm-1.5cm-2cm-2.5cm-i.1597924263.42861311155?extraParams=%7B%22display_model_id%22%3A285948966279%2C%22model_selection_logic%22%3A3%7D&image_ids=sg-11134201-7rdx0-mcxq8krda8jb09",
       "refLink": "",
-      "note": "Wajib untuk isolasi listrik anti korslet di bawah nRF52840 SuperMini dan area solderan PCB dekat baterai. Pilih lebar 2.0cm (20mm); cek harga varian setelah dipilih."
+      "note": "Wajib untuk isolasi listrik anti korslet di bawah nRF52840 SuperMini dan area solderan PCB dekat baterai. Pilih lebar 2.0cm (20mm); cek harga varian setelah dipilih.",
+      "checked": false
     },
     {
       "id": "double-tape",
@@ -198,13 +198,13 @@
       "priceMode": "TOTAL",
       "qty": 1,
       "unit": "roll",
-      "priceMin": 3000,
-      "priceMax": 10000,
-      "status": "RENCANA",
-      "checked": false,
-      "shopLink": "",
+      "priceMin": 7665,
+      "priceMax": 7665,
+      "status": "DIPILIH",
+      "shopLink": "https://shopee.co.id/Double-Tape-Kertas-Aneka-Ukuran-4-48mm-x-10-Meter-1-Pcs-Roll-(Satuan)-Mitra-Pack-i.1795882829.55208550112?extraParams=%7B%22display_model_id%22%3A430758131147%2C%22model_selection_logic%22%3A2%7D&image_ids=id-11134207-822wm-mmvidnk3lz443b",
       "refLink": "",
-      "note": "Opsional untuk menempel baterai PowerPro 401230 agar tidak goyang (pilih tipe kertas/tisu tipis, bukan double tape busa tebal). Bisa tandai Sudah Ada jika sudah punya di rumah."
+      "note": "Opsional untuk menempel baterai PowerPro 401230 agar tidak goyang (pilih tipe kertas/tisu tipis, bukan double tape busa tebal). Bisa tandai Sudah Ada jika sudah punya di rumah.",
+      "checked": false
     },
     {
       "id": "case3d",
@@ -246,13 +246,13 @@
       "priceMode": "TOTAL",
       "qty": 4,
       "unit": "pcs",
-      "priceMin": 0,
-      "priceMax": 10000,
-      "status": "RENCANA",
-      "checked": false,
-      "shopLink": "",
+      "priceMin": 11000,
+      "priceMax": 11000,
+      "status": "DIPILIH",
+      "shopLink": "https://shopee.co.id/Shaft-As-Roda-Mobilan-Kapal-Drone-Heli-RC-Diameter-1mm-1.5mm-1.8mm-2mm-2.5mm-3mm-i.29826435.19875938477?extraParams=%7B%22display_model_id%22%3A39749622850%2C%22model_selection_logic%22%3A3%7D&image_ids=id-11134207-7r990-lsb6bux0sffr96",
       "refLink": "",
-      "note": "Lubang engsel 9sweep-case-v2: housing 2.00mm / kaki 1.92mm. Bisa Rp0 pakai sisa filamen PETG 1.75mm, atau beli kawat kuningan / dowel pin 1.5mm."
+      "note": "Lubang engsel 9sweep-case-v2: housing 2.00mm / kaki 1.92mm. Bisa Rp0 pakai sisa filamen PETG 1.75mm, atau beli kawat kuningan / dowel pin 1.5mm.",
+      "checked": false
     },
     {
       "id": "bumpons",
@@ -284,7 +284,7 @@
       "checked": false,
       "shopLink": "",
       "refLink": "https://github.com/pashutk/chocofi",
-      "note": "Untuk mode wired hybrid kiri-kanan (opsional jika full wireless ZMK). Footprint Chocofi = MJ-4PP-9, bukan PJ-320A. Jangan colok TRRS saat baterai LiPo aktif!"
+      "note": "Untuk mode wired hybrid kiri-kanan (opsional jika full wireless ZMK). Footprint slotted di gerber.zip (MJ-4PP-9, baris 5.95mm, pitch 1.5/4.0/3.0mm) kompatibel juga dengan PJ-320A 4-pin (~6x12x5mm). Jangan colok TRRS saat baterai LiPo aktif!"
     },
     {
       "id": "trrs-cable",
