@@ -6,8 +6,9 @@ Repo ini dirancang agar siapa pun yang mereproduksi `9sweep` bisa memilih jalur 
 | :--- | :--- | :--- | :--- | :--- |
 | **1. ZMK Wireless (Rekomendasi)** | `firmware/zmk-config/` | BLE (tanpa TRRS) + USB-C Kiri | **Siap Build (GitHub Actions)** | Build wireless `nRF52840 SuperMini` / `nice!nano v2` + baterai `401230` |
 | **2. QMK / Vial Wired** | `firmware/qmk/` *(rencana)* | Kabel TRRS 4-kutub | Rencana | Build kabel `RP2040` / `Pro Micro` **tanpa baterai** |
-| **3. ZMK + Kara Module (`T2`)** | `firmware/zmk-kara-module/` + `config/kara.conf` | BLE (tanpa TRRS) + USB-C Kiri | **Eksperimental (GitHub Actions)** | Menguji `9sweep_core.h` hasil `karac emit-c --bare-metal` di atas Zephyr/ZMK |
-| **4. Kara / Wang Standalone (`T3-T6`)** | [11-kara-wang-standalone-firmware.md](../docs/11-kara-wang-standalone-firmware.md) | BLE / USB custom | Eksperimental / Masa Depan | Eksperimen lepas total dari ZMK pada `nRF52840` |
+| **3. ZMK + Kara Module (`T2`)** | `firmware/zmk-kara-module/` + `config/kara.conf` | BLE (tanpa TRRS) + USB-C Kiri | **Hijau di CI (6/6 rule)** | Evaluasi `9sweep_core.h` live dari event tombol & baterai ZMK (`+384 B` flash) |
+| **4. Standalone `nRF52840` (`T3 Stage-A`)** | `firmware/standalone-nrf52840/` | Bare-metal tanpa ZMK | **Stage-A (CI build `.uf2`)** | Boot `0x26000`, `SysTick`, `WFI`, `GPREGRET=0x57`, `9sweep_core.h`, UF2 packer |
+| **5. Kara / Wang Full (`T3-B..T6`)** | [11-kara-wang-standalone-firmware.md](../docs/11-kara-wang-standalone-firmware.md) | USB `TinyUSB` / BLE custom | Rencana | Lepas total dari ZMK pada `nRF52840` |
 
 ---
 

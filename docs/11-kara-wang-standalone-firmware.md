@@ -62,10 +62,10 @@ Pemisahan ini memastikan **logika keyboard (`kara/9sweep.kr`) tidak perlu dituli
 ## 3. Checklist Kebutuhan Wajib Agar Bisa Berdiri Sendiri
 
 ### A. Toolchain Kompilasi & Packaging `.uf2`
-- [ ] Target kompilasi **`ARM Cortex-M4F` (`thumbv7em-none-eabihf`)** (bisa lewat backend native atau `emit-c` C99 *bare-metal* tanpa `libc`/`malloc` + `arm-none-eabi-gcc`).
-- [ ] Linker script (`.ld`) dan startup code (`Reset_Handler`, vector table) yang cocok dengan bootloader `nice!nano` / Adafruit `nRF52840` (umumnya app flash mulai di **`0x26000`** bila memakai SoftDevice `S140`).
-- [ ] Konverter output **`.hex/.bin` -> `.uf2`** agar flashing tetap *drag-and-drop* ke drive `NICENANO`.
-- [ ] Helper **reboot ke bootloader DFU**: tulis magic value **`0x57`** ke register **`GPREGRET`** lalu *system reset* (dibutuhkan untuk tombol reset lunak & updater 1-klik di `9sweep GUI`).
+- [x] Target kompilasi **`ARM Cortex-M4F` (`-mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard`)** via `emit-c --bare-metal` + `arm-none-eabi-gcc` di `firmware/standalone-nrf52840/` (`T3 Stage-A`).
+- [x] Linker script (`linker/nrf52840_s140.ld`) dan startup code (`src/startup.c`: `Reset_Handler`, vector table, FPU `CPACR`) untuk bootloader `nice!nano` / Adafruit `nRF52840` (`FLASH 0x26000 / 792 KB`, `RAM 0x20006000 / 232 KB`).
+- [x] Konverter output **`.bin` -> `.uf2`** (`scripts/bin2uf2.py`, family ID **`0xADA52840`**) untuk *drag-and-drop* ke drive `NICENANO`.
+- [x] Helper **reboot ke bootloader DFU** (`board_reboot_to_uf2()`): tulis magic value **`0x57`** ke **`NRF_POWER->GPREGRET` (`0x4000051C`)** lalu `SCB->AIRCR` *system reset*.
 
 ### B. Driver Hardware `nRF52840`
 - [ ] **`GPIO`**: scan matriks baris/kolom `4x5`, konfigurasi pull-up/pull-down, dan **`GPIO SENSE`** untuk membangunkan MCU dari tidur.
@@ -126,8 +126,8 @@ Pemisahan ini memastikan **logika keyboard (`kara/9sweep.kr`) tidak perlu dituli
 | :--- | :--- | :--- | :--- |
 | **T0** | `firmware/zmk-config/` + GitHub Actions | File `.uf2` otomatis; keyboard langsung dipakai harian. | **Selesai (CI Hijau)** |
 | **T1** | `kara/9sweep.kr` (Logic Core murni) | `karac check --strict`, `sim`, `graph`, `emit-twin`, dan `emit-c` lulus. | **Selesai** |
-| **T2** | Eksperimen ZMK + `emit-c --bare-metal` (`firmware/zmk-kara-module/`) | `9sweep_core.h` lulus `cc -ffreestanding -Werror` & `test_9sweep_core.c` (7/7), wired ke target `9sweep_kara_left` / `9sweep_kara_right`. | **Aktif (Siap Uji CI)** |
-| **T3** | Target `nRF52840` wired saja (`USB HID` + `TinyUSB` + `UF2`) | `9sweep` jalan lewat kabel USB-C murni di Kara/Wang tanpa ZMK. | Berikutnya |
+| **T2** | Eksperimen ZMK + `emit-c --bare-metal` (`firmware/zmk-kara-module/`) | `9sweep_core.h` lulus `cc -ffreestanding -Werror` & `test_9sweep_core.c` (7/7), **6/6 rule** wired ke event/work queue ZMK (`+384 B` flash, `+168 B` RAM). | **Selesai (CI Hijau)** |
+| **T3** | Target `nRF52840` standalone tanpa ZMK (`firmware/standalone-nrf52840/`) | **Stage-A:** boot `0x26000`, `SysTick`, FPU, `WFI`, `GPREGRET=0x57`, `9sweep_core.h`, `.uf2` (`0xADA52840`) di Actions. **Stage-B:** matriks `4x5` + `SAADC` + `TinyUSB`. | **Stage-A Aktif** |
 | **T4** | Tambah `SoftDevice S140` / `NimBLE` (`BLE HOGP` + `BAS` + `NVM`) | Satu sisi sudah bisa Bluetooth mandiri ke MacBook. | Rencana |
 | **T5** | Tambah Split Sync (`BLE` / `ESB`) + `System OFF` sleep | Dua sisi wireless penuh, bebas ZMK, opsi *Dynamic Central Swap*. | Rencana |
 | **T6** | Integrasi live ke `9sweep GUI` (Wang + WanGUI) | Edit keymap, heatmap, *auto-tuner*, dan 1-klik update `.uf2`. | Rencana |

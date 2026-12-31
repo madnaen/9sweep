@@ -1,0 +1,37 @@
+name: Build 9sweep T3 Standalone (nRF52840)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "firmware/standalone-nrf52840/**"
+      - "kara/out/9sweep_core.h"
+      - ".github/workflows/build-standalone.yml"
+  pull_request:
+    paths:
+      - "firmware/standalone-nrf52840/**"
+      - "kara/out/9sweep_core.h"
+      - ".github/workflows/build-standalone.yml"
+  workflow_dispatch:
+
+jobs:
+  build-t3:
+    name: Build ARM Cortex-M4F Bare-Metal (.uf2)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install arm-none-eabi toolchain
+        run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi
+
+      - name: Build 9sweep_t3_standalone.uf2
+        run: |
+          make -C firmware/standalone-nrf52840
+          ls -lh firmware/standalone-nrf52840/build/
+
+      - name: Upload T3 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 9sweep_t3_standalone
+          path: firmware/standalone-nrf52840/build/9sweep_t3_standalone.uf2
