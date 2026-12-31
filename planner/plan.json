@@ -431,6 +431,22 @@
       "note": "Opsional bila butuh tenting tinggi 10-30 deg. Case 9sweep-case-v2 sudah punya kaki lipat 2 level bawaan (3.86 deg / 7.80 deg)."
     },
     {
+      "id": "oled-display",
+      "name": "Layar OLED 0.91\" I2C SSD1306 (128x32, 4-pin)",
+      "category": "OTHER",
+      "need": "OPSIONAL",
+      "priceMode": "UNIT",
+      "qty": 2,
+      "unit": "pcs",
+      "priceMin": 28000,
+      "priceMax": 55000,
+      "status": "RENCANA",
+      "checked": false,
+      "shopLink": "",
+      "refLink": "https://github.com/madnaen/9sweep",
+      "note": "Opsional + visor cad/9sweep-case-v2/9sweep_mcu_cover_oled_LEFT/RIGHT.stl dan firmware 9sweep_oled_left/right.uf2. Cek urutan pin GND/VCC/SCL/SDA di silkscreen PCB sebelum solder; SSD1306 bikin baterai 110mAh lebih cepat habis."
+    },
+    {
       "id": "tool-solder-kit",
       "name": "Solder Ujung Lancip + Timah 0.6-0.8mm + Flux",
       "category": "TOOL",
