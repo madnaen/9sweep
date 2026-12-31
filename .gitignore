@@ -8,3 +8,4 @@ node_modules/
 .env.*
 .venv-cad/
 kara/generated/
+orders/local/
