@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kara Digital Twin</title>
+<style>body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;max-width:760px;margin:2rem auto;padding:0 1rem}h1{font-size:1.3rem;margin:0 0 .25rem}.sub{color:#94a3b8;font-size:.85rem;margin-bottom:1.5rem}.card{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:1rem;margin-bottom:1rem}.row{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:.5rem 0}input[type=range]{flex:1}.badge{padding:.2rem .6rem;border-radius:999px;font-size:.75rem;font-weight:700}.on{background:#16a34a;color:#fff}.off{background:#334155;color:#cbd5e1}.fs{background:#dc2626;color:#fff}</style>
+</head>
+<body>
+<h1>Kara Digital Twin</h1>
+<div class="sub">6 sensor(s) &middot; 6 actuator(s) &middot; 6 rule(s) &middot; offline standalone HTML</div>
+<div class="card"><strong>Sensors &amp; Time</strong>
+<div class="row"><label>Clock <span id="t_val">12:00</span></label><input id="clock" type="range" min="0" max="1439" value="720" oninput="evalAll()"></div>
+<div class="row"><label><input id="fault" type="checkbox" onchange="evalAll()"> Simulate sensor fault (NaN / failsafe)</label></div>
+<div class="row"><label>batt_pct (Percent) <span id="sv_0">25</span></label><input id="s_0" type="range" min="0" max="100" value="25" oninput="evalAll()"></div>
+<div class="row"><label>scan_age_ms (Millisecond) <span id="sv_1">25</span></label><input id="s_1" type="range" min="0" max="100" value="25" oninput="evalAll()"></div>
+<div class="row"><label>hold_age_ms (Millisecond) <span id="sv_2">25</span></label><input id="s_2" type="range" min="0" max="100" value="25" oninput="evalAll()"></div>
+<div class="row"><label>combo_gap_ms (Millisecond) <span id="sv_3">25</span></label><input id="s_3" type="range" min="0" max="100" value="25" oninput="evalAll()"></div>
+<div class="row"><label>prior_idle_ms (Millisecond) <span id="sv_4">25</span></label><input id="s_4" type="range" min="0" max="100" value="25" oninput="evalAll()"></div>
+<div class="row"><label>link_idle_s (Second) <span id="sv_5">25</span></label><input id="s_5" type="range" min="0" max="100" value="25" oninput="evalAll()"></div>
+</div>
+<div class="card"><strong>Rules &amp; Actuators</strong><div id="out"></div></div>
+<script>
+const RULES = [
+{name:"battery_guard",sidx:0,op:"<",th:20.00,hyst:true,off:25.00,sched:false,ss:0,se:0,fs:true,on:"ble_power_save"},
+{name:"debounce_filter",sidx:1,op:">",th:5.00,hyst:false,off:0.00,sched:false,ss:0,se:0,fs:true,on:"key_latch"},
+{name:"taphold_gate",sidx:2,op:">",th:185.00,hyst:false,off:0.00,sched:false,ss:0,se:0,fs:true,on:"layer_hold"},
+{name:"combo_idle_guard",sidx:4,op:">",th:120.00,hyst:false,off:0.00,sched:false,ss:0,se:0,fs:true,on:"combo_armed"},
+{name:"combo_window",sidx:3,op:"<",th:32.00,hyst:false,off:0.00,sched:false,ss:0,se:0,fs:true,on:"combo_emit"},
+{name:"split_anti_stuck",sidx:5,op:">",th:5.00,hyst:false,off:0.00,sched:false,ss:0,se:0,fs:true,on:"hid_release_all"},
+];
+function cmp(v,op,t){return op==='>'?v>t:op==='>='?v>=t:op==='<'?v<t:op==='<='?v<=t:v===t;}
+function inWin(m,s,e){return s<=e?(m>=s&&m<=e):(m>=s||m<=e);}
+function evalAll(){const m=+clock.value,hh=String(m/60|0).padStart(2,'0'),mm=String(m%60).padStart(2,'0');t_val.textContent=hh+':'+mm;const flt=fault.checked;let html='';
+document.querySelectorAll('[id^=s_]').forEach(el=>{const id=el.id.split('_')[1];document.getElementById('sv_'+id).textContent=el.value;});
+for(const r of RULES){const v=+document.getElementById('s_'+r.sidx).value;let cls='off',lbl='OFF';if(flt){cls='fs';lbl='FAILSAFE';}else if(r.sched&&!inWin(m,r.ss,r.se)){cls='off';lbl='OUT OF SCHEDULE';}else if(cmp(v,r.op,r.th)){cls='on';lbl=r.on+'.on()';}
+html+=`<div class="row"><span>${r.name} (${v} ${r.op} ${r.th})</span><span class="badge ${cls}">${lbl}</span></div>`;}
+out.innerHTML=html;}
+evalAll();
+</script>
+</body>
+</html>
+

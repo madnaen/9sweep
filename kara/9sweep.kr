@@ -1,0 +1,78 @@
+unit Percent
+unit Millisecond
+unit Second
+
+sensor batt_pct: Percent @ gpio(pin: 4)
+sensor scan_age_ms: Millisecond @ gpio(pin: 5)
+sensor hold_age_ms: Millisecond @ gpio(pin: 6)
+sensor combo_gap_ms: Millisecond @ gpio(pin: 7)
+sensor prior_idle_ms: Millisecond @ gpio(pin: 20)
+sensor link_idle_s: Second @ gpio(pin: 21)
+
+actuator ble_power_save: relay @ gpio(pin: 13)
+actuator key_latch: relay @ gpio(pin: 14)
+actuator layer_hold: relay @ gpio(pin: 15)
+actuator combo_armed: relay @ gpio(pin: 16)
+actuator combo_emit: relay @ gpio(pin: 18)
+actuator hid_release_all: relay @ gpio(pin: 19)
+
+rule battery_guard every 30s {
+    hysteresis 25
+    if batt_pct < 20% {
+        ble_power_save.on(for: 60s)
+    } else {
+        ble_power_save.off()
+    }
+} failsafe {
+    ble_power_save.off()
+}
+
+rule debounce_filter every 1s {
+    if scan_age_ms > 5 {
+        key_latch.on(for: 1s)
+    } else {
+        key_latch.off()
+    }
+} failsafe {
+    key_latch.off()
+}
+
+rule taphold_gate every 1s {
+    if hold_age_ms > 185 {
+        layer_hold.on(for: 1s)
+    } else {
+        layer_hold.off()
+    }
+} failsafe {
+    layer_hold.off()
+}
+
+rule combo_idle_guard every 1s {
+    if prior_idle_ms > 120 {
+        combo_armed.on(for: 1s)
+    } else {
+        combo_armed.off()
+    }
+} failsafe {
+    combo_armed.off()
+}
+
+rule combo_window every 1s {
+    if combo_gap_ms < 32 {
+        combo_emit.on(for: 1s)
+    } else {
+        combo_emit.off()
+    }
+} failsafe {
+    combo_emit.off()
+}
+
+rule split_anti_stuck every 5s {
+    if link_idle_s > 5 {
+        hid_release_all.on(for: 1s)
+    } else {
+        hid_release_all.off()
+    }
+} failsafe {
+    hid_release_all.off()
+}

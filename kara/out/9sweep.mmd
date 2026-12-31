@@ -1,0 +1,20 @@
+flowchart LR
+    S_batt_pct["Sensor: batt_pct (Percent)"] --> R_battery_guard{"Rule: battery_guard"}
+    R_battery_guard --> A_ble_power_save["Actuator: ble_power_save"]
+    R_battery_guard -.->|Sensor Error| FS_battery_guard["FAILSAFE: ble_power_save.off()"]
+    S_scan_age_ms["Sensor: scan_age_ms (Millisecond)"] --> R_debounce_filter{"Rule: debounce_filter"}
+    R_debounce_filter --> A_key_latch["Actuator: key_latch"]
+    R_debounce_filter -.->|Sensor Error| FS_debounce_filter["FAILSAFE: key_latch.off()"]
+    S_hold_age_ms["Sensor: hold_age_ms (Millisecond)"] --> R_taphold_gate{"Rule: taphold_gate"}
+    R_taphold_gate --> A_layer_hold["Actuator: layer_hold"]
+    R_taphold_gate -.->|Sensor Error| FS_taphold_gate["FAILSAFE: layer_hold.off()"]
+    S_prior_idle_ms["Sensor: prior_idle_ms (Millisecond)"] --> R_combo_idle_guard{"Rule: combo_idle_guard"}
+    R_combo_idle_guard --> A_combo_armed["Actuator: combo_armed"]
+    R_combo_idle_guard -.->|Sensor Error| FS_combo_idle_guard["FAILSAFE: combo_armed.off()"]
+    S_combo_gap_ms["Sensor: combo_gap_ms (Millisecond)"] --> R_combo_window{"Rule: combo_window"}
+    R_combo_window --> A_combo_emit["Actuator: combo_emit"]
+    R_combo_window -.->|Sensor Error| FS_combo_window["FAILSAFE: combo_emit.off()"]
+    S_link_idle_s["Sensor: link_idle_s (Second)"] --> R_split_anti_stuck{"Rule: split_anti_stuck"}
+    R_split_anti_stuck --> A_hid_release_all["Actuator: hid_release_all"]
+    R_split_anti_stuck -.->|Sensor Error| FS_split_anti_stuck["FAILSAFE: hid_release_all.off()"]
+
