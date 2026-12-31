@@ -348,19 +348,19 @@
     },
     {
       "id": "foam-mod",
-      "name": "Case Foam Poron / EVA Tipis (1.0mm)",
+      "name": "Sponge Foam Tape 1 Sisi Hitam (1mm x 15mm x 10m)",
       "category": "SOUND",
       "need": "OPSIONAL",
       "priceMode": "TOTAL",
       "qty": 1,
-      "unit": "set",
-      "priceMin": 10000,
-      "priceMax": 25000,
-      "status": "RENCANA",
+      "unit": "roll",
+      "priceMin": 15000,
+      "priceMax": 15000,
+      "status": "DIPILIH",
       "checked": false,
       "shopLink": "",
       "refLink": "",
-      "note": "Celah bawah PCB cuma 1.80mm (kepakai socket hotswap Choc v1). Pakai maksimal 1.0-1.2mm dan lubangi di area socket supaya PCB tidak ganjel."
+      "note": "Untuk case foam BAWAH PCB (bukan switch ke plate). Tempel sisi lem di lantai dalam bottom case PETG (celah 1.80mm), pasang di sela-sela hotswap socket Choc v1 agar PCB tidak ganjel."
     },
     {
       "id": "tape-mod",
