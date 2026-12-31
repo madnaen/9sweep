@@ -476,23 +476,34 @@ def build_top(top_left: cq.Shape, is_right: bool, seal_trrs: bool = False) -> cq
     )
 
     edited_wp = cq.Workplane(obj=rounded_top).union(tri_fill)
-    if seal_trrs:
-        # Match exact upstream Chocofi +X outer flank profile measured from top_LEFT at Y=-92.01:
-        #   inner X = 188.1834, outer X = 190.7900 (wall follows slight Y taper),
-        #   vertical wall Z = 1.50..2.81, top-outer fillet R = 0.99 mm -> (189.8000, 3.8000).
-        trrs_plug = (
-            cq.Workplane("XZ")
-            .workplane(offset=104.00)  # XZ workplane normal is -Y -> offset=104.00 puts plane at Y=-104.00
-            .moveTo(188.1834, 1.45)
-            .lineTo(190.7900, 1.45)
-            .lineTo(190.7900, 2.81)
-            .radiusArc((189.8000, 3.80), -0.99)
-            .lineTo(188.1834, 3.80)
-            .close()
-            .extrude(-8.60)  # XZ normal is -Y -> -8.60 sweeps +Y across Y = -104.00 .. -95.40 (full notch -103.6..-96.0)
-        )
-        edited_wp = edited_wp.union(trrs_plug)
     edited = edited_wp.val()
+    if seal_trrs:
+        # Exact loft matching the upstream +X outer wall slope & R=0.99 fillet:
+        #   rear  Y = -95.86 -> outer X = 190.788
+        #   front Y = -103.79 -> outer X = 190.801
+        def _x_at(y_pos: float) -> float:
+            return 190.788 + (190.801 - 190.788) * (y_pos - (-95.86)) / (-103.79 - (-95.86))
+
+        def _wall_wire(y_pos: float, x_out: float) -> cq.Wire:
+            return (
+                cq.Workplane("XZ")
+                .workplane(offset=-y_pos)
+                .moveTo(188.183, 1.50)
+                .lineTo(x_out, 1.50)
+                .lineTo(x_out, 2.81)
+                .radiusArc((x_out - 0.99, 3.80), -0.99)
+                .lineTo(188.183, 3.80)
+                .close()
+                .val()
+            )
+        trrs_plug = cq.Solid.makeLoft(
+            [_wall_wire(-103.95, _x_at(-103.95)), _wall_wire(-95.70, _x_at(-95.70))],
+            ruled=True,
+        )
+        base_vol = edited.Volume()
+        edited = edited.fuse(trrs_plug).clean()
+        if edited.Volume() - base_vol < 35.0:
+            raise RuntimeError(f"TRRS wall plug did not fuse properly: diff={edited.Volume() - base_vol:.3f} mm3")
     if is_right:
         edited = cq.Workplane(obj=edited).mirror("YZ", basePointVector=(0.0, 0.0, 0.0)).val()
     return edited
