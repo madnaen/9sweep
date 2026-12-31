@@ -59,6 +59,8 @@
   tbody td { padding: 14px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
   tbody tr:last-child td { border-bottom: 0; }
   tbody tr.is-done .item-title { text-decoration: line-through; color: var(--ink-muted); }
+  tbody tr.is-skipped { opacity: 0.56; }
+  tbody tr.is-skipped .item-title { text-decoration: line-through; color: var(--ink-subtle); }
 
   .chk-cell { width: 46px; text-align: center; }
   .chk { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; vertical-align: middle; }
@@ -76,6 +78,7 @@
   .status-pill[data-status="SUDAH_ADA"] { border-color: rgba(56,189,248,0.45); color: #38bdf8; background: rgba(56,189,248,0.12); }
   [data-theme="light"] .status-pill[data-status="SUDAH_ADA"] { border-color: rgba(2,132,199,0.35); color: #0369a1; background: rgba(2,132,199,0.1); }
   .status-pill[data-status="CHECKOUT"], .status-pill[data-status="DATANG"], .status-pill[data-status="TERPASANG"] { border-color: rgba(74,222,128,0.4); color: var(--ok); background: var(--ok-soft); }
+  .status-pill[data-status="GA_JADI"] { border-color: var(--border-strong); color: var(--ink-subtle); background: transparent; }
 
   .action-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
   .action-row { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
@@ -402,6 +405,7 @@
             <option value="CHECKOUT">Sudah Checkout</option>
             <option value="DATANG">Sudah Datang</option>
             <option value="TERPASANG">Terpasang</option>
+            <option value="GA_JADI">Ga Jadi</option>
           </select>
         </div>
         <div class="field">
@@ -591,12 +595,14 @@
     const all = state.items;
     const isTool = (i) => i.category === "TOOL";
     const isOwned = (i) => i.status === "SUDAH_ADA";
-    const parts = all.filter((i) => !isTool(i));
-    const tools = all.filter(isTool);
-    const chk = all.filter((i) => i.checked || isOwned(i));
+    const isSkipped = (i) => i.status === "GA_JADI";
+    const active = all.filter((i) => !isSkipped(i));
+    const parts = active.filter((i) => !isTool(i));
+    const tools = active.filter(isTool);
+    const chk = active.filter((i) => i.checked || isOwned(i));
     const reqParts = parts.filter((i) => i.need === "WAJIB");
-    const toBuyAll = all.filter((i) => !isOwned(i));
-    const spentItems = all.filter((i) => i.checked && !isOwned(i));
+    const toBuyAll = active.filter((i) => !isOwned(i));
+    const spentItems = active.filter((i) => i.checked && !isOwned(i));
     const tMin = toBuyAll.reduce((s, i) => s + itemTotals(i).min, 0);
     const tMax = toBuyAll.reduce((s, i) => s + itemTotals(i).max, 0);
     const pMin = parts.filter((i) => !isOwned(i)).reduce((s, i) => s + itemTotals(i).min, 0);
@@ -604,14 +610,18 @@
     const rMin = reqParts.filter((i) => !isOwned(i)).reduce((s, i) => s + itemTotals(i).min, 0);
     const sMin = spentItems.reduce((s, i) => s + itemTotals(i).min, 0);
     const sMax = spentItems.reduce((s, i) => s + itemTotals(i).max, 0);
-    const ownedCount = all.filter(isOwned).length;
+    const ownedCount = active.filter(isOwned).length;
+    const skipCount = all.filter(isSkipped).length;
     document.getElementById("metricTotal").textContent = formatIDR(pMin);
-    document.getElementById("metricRange").textContent = "Wajib " + formatIDR(rMin) + " | Alat " + formatIDR(tlMin) + (ownedCount ? " | Ada " + ownedCount : "");
+    document.getElementById("metricRange").textContent =
+      "Wajib " + formatIDR(rMin) + " | Alat " + formatIDR(tlMin) +
+      (ownedCount ? " | Ada " + ownedCount : "") +
+      (skipCount ? " | Ga jadi " + skipCount : "");
     document.getElementById("metricSpent").textContent = formatIDR(sMin);
     document.getElementById("metricRemaining").textContent = "Sisa beli " + formatRange(Math.max(0, tMin - sMin), Math.max(0, tMax - sMax));
-    document.getElementById("metricProgress").textContent = chk.length + " / " + all.length;
-    document.getElementById("progressFill").style.width = (all.length ? Math.round((chk.length / all.length) * 100) : 0) + "%";
-    const mcu = all.find((i) => i.category === "MCU");
+    document.getElementById("metricProgress").textContent = chk.length + " / " + active.length;
+    document.getElementById("progressFill").style.width = (active.length ? Math.round((chk.length / active.length) * 100) : 0) + "%";
+    const mcu = active.find((i) => i.category === "MCU");
     document.getElementById("metricMcu").textContent = mcu ? mcu.name : "Belum dipilih";
   }
 
@@ -639,11 +649,14 @@
     if (!list.length) { empty.hidden = false; return; }
     empty.hidden = true;
 
-    let sumMin = 0, sumMax = 0, bMin = 0, bMax = 0, reqMin = 0, reqMax = 0, ownedCount = 0;
+    let sumMin = 0, sumMax = 0, bMin = 0, bMax = 0, reqMin = 0, reqMax = 0, ownedCount = 0, skipCount = 0;
     list.forEach((item) => {
       const tot = itemTotals(item);
       const isOwned = item.status === "SUDAH_ADA";
-      if (isOwned) {
+      const isSkipped = item.status === "GA_JADI";
+      if (isSkipped) {
+        skipCount += 1;
+      } else if (isOwned) {
         ownedCount += 1;
       } else {
         sumMin += tot.min; sumMax += tot.max;
@@ -652,10 +665,12 @@
       }
 
       const tr = document.createElement("tr");
-      if (item.checked) tr.classList.add("is-done");
+      if (isSkipped) tr.classList.add("is-skipped");
+      else if (item.checked) tr.classList.add("is-done");
 
       const tdChk = document.createElement("td"); tdChk.className = "chk-cell";
-      const cb = document.createElement("input"); cb.type = "checkbox"; cb.className = "chk"; cb.checked = item.checked;
+      const cb = document.createElement("input"); cb.type = "checkbox"; cb.className = "chk"; cb.checked = !isSkipped && item.checked;
+      cb.disabled = isSkipped;
       cb.setAttribute("aria-label", "Tandai " + item.name);
       cb.addEventListener("change", () => {
         item.checked = cb.checked;
@@ -682,12 +697,13 @@
 
       const tdSt = document.createElement("td");
       const sel = document.createElement("select"); sel.className = "status-pill"; sel.setAttribute("data-status", item.status); sel.setAttribute("aria-label", "Status " + item.name);
-      [["RENCANA","Rencana"],["DIPILIH","Dipilih"],["SUDAH_ADA","Sudah Ada"],["CHECKOUT","Checkout"],["DATANG","Datang"],["TERPASANG","Terpasang"]].forEach(([v, l]) => {
+      [["RENCANA","Rencana"],["DIPILIH","Dipilih"],["SUDAH_ADA","Sudah Ada"],["CHECKOUT","Checkout"],["DATANG","Datang"],["TERPASANG","Terpasang"],["GA_JADI","Ga Jadi"]].forEach(([v, l]) => {
         const o = document.createElement("option"); o.value = v; o.textContent = l; if (item.status === v) o.selected = true; sel.appendChild(o);
       });
       sel.addEventListener("change", () => {
         item.status = sel.value;
-        if (DONE_STATUSES.includes(item.status)) item.checked = true;
+        if (item.status === "GA_JADI") item.checked = false;
+        else if (DONE_STATUSES.includes(item.status)) item.checked = true;
         renderBom(); renderSummary(); saveState();
       });
       tdSt.appendChild(sel); tr.appendChild(tdSt);
@@ -720,7 +736,8 @@
     const tdL = document.createElement("td"); tdL.colSpan = 4;
     const reqPart = reqMin > 0 || reqMax > 0 ? `Wajib: ${formatRange(reqMin, reqMax)} | ` : "";
     const ownedPart = ownedCount > 0 ? ` | Sudah ada: ${ownedCount} item` : "";
-    tdL.innerHTML = `<span class="foot-title">Subtotal ${label} (${list.length} item)</span><span class="foot-breakdown">${reqPart}Tercentang: ${formatRange(bMin, bMax)} | Sisa beli: ${formatRange(Math.max(0, sumMin-bMin), Math.max(0, sumMax-bMax))}${ownedPart}</span>`;
+    const skipPart = skipCount > 0 ? ` | Ga jadi: ${skipCount} item` : "";
+    tdL.innerHTML = `<span class="foot-title">Subtotal ${label} (${list.length - skipCount} aktif)</span><span class="foot-breakdown">${reqPart}Tercentang: ${formatRange(bMin, bMax)} | Sisa beli: ${formatRange(Math.max(0, sumMin-bMin), Math.max(0, sumMax-bMax))}${ownedPart}${skipPart}</span>`;
     const tdG = document.createElement("td"); tdG.className = "num foot-grand"; tdG.colSpan = 3; tdG.textContent = formatRange(sumMin, sumMax);
     ftr.appendChild(tdL); ftr.appendChild(tdG); tfoot.appendChild(ftr);
   }
@@ -855,7 +872,8 @@
       note: document.getElementById("fNote").value.trim(),
       checked: prev ? Boolean(prev.checked) : false
     };
-    if (DONE_STATUSES.includes(payload.status)) payload.checked = true;
+    if (payload.status === "GA_JADI") payload.checked = false;
+    else if (DONE_STATUSES.includes(payload.status)) payload.checked = true;
     if (id) { const idx = state.items.findIndex((x) => x.id === id); if (idx >= 0) state.items[idx] = payload; showToast("Komponen diperbarui."); }
     else { state.items.push(payload); showToast("Bahan ditambahkan."); }
     closeModal(); renderSummary(); renderBom(); saveState();
