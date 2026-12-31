@@ -17,9 +17,12 @@
 #include "matrix_scan.h"
 #include "keymap_9sweep.h"
 #include "usb_hid_9sweep.h"
+#include "hid_consumer.h"
 #include "power_nrf52840.h"
 #include "split_proto.h"
 #include "config_blob.h"
+#include "nvm_ring.h"
+#include "live_proto.h"
 #include "9sweep_core_f32.h"
 
 static KaraBareState g_kara_state;
@@ -29,6 +32,7 @@ static HidKeyboardReport g_last_report;
 static PowerIdleState g_idle_state;
 static SplitRxState g_split_rx;
 static SweepConfigBlob g_config;
+static LiveParser g_live_parser;
 
 int main(void) {
     board_init();
@@ -40,6 +44,7 @@ int main(void) {
     kara_init(&g_kara_state);
     split_rx_init(&g_split_rx);
     config_blob_defaults(&g_config);
+    live_parser_init(&g_live_parser);
     power_idle_init(&g_idle_state, g_config.idle_sleep_ms, board_millis());
 
     uint32_t last_blink_ms = 0U;
@@ -126,6 +131,7 @@ int main(void) {
         }
 
         (void)k_sweep_hid_report_desc;
+        (void)k_sweep_consumer_report_desc;
         board_sleep_wfi();
     }
 }

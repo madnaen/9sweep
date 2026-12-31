@@ -17,11 +17,13 @@ LIBGCC  = $(shell $(CC) $(CFLAGS) -print-libgcc-file-name)
 
 SRCS := src/startup.c src/board_nrf52840.c src/saadc_nrf52840.c \
         src/matrix_scan.c src/keymap_9sweep.c src/usb_hid_9sweep.c \
-        src/power_nrf52840.c src/split_proto.c src/config_blob.c src/main.c
+        src/hid_consumer.c src/power_nrf52840.c src/split_proto.c \
+        src/config_blob.c src/nvm_ring.c src/live_proto.c src/main.c
 
 HOST_TEST_SRCS := tests/test_keymap_engine.c src/saadc_nrf52840.c \
                   src/matrix_scan.c src/keymap_9sweep.c src/usb_hid_9sweep.c \
-                  src/power_nrf52840.c src/split_proto.c src/config_blob.c
+                  src/hid_consumer.c src/power_nrf52840.c src/split_proto.c \
+                  src/config_blob.c src/nvm_ring.c src/live_proto.c
 
 .PHONY: all clean uf2 test
 

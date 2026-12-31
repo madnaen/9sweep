@@ -96,11 +96,8 @@ Pemisahan ini memastikan **logika keyboard (`kara/9sweep.kr`) tidak perlu dituli
   - *Hybrid USB Lock*: ketika `VBUS` terdeteksi, kunci output ke `USB` secara deterministik (bisa dioverride manual via shortcut).
 
 ### F. Flash Storage Non-Volatile (NVM)
-- [ ] Abstraksi flash internal dengan *wear-leveling* sederhana (mis. ring log atau LittleFS mini).
-- [ ] Menyimpan:
-  - *Bond keys* Bluetooth dan indeks profil aktif.
-  - Konfigurasi aktif keymap, timing `tap-hold`/`combo`, dan preferensi mode `9sweep` yang dikirim dari `9sweep GUI`.
-  - Mekanisme *factory reset* (`settings_reset`) bila data korup.
+- [x] Abstraksi flash ring log dengan *wear-leveling* (`src/nvm_ring.{h,c}`: `170` slot `24 B` / page `4 KB`, recovery *torn write*). *(Backend register `NRF_NVMC` dipasang saat flashing hardware.)*
+- [x] Menyimpan konfigurasi aktif keymap, timing `tap-hold`/`combo`, debounce, idle timeout (`src/config_blob.{h,c}` `"9SWP"` + `CRC-16/CCITT`), serta `nvm_ring_factory_reset()`. *(Bond keys BLE mengikuti stack `S140`/`NimBLE` pada `T4`.)*
 
 ### G. Power Management (Target Baterai `110 mAh` Tahan Mingguan)
 - [x] **`System ON` (`WFI`)**: CPU tidur di antara tick via `board_sleep_wfi()`.

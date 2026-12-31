@@ -17,9 +17,12 @@
 #include "../src/matrix_scan.h"
 #include "../src/keymap_9sweep.h"
 #include "../src/usb_hid_9sweep.h"
+#include "../src/hid_consumer.h"
 #include "../src/power_nrf52840.h"
 #include "../src/split_proto.h"
 #include "../src/config_blob.h"
+#include "../src/nvm_ring.h"
+#include "../src/live_proto.h"
 #include "../../../kara/out/9sweep_core_f32.h"
 
 static bool report_has_key(const HidKeyboardReport *r, uint8_t key) {
@@ -317,6 +320,105 @@ static void test_power_split_and_config(void) {
     assert(!config_blob_validate(&cfg));
 }
 
+typedef struct {
+    uint8_t mem[NVM_PAGE_SIZE];
+    uint32_t erase_count;
+} FakeFlash;
+
+static bool fake_read(void *ctx, uint32_t off, uint8_t *dst, uint32_t len) {
+    FakeFlash *ff = (FakeFlash *)ctx;
+    if (off + len > NVM_PAGE_SIZE) return false;
+    for (uint32_t i = 0U; i < len; i++) dst[i] = ff->mem[off + i];
+    return true;
+}
+
+static bool fake_write(void *ctx, uint32_t off, const uint8_t *src, uint32_t len) {
+    FakeFlash *ff = (FakeFlash *)ctx;
+    if (off + len > NVM_PAGE_SIZE) return false;
+    /* Simulate NOR flash rule: bits can only transition 1 -> 0 without erase */
+    for (uint32_t i = 0U; i < len; i++) ff->mem[off + i] &= src[i];
+    return true;
+}
+
+static bool fake_erase(void *ctx) {
+    FakeFlash *ff = (FakeFlash *)ctx;
+    for (uint32_t i = 0U; i < NVM_PAGE_SIZE; i++) ff->mem[i] = 0xFFU;
+    ff->erase_count++;
+    return true;
+}
+
+static void test_nvm_consumer_and_live_proto(void) {
+    /* 1. NOR flash wear-leveling ring log (170 slots/page + wrap + torn write + reset) */
+    FakeFlash ff;
+    ff.erase_count = 0U;
+    for (uint32_t i = 0U; i < NVM_PAGE_SIZE; i++) ff.mem[i] = 0xFFU;
+
+    NvmFlashOps ops = { .ctx = &ff, .read = fake_read, .write = fake_write, .erase_page = fake_erase };
+    NvmRing ring;
+    nvm_ring_init(&ring, &ops);
+    assert(!ring.has_valid && ring.next_slot == 0U);
+
+    SweepConfigBlob cfg, loaded;
+    config_blob_defaults(&cfg);
+    for (uint16_t i = 0U; i < 171U; i++) {
+        cfg.tapping_term_ms = (uint16_t)(150U + (i % 100U));
+        assert(nvm_ring_save(&ring, &cfg));
+    }
+    /* Exactly 1 erase after filling all 170 slots and wrapping on write #171 */
+    assert(ff.erase_count == 1U && ring.next_slot == 1U);
+
+    /* Corrupt slot 1 as a torn power-loss write; reboot must recover slot 0 */
+    ff.mem[NVM_SLOT_SIZE + 6U] ^= 0x33U;
+    nvm_ring_init(&ring, &ops);
+    assert(nvm_ring_load_latest(&ring, &loaded));
+    assert(loaded.tapping_term_ms == (uint16_t)(150U + (170U % 100U)));
+
+    /* Corrupt slot 0 too after saving slot 2 -> reboot picks slot 2 */
+    cfg.tapping_term_ms = 240U;
+    assert(nvm_ring_save(&ring, &cfg));
+    nvm_ring_init(&ring, &ops);
+    assert(nvm_ring_load_latest(&ring, &loaded) && loaded.tapping_term_ms == 240U);
+
+    /* Factory reset wipes page and restores defaults */
+    assert(nvm_ring_factory_reset(&ring));
+    assert(!nvm_ring_load_latest(&ring, &loaded) && loaded.tapping_term_ms == 185U);
+
+    /* 2. Consumer Control HID descriptor */
+    assert(sizeof(k_sweep_consumer_report_desc) == 23U);
+    assert(k_sweep_consumer_report_desc[0] == 0x05U && k_sweep_consumer_report_desc[1] == 0x0CU);
+    assert(k_sweep_consumer_report_desc[22] == 0xC0U);
+
+    /* 3. Live framed USB CDC / Vendor HID parser (garbage prefix + valid + corrupt CRC) */
+    uint8_t blob[SWEEP_CFG_SIZE];
+    assert(config_blob_encode(&cfg, blob));
+    uint8_t frame_bytes[LIVE_MAX_FRAME];
+    uint32_t flen = live_frame_encode(LIVE_CMD_SET_CONFIG, blob, SWEEP_CFG_SIZE, frame_bytes);
+    assert(flen == LIVE_OVERHEAD + SWEEP_CFG_SIZE);
+
+    LiveParser lp;
+    LiveFrame out;
+    live_parser_init(&lp);
+    assert(!live_parser_feed(&lp, 0x00U, &out));
+    assert(!live_parser_feed(&lp, 0x55U, &out));
+    bool got = false;
+    for (uint32_t i = 0U; i < flen; i++) {
+        if (live_parser_feed(&lp, frame_bytes[i], &out)) {
+            got = true;
+        }
+    }
+    assert(got && out.cmd == LIVE_CMD_SET_CONFIG && out.len == SWEEP_CFG_SIZE);
+
+    /* Corrupt CRC must be rejected */
+    frame_bytes[flen - 1U] ^= 0xFFU;
+    got = false;
+    for (uint32_t i = 0U; i < flen; i++) {
+        if (live_parser_feed(&lp, frame_bytes[i], &out)) {
+            got = true;
+        }
+    }
+    assert(!got);
+}
+
 int main(void) {
     test_saadc_lipo_curve();
     test_matrix_debounce();
@@ -324,6 +426,7 @@ int main(void) {
     test_modmorph_taphold_oneshot_boot();
     test_usb_descriptors_and_f32_core();
     test_power_split_and_config();
-    puts("OK: all T3/T5/T6 standalone tests passed (SAADC, debounce, 7-layer keymap, USB HID, RTC1/idle, split CRC-8, config CRC-16, f32 Kara core).");
+    test_nvm_consumer_and_live_proto();
+    puts("OK: all T3/T5/T6 standalone tests passed (SAADC, debounce, 7-layer keymap, USB+Consumer HID, RTC1/idle, split CRC-8, config CRC-16, NVM ring, live proto, f32 Kara core).");
     return 0;
 }
