@@ -259,6 +259,22 @@
     margin: 0 3px;
     flex-shrink: 0;
   }
+  .dock-tag {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+    padding: 0 4px 0 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .opt-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .opt-btn:disabled:hover { background: transparent; color: var(--ink-muted); }
   .opt-btn, .cam-btn {
     border: 0;
     background: transparent;
@@ -540,14 +556,15 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
     [134.01,-112.99,0,"05_Thumb_Outer_x4.stl",1], [154.06,-115.58,-15,"06_Thumb_Main_Chevron_x2.stl",1], [174.66,-118.79,-30,"05_Thumb_Outer_x4.stl",1]
   ];
 
-  // App state
+  // App state (shared across Full Split, Case, and Keycaps!)
   let mode = "split";
-  let splitPresetId = "clean";
-  let splitVisor = "oled"; // "oled" | "wireless" | "trrs"
-  let splitTilt = "L2"; // "L2" | "flat"
-  let casePartKey = CASE_PARTS[0].key;
-  let keycapPresetId = "clean";
-  let keycapPartKey = KEYCAP_SETS.clean[0].key;
+  let keycapPresetId = "clean"; // "clean" | "tactile" | "signature" | "v1"
+  let connMode = "ble";         // "ble" (wireless) | "wired" (TRRS)
+  let useOled = true;           // true (0.91" SSD1306) | false (polos)
+  let casePart = "visor";       // "full" | "top" | "bottom" | "visor" | "footL1" | "footL2"
+  let caseSide = "LEFT";        // "LEFT" | "RIGHT"
+  let splitTilt = "L2";         // "L2" | "flat"
+  let keycapPartIdx = 0;
   let refPartKey = REF_PARTS[0].key;
   let activePaletteId = "studio";
   let activeColor = "#2a2b2e";
@@ -865,15 +882,123 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
     return entry;
   }
 
+  function getVisorMeta(side) {
+    if (connMode === "wired") {
+      return {
+        key: `9sweep_mcu_cover_${side}.stl`,
+        label: "Kabel (TRRS)",
+        title: `Visor Kabel TRRS ${side === "LEFT" ? "Kiri" : "Kanan"}`,
+        sub: "Ada lubang samping TRRS 3.5 mm + 9 timbul + bulan sabit dalam",
+        isCase: true
+      };
+    }
+    if (useOled) {
+      return {
+        key: `9sweep_mcu_cover_oled_${side}.stl`,
+        label: "Bluetooth + OLED",
+        title: `Visor OLED 0.91" ${side === "LEFT" ? "Kiri" : "Kanan"}`,
+        sub: "Tanpa lubang TRRS | Jendela 9.0x25.0 mm | atap +2.2 mm",
+        isCase: true
+      };
+    }
+    return {
+      key: `9sweep_mcu_cover_wireless_${side}.stl`,
+      label: "Bluetooth Polos",
+      title: `Visor Wireless Polos ${side === "LEFT" ? "Kiri" : "Kanan"}`,
+      sub: "Tanpa lubang TRRS | Tanpa OLED | hemat baterai maksimal",
+      isCase: true
+    };
+  }
+
+  function getCasePartMeta() {
+    const sLbl = caseSide === "LEFT" ? "Kiri" : "Kanan";
+    if (casePart === "visor") return getVisorMeta(caseSide);
+    if (casePart === "top") {
+      return { key: `9sweep_top_${caseSide}.stl`, title: `Case Atas ${sLbl}`, sub: "x1 | 16 sudut rounded mulus | plate terintegrasi 2.2 mm", isCase: true };
+    }
+    if (casePart === "bottom") {
+      const m = caseSide === "LEFT" ? "Morse 3 (...--)" : "Morse 6 (-....)";
+      return { key: `9sweep_bottom_${caseSide}.stl`, title: `Case Bawah ${sLbl}`, sub: `x1 | 9sweep + URL + ${m}`, isCase: true };
+    }
+    if (casePart === "footL1") {
+      return { key: "9sweep_foot_L1_short.stl", title: "Kaki Lipat L1 (Pendek)", sub: "x4 | 3.9 deg | 4.6x7.1x2.6 mm", isCase: true };
+    }
+    if (casePart === "footL2") {
+      return { key: "9sweep_foot_L2_tall.stl", title: "Kaki Lipat L2 (Tinggi)", sub: "x4 | 7.8 deg | 10.0x11.7x2.6 mm", isCase: true };
+    }
+    return null; // "full" renders live combination of bottom + top + selected visor
+  }
+
+  function buildCaseChatText() {
+    const vL = getVisorMeta("LEFT").key;
+    const vR = getVisorMeta("RIGHT").key;
+    const modeDesc = connMode === "wired" ? "Kabel TRRS" : (useOled ? "Bluetooth + OLED 0.91\"" : "Bluetooth polos");
+    return `Halo kak, mau cetak case split keyboard 9sweep v2 (${modeDesc}, kiri-kanan sudah terpisah tidak perlu mirror).
+
+File yang dicetak (8 part):
+- 9sweep_bottom_LEFT.stl : 1 pcs
+- 9sweep_bottom_RIGHT.stl : 1 pcs
+- 9sweep_top_LEFT.stl : 1 pcs
+- 9sweep_top_RIGHT.stl : 1 pcs
+- 9sweep_foot_L1_short.stl : 4 pcs
+- 9sweep_foot_L2_tall.stl : 4 pcs
+- ${vL} : 1 pcs
+- ${vR} : 1 pcs
+
+Spesifikasi:
+- Bahan : PETG
+- Warna : [isi warna]
+- Layer height : 0.16 mm
+- Walls : 3-4 walls
+- Infill : 20%
+- Skala : jangan diubah
+
+Boleh minta screenshot estimasi total berat di slicer dan total harganya ya kak? Terima kasih.`;
+  }
+
+  async function loadCaseHalfPreview() {
+    setError("");
+    const vMeta = getVisorMeta(caseSide);
+    const sLbl = caseSide === "LEFT" ? "Kiri" : "Kanan";
+    document.getElementById("downloadStlBtn").href = "/stl/" + encodeURIComponent(vMeta.key);
+    document.getElementById("hudTitle").textContent = `Case Utuh ${sLbl} (${vMeta.label})`;
+    document.getElementById("hudStatus").textContent = "Memuat rakitan case...";
+    try {
+      const [bot, top, mcu] = await Promise.all([
+        getGpuMesh(`9sweep_bottom_${caseSide}.stl`, false),
+        getGpuMesh(`9sweep_top_${caseSide}.stl`, false),
+        getGpuMesh(vMeta.key, false)
+      ]);
+      const cx = caseSide === "LEFT" ? -132.0 : 132.0;
+      const m = matT(cx, 88.0, 0);
+      sceneItems = [
+        { vbo: bot.vbo, count: bot.count, model: m, useCaseColor: true },
+        { vbo: top.vbo, count: top.count, model: m, useCaseColor: true },
+        { vbo: mcu.vbo, count: mcu.count, model: m, useCaseColor: true }
+      ];
+      radius = 74;
+      const tris = bot.parsed.nTri + top.parsed.nTri + mcu.parsed.nTri;
+      document.getElementById("stTris").textContent = tris.toLocaleString("id-ID");
+      document.getElementById("stSize").textContent = "116.5 x 95.2 mm";
+      document.getElementById("stVol").textContent = "~22.5 g / sisi";
+      document.getElementById("stCost").textContent = "~Rp10.800 / sisi";
+      document.getElementById("hudStatus").textContent = vMeta.sub;
+      draw();
+    } catch (e) {
+      setError("Gagal memuat case: " + e.message);
+      document.getElementById("hudStatus").textContent = "Gagal memuat file STL.";
+    }
+  }
+
   async function loadSplitView() {
     setError("");
-    const preset = SPLIT_PRESETS.find((p) => p.id === splitPresetId) || SPLIT_PRESETS[0];
-    const visorSuffix = splitVisor === "trrs" ? "" : `_${splitVisor}`;
-    const visorLabel = splitVisor === "oled" ? "Visor OLED" : (splitVisor === "wireless" ? "Visor Wireless" : "Visor TRRS");
-    const mcuLKey = `9sweep_mcu_cover${visorSuffix}_LEFT.stl`;
-    const mcuRKey = `9sweep_mcu_cover${visorSuffix}_RIGHT.stl`;
+    const preset = SPLIT_PRESETS.find((p) => p.id === keycapPresetId) || SPLIT_PRESETS[0];
+    const vL = getVisorMeta("LEFT");
+    const vR = getVisorMeta("RIGHT");
+    const mcuLKey = vL.key;
+    const mcuRKey = vR.key;
     document.getElementById("downloadStlBtn").href = "/stl/" + encodeURIComponent(preset.v1 ? mcuLKey : preset.accL);
-    document.getElementById("hudTitle").textContent = `Full Split ${preset.label} (${visorLabel})`;
+    document.getElementById("hudTitle").textContent = `Full Split ${preset.label} | ${vL.label}`;
     document.getElementById("hudStatus").textContent = "Memuat rakitan split penuh...";
     try {
       const halfShiftX = -212.0, centerY = 86.0, keyZ = 6.80;
@@ -1008,47 +1133,100 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
     return b;
   }
 
+  function addDockTag(bar, text) {
+    const t = document.createElement("span");
+    t.className = "dock-tag";
+    t.textContent = text;
+    bar.appendChild(t);
+  }
+  function addDockSep(bar) {
+    const s = document.createElement("span");
+    s.className = "dock-sep";
+    bar.appendChild(s);
+  }
+
+  function appendVersionControls(bar, onChange) {
+    addDockTag(bar, "Koneksi");
+    bar.appendChild(makeOptBtn("Bluetooth", connMode === "ble", () => {
+      connMode = "ble"; renderOptionBar(); onChange();
+    }));
+    bar.appendChild(makeOptBtn("Kabel", connMode === "wired", () => {
+      connMode = "wired"; useOled = false; renderOptionBar(); onChange();
+    }));
+    addDockSep(bar);
+    addDockTag(bar, "OLED");
+    const oledBtn = makeOptBtn("Pakai", connMode === "ble" && useOled, () => {
+      useOled = true; renderOptionBar(); onChange();
+    });
+    if (connMode === "wired") {
+      oledBtn.disabled = true;
+      oledBtn.title = "Visor Kabel (TRRS) + OLED belum tersedia.";
+    }
+    bar.appendChild(oledBtn);
+    bar.appendChild(makeOptBtn("Tanpa", !useOled, () => {
+      useOled = false; renderOptionBar(); onChange();
+    }));
+  }
+
   function renderOptionBar() {
     const bar = document.getElementById("optionBar");
     bar.innerHTML = "";
     if (mode === "split") {
+      appendVersionControls(bar, loadSplitView);
+      addDockSep(bar);
+      addDockTag(bar, "Keycap");
       SPLIT_PRESETS.forEach((p) => {
-        bar.appendChild(makeOptBtn(p.label, splitPresetId === p.id, () => {
-          splitPresetId = p.id; renderOptionBar(); loadSplitView();
+        bar.appendChild(makeOptBtn(p.label, keycapPresetId === p.id, () => {
+          keycapPresetId = p.id; renderOptionBar(); loadSplitView();
         }));
       });
-      const sep = document.createElement("span"); sep.className = "dock-sep"; bar.appendChild(sep);
-      bar.appendChild(makeOptBtn("OLED", splitVisor === "oled", () => {
-        splitVisor = "oled"; renderOptionBar(); loadSplitView();
-      }));
-      bar.appendChild(makeOptBtn("Polos", splitVisor === "wireless", () => {
-        splitVisor = "wireless"; renderOptionBar(); loadSplitView();
-      }));
-      bar.appendChild(makeOptBtn("TRRS", splitVisor === "trrs", () => {
-        splitVisor = "trrs"; renderOptionBar(); loadSplitView();
-      }));
     } else if (mode === "case") {
-      CASE_PARTS.forEach((p) => {
-        bar.appendChild(makeOptBtn(p.label, casePartKey === p.key, () => {
-          casePartKey = p.key; renderOptionBar(); loadSinglePart(p);
+      addDockTag(bar, "Bagian");
+      [
+        ["full", "Utuh"],
+        ["top", "Atas"],
+        ["bottom", "Bawah"],
+        ["visor", "Visor"],
+        ["footL1", "Kaki L1"],
+        ["footL2", "Kaki L2"]
+      ].forEach(([id, lbl]) => {
+        bar.appendChild(makeOptBtn(lbl, casePart === id, () => {
+          casePart = id; renderOptionBar(); loadActiveCase();
         }));
       });
+      if (casePart === "full" || casePart === "visor") {
+        addDockSep(bar);
+        appendVersionControls(bar, loadActiveCase);
+      }
+      if (casePart === "full" || casePart === "top" || casePart === "bottom" || casePart === "visor") {
+        addDockSep(bar);
+        addDockTag(bar, "Sisi");
+        bar.appendChild(makeOptBtn("Kiri", caseSide === "LEFT", () => {
+          caseSide = "LEFT"; renderOptionBar(); loadActiveCase();
+        }));
+        bar.appendChild(makeOptBtn("Kanan", caseSide === "RIGHT", () => {
+          caseSide = "RIGHT"; renderOptionBar(); loadActiveCase();
+        }));
+      }
     } else if (mode === "keycaps") {
+      addDockTag(bar, "Gaya");
       [["clean", "Clean"], ["tactile", "Tactile"], ["signature", "Signature"], ["v1", "v1"]].forEach(([id, lbl]) => {
         bar.appendChild(makeOptBtn(lbl, keycapPresetId === id, () => {
           keycapPresetId = id;
-          keycapPartKey = KEYCAP_SETS[id][0].key;
+          keycapPartIdx = 0;
           renderOptionBar();
           loadSinglePart(KEYCAP_SETS[id][0]);
         }));
       });
-      const sep = document.createElement("span"); sep.className = "dock-sep"; bar.appendChild(sep);
-      KEYCAP_SETS[keycapPresetId].forEach((p) => {
-        bar.appendChild(makeOptBtn(p.label, keycapPartKey === p.key, () => {
-          keycapPartKey = p.key; renderOptionBar(); loadSinglePart(p);
+      addDockSep(bar);
+      addDockTag(bar, "Bagian");
+      KEYCAP_SETS[keycapPresetId].forEach((p, idx) => {
+        bar.appendChild(makeOptBtn(p.label, keycapPartIdx === idx, () => {
+          keycapPartIdx = idx; renderOptionBar(); loadSinglePart(p);
         }));
       });
     } else {
+      addDockTag(bar, "Referensi");
       REF_PARTS.forEach((p) => {
         bar.appendChild(makeOptBtn(p.label, refPartKey === p.key, () => {
           refPartKey = p.key; renderOptionBar(); loadSinglePart(p);
@@ -1057,15 +1235,21 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
     }
   }
 
+  function loadActiveCase() {
+    if (casePart === "full") return loadCaseHalfPreview();
+    return loadSinglePart(getCasePartMeta());
+  }
+
   function setMode(nextMode) {
     mode = nextMode;
     document.querySelectorAll(".mode-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
     renderOptionBar();
     if (mode === "split") return loadSplitView();
-    if (mode === "case") return loadSinglePart(CASE_PARTS.find((p) => p.key === casePartKey) || CASE_PARTS[0]);
+    if (mode === "case") return loadActiveCase();
     if (mode === "keycaps") {
       const list = KEYCAP_SETS[keycapPresetId];
-      return loadSinglePart(list.find((p) => p.key === keycapPartKey) || list[0]);
+      const part = list[Math.min(keycapPartIdx, list.length - 1)];
+      return loadSinglePart(part);
     }
     return loadSinglePart(REF_PARTS.find((p) => p.key === refPartKey) || REF_PARTS[0]);
   }
@@ -1087,7 +1271,7 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
   }));
 
   document.getElementById("copyResinBtn").addEventListener("click", () => copyText(CHAT_RESIN, "Chat toko resin 12K disalin."));
-  document.getElementById("copyCaseBtn").addEventListener("click", () => copyText(CHAT_CASE, "Chat toko case PETG disalin."));
+  document.getElementById("copyCaseBtn").addEventListener("click", () => copyText(buildCaseChatText(), "Chat toko case PETG sesuai pilihan disalin."));
 
   async function syncTheme() {
     try { const r = await fetch("/api/plan", { cache: "no-store" }); if (r.ok) { const b = await r.json(); theme = (b.data && b.data.theme==="light") ? "light" : "dark"; } } catch {}
