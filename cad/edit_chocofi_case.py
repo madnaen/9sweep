@@ -487,10 +487,10 @@ def build_top(top_left: cq.Shape, is_right: bool, seal_trrs: bool = False) -> cq
         ang_deg = math.degrees(math.atan2(0.001629, 0.999999))
         trrs_plug = (
             cq.Workplane("XY")
-            .workplane(offset=1.60)
+            .workplane(offset=1.50)
             .center(ax_x + 0.99 - plug_w * 0.5, ax_y + 1.37)
             .rect(plug_w, plug_l)
-            .extrude(2.20)
+            .extrude(2.30)
             .edges(">X and >Z")
             .fillet(0.99)
             .rotate((ax_x, ax_y, 0.0), (ax_x, ax_y, 1.0), ang_deg)
