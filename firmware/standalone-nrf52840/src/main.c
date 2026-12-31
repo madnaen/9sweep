@@ -17,20 +17,30 @@
 #include "matrix_scan.h"
 #include "keymap_9sweep.h"
 #include "usb_hid_9sweep.h"
+#include "power_nrf52840.h"
+#include "split_proto.h"
+#include "config_blob.h"
 #include "9sweep_core_f32.h"
 
 static KaraBareState g_kara_state;
 static MatrixDebouncer g_debouncer;
 static SweepKeymapState g_keymap;
 static HidKeyboardReport g_last_report;
+static PowerIdleState g_idle_state;
+static SplitRxState g_split_rx;
+static SweepConfigBlob g_config;
 
 int main(void) {
     board_init();
+    power_rtc1_init();
     saadc_init();
     matrix_hw_init(false); /* Left half default (central USB-C) */
     matrix_debouncer_init(&g_debouncer);
     keymap_init(&g_keymap);
     kara_init(&g_kara_state);
+    split_rx_init(&g_split_rx);
+    config_blob_defaults(&g_config);
+    power_idle_init(&g_idle_state, g_config.idle_sleep_ms, board_millis());
 
     uint32_t last_blink_ms = 0U;
     uint32_t last_batt_ms = 0U;
@@ -46,6 +56,7 @@ int main(void) {
         uint32_t raw_mask = matrix_hw_scan_raw(false);
         uint32_t changed = matrix_debouncer_update(&g_debouncer, raw_mask, now_ms);
         if (changed != 0U) {
+            power_idle_activity(&g_idle_state, now_ms);
             for (uint8_t pos = 0U; pos < MATRIX_HALF_KEYS; pos++) {
                 uint32_t bit = (1UL << pos);
                 if ((changed & bit) != 0U) {
@@ -53,6 +64,16 @@ int main(void) {
                     keymap_event(&g_keymap, pos, pressed, now_ms);
                 }
             }
+        }
+
+        /* Release all keys if peer wireless link stalls > 5 s */
+        if (split_rx_check_stall(&g_split_rx, now_ms)) {
+            keymap_release_all(&g_keymap);
+        }
+
+        /* Enter System OFF deep sleep after idle timeout when unplugged */
+        if (power_idle_should_sleep(&g_idle_state, now_ms, board_vbus_detected())) {
+            power_enter_system_off(false);
         }
 
         /* 2. Tick keymap engine & produce 6KRO USB HID report */

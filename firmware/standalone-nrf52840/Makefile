@@ -16,10 +16,12 @@ LDFLAGS := -T linker/nrf52840_s140.ld -nostdlib -nostartfiles -Wl,--gc-sections
 LIBGCC  = $(shell $(CC) $(CFLAGS) -print-libgcc-file-name)
 
 SRCS := src/startup.c src/board_nrf52840.c src/saadc_nrf52840.c \
-        src/matrix_scan.c src/keymap_9sweep.c src/usb_hid_9sweep.c src/main.c
+        src/matrix_scan.c src/keymap_9sweep.c src/usb_hid_9sweep.c \
+        src/power_nrf52840.c src/split_proto.c src/config_blob.c src/main.c
 
 HOST_TEST_SRCS := tests/test_keymap_engine.c src/saadc_nrf52840.c \
-                  src/matrix_scan.c src/keymap_9sweep.c src/usb_hid_9sweep.c
+                  src/matrix_scan.c src/keymap_9sweep.c src/usb_hid_9sweep.c \
+                  src/power_nrf52840.c src/split_proto.c src/config_blob.c
 
 .PHONY: all clean uf2 test
 

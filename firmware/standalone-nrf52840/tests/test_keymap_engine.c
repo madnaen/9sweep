@@ -17,6 +17,9 @@
 #include "../src/matrix_scan.h"
 #include "../src/keymap_9sweep.h"
 #include "../src/usb_hid_9sweep.h"
+#include "../src/power_nrf52840.h"
+#include "../src/split_proto.h"
+#include "../src/config_blob.h"
 #include "../../../kara/out/9sweep_core_f32.h"
 
 static bool report_has_key(const HidKeyboardReport *r, uint8_t key) {
@@ -248,12 +251,79 @@ static void test_usb_descriptors_and_f32_core(void) {
     assert(!st.hid_release_all);
 }
 
+static void test_power_split_and_config(void) {
+    /* 1. Power idle state machine + USB lock + uint32_t rollover */
+    PowerIdleState ps;
+    power_idle_init(&ps, 900000U, 1000U);
+    assert(!power_idle_should_sleep(&ps, 900999U, false));
+    assert(power_idle_should_sleep(&ps, 901000U, false));
+    assert(!power_idle_should_sleep(&ps, 901000U, true)); /* USB connected stays awake */
+    power_idle_activity(&ps, UINT32_MAX - 1000U);
+    assert(!power_idle_should_sleep(&ps, 898998U, false));
+    assert(power_idle_should_sleep(&ps, 899000U, false));
+
+    /* 2. Split sync 8-byte packet CRC-8, dedup seq, stall anti-stuck, Dynamic Central Swap */
+    SplitPacket tx = {
+        .seq = 7U,
+        .flags = SPLIT_FLAG_KEY_STATE | SPLIT_FLAG_VBUS_PRESENT,
+        .batt_pct = 84U,
+        .half_key_mask = 0x2A5A5UL,
+    };
+    uint8_t wire[SPLIT_PACKET_SIZE];
+    split_encode(&tx, wire);
+
+    SplitRxState rx;
+    split_rx_init(&rx);
+    assert(split_rx_ingest(&rx, wire, 1000U));
+    assert(rx.link_alive && rx.peer_batt_pct == 84U && rx.peer_vbus);
+    assert(rx.peer_key_mask == 0x2A5A5UL);
+
+    /* Duplicate seq dropped */
+    assert(!split_rx_ingest(&rx, wire, 1200U));
+
+    /* Corrupted byte fails CRC-8 */
+    uint8_t bad[SPLIT_PACKET_SIZE];
+    for (uint32_t i = 0U; i < SPLIT_PACKET_SIZE; i++) {
+        bad[i] = wire[i];
+    }
+    bad[4] ^= 0x01U;
+    assert(!split_rx_ingest(&rx, bad, 1300U));
+
+    /* Stall > 5000 ms clears stuck peer keys */
+    assert(!split_rx_check_stall(&rx, 6000U));
+    assert(split_rx_check_stall(&rx, 6001U));
+    assert(!rx.link_alive && rx.peer_key_mask == 0U);
+
+    /* Dynamic Central Swap truth table */
+    assert(split_decide_role(true, false, false) == SPLIT_ROLE_CENTRAL);
+    assert(split_decide_role(false, true, true) == SPLIT_ROLE_PERIPHERAL);
+    assert(split_decide_role(false, false, true) == SPLIT_ROLE_CENTRAL);
+    assert(split_decide_role(true, true, false) == SPLIT_ROLE_PERIPHERAL);
+
+    /* 3. Config blob encode/decode + corruption & bounds checks */
+    SweepConfigBlob cfg, out_cfg;
+    config_blob_defaults(&cfg);
+    cfg.default_layer = 1U;
+    cfg.tapping_term_ms = 200U;
+    uint8_t blob[SWEEP_CFG_SIZE];
+    assert(config_blob_encode(&cfg, blob));
+    assert(config_blob_decode(blob, &out_cfg));
+    assert(out_cfg.default_layer == 1U && out_cfg.tapping_term_ms == 200U);
+    assert(out_cfg.idle_sleep_ms == 900000U);
+
+    blob[7] ^= 0xFFU; /* corrupt CRC */
+    assert(!config_blob_decode(blob, &out_cfg));
+    cfg.tapping_term_ms = 50U; /* out of bounds */
+    assert(!config_blob_validate(&cfg));
+}
+
 int main(void) {
     test_saadc_lipo_curve();
     test_matrix_debounce();
     test_combos_and_layer_guards();
     test_modmorph_taphold_oneshot_boot();
     test_usb_descriptors_and_f32_core();
-    puts("OK: all T3 standalone tests passed (SAADC, debounce, 7-layer keymap, 5 combos, USB HID, f32 Kara core).");
+    test_power_split_and_config();
+    puts("OK: all T3/T5/T6 standalone tests passed (SAADC, debounce, 7-layer keymap, USB HID, RTC1/idle, split CRC-8, config CRC-16, f32 Kara core).");
     return 0;
 }
