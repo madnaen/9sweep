@@ -1,0 +1,150 @@
+# Spesifikasi Firmware Mandiri Kara / Wang (Target `nRF52840`)
+
+**Project Name:** 9sweep  
+**Status:** Future Optional Track (Deferred; Default Produksi = ZMK)  
+**Updated Date:** 2026-12-31  
+**Target MCU:** `nRF52840 Pro Micro SuperMini` (ARM Cortex-M4F, bootloader Adafruit/nice!nano UF2)  
+**Battery:** `PowerPro 401230` (3.7 V, 110 mAh LiPo)  
+**Related Docs:** [03-system-architecture.md](file:///Users/mac/Developer/OpenSource/naen-sweep/docs/03-system-architecture.md), [08-wangui-configurator-roadmap.md](file:///Users/mac/Developer/OpenSource/naen-sweep/docs/08-wangui-configurator-roadmap.md), [10-9sweep-keymap-spec.md](file:///Users/mac/Developer/OpenSource/naen-sweep/docs/10-9sweep-keymap-spec.md)
+
+---
+
+## 1. Tujuan & Posisi Dokumen
+
+Dokumen ini menjadi checklist teknis lengkap jika suatu saat **Kara** dan **Wang Lang** ingin diperluas agar `9sweep` bisa berjalan **100% independen dari ZMK / QMK** (mulai dari firmware di `nRF52840`, protokol wireless kiri <-> kanan, sampai aplikasi desktop `9sweep GUI`).
+
+> **Catatan realistis:** Selama daftar wajib di Bagian 3 belum tersedia, **ZMK** (`firmware/zmk-config/`) tetap menjadi firmware produksi utama agar keyboard tetap stabil, hemat baterai, dan langsung bisa dipakai harian.
+
+---
+
+## 2. Pembagian Peran (Arsitektur Lapisan)
+
+```text
++-------------------------------------------------------------------+
+|  Lapisan 4: Companion App (Wang + WanGUI -> "9sweep GUI")         |
+|  - Live keymap editor, switcher filosofi, heatmap, auto-tuner     |
+|  - Hyper Key OS actions (app launcher, screenshot, clipboard)     |
+|  - 1-klik USB UF2 updater + backup/restore konfigurasi            |
++-------------------------------------------------------------------+
+                                 |
+                     USB CDC / Vendor HID (live)
+                                 v
++-------------------------------------------------------------------+
+|  Lapisan 3: Logic Core (Kara -> kara/9sweep.kr)                   |
+|  - Matrix state (4x5 per sisi), debounce (5 ms)                   |
+|  - 7-layer stack (9sweep Vibe v1.0: BASE/CLMK/NAV/NUM/SYM/FN/GAME)|
+|  - Mod-morph (:/;), Caps Word, 5 combo, tap-hold, Hyper Key       |
+|  - Diuji tanpa hardware via karac check / sim / graph / emit-twin |
++-------------------------------------------------------------------+
+                                 |
+                    C99 no-stdlib / FFI / runtime
+                                 v
++-------------------------------------------------------------------+
+|  Lapisan 2: Wireless, USB & Power Runtime (Target Baru Kara/Wang) |
+|  - USB Device: HID Keyboard (6KRO/NKRO) + CDC / Vendor HID        |
+|  - BLE 5.0 HOGP + Battery Service (via SoftDevice S140 / NimBLE)  |
+|  - Split Sync Kiri <-> Kanan (BLE atau ESB 2.4 GHz + anti-stuck)  |
+|  - NVM Flash storage (bond keys + live keymap + timing)           |
+|  - Power management (WFI + System OFF via GPIO SENSE)             |
++-------------------------------------------------------------------+
+                                 |
+                                 v
++-------------------------------------------------------------------+
+|  Lapisan 1: Hardware & Bootloader (nRF52840 SuperMini)            |
+|  - GPIO, RTC 32.768 kHz, SAADC (baterai), VBUS detect, UF2 DFU    |
++-------------------------------------------------------------------+
+```
+
+Pemisahan ini memastikan **logika keyboard (`kara/9sweep.kr`) tidak perlu ditulis ulang** baik ketika masih menumpang ZMK/C module maupun saat nanti beralih ke runtime penuh Kara/Wang.
+
+---
+
+## 3. Checklist Kebutuhan Wajib Agar Bisa Berdiri Sendiri
+
+### A. Toolchain Kompilasi & Packaging `.uf2`
+- [ ] Target kompilasi **`ARM Cortex-M4F` (`thumbv7em-none-eabihf`)** (bisa lewat backend native atau `emit-c` C99 *bare-metal* tanpa `libc`/`malloc` + `arm-none-eabi-gcc`).
+- [ ] Linker script (`.ld`) dan startup code (`Reset_Handler`, vector table) yang cocok dengan bootloader `nice!nano` / Adafruit `nRF52840` (umumnya app flash mulai di **`0x26000`** bila memakai SoftDevice `S140`).
+- [ ] Konverter output **`.hex/.bin` -> `.uf2`** agar flashing tetap *drag-and-drop* ke drive `NICENANO`.
+- [ ] Helper **reboot ke bootloader DFU**: tulis magic value **`0x57`** ke register **`GPREGRET`** lalu *system reset* (dibutuhkan untuk tombol reset lunak & updater 1-klik di `9sweep GUI`).
+
+### B. Driver Hardware `nRF52840`
+- [ ] **`GPIO`**: scan matriks baris/kolom `4x5`, konfigurasi pull-up/pull-down, dan **`GPIO SENSE`** untuk membangunkan MCU dari tidur.
+- [ ] **`RTC` (32.768 kHz)**: timer berdaya sangat rendah (tick `1 ms`) untuk debounce, `tap-hold`, `combo`, dan *idle timeout*.
+- [ ] **`SAADC`**: pembacaan tegangan baterai LiPo `PowerPro 401230` (kurva discharge -> `%` baterai).
+- [ ] **`VBUS` detect**: mendeteksi kabel USB-C tercolok agar firmware dapat otomatis mengunci/berpindah ke output `USB` dan melaporkan status pengisian daya.
+
+### C. USB Device Stack (Mode Kabel & Live Config)
+- [ ] Driver peripheral **`USBD`** `nRF52840` (atau wrapper tipis **TinyUSB**).
+- [ ] **USB HID Keyboard** (`6KRO` minimal; `NKRO` opsional) kompatibel macOS, Linux, dan Windows.
+- [ ] **USB CDC / Vendor HID** (jalur dua arah ke `9sweep GUI` untuk *live keymap*, streaming heatmap, dan *auto-tuner* tanpa re-flash).
+- [ ] Dukungan **Consumer Control** (volume, media, brightness) dan **System Control** bila diperlukan.
+
+### D. Bluetooth LE (BLE) Stack
+> **Rekomendasi tegas:** jangan menulis stack BLE (`L2CAP`, `ATT`, `GATT`, `SMP`) dari nol. Buat FFI/binding ke **Nordic SoftDevice `S140`** atau **NimBLE**.
+
+- [ ] Advertising, Pairing, Bonding, dan enkripsi (**Just Works / LESC**).
+- [ ] **HID-over-GATT Profile (HOGP)** agar langsung terbaca sebagai keyboard Bluetooth standar di macOS/iOS/Android/Windows/Linux.
+- [ ] **Battery Service (BAS)** agar persentase baterai tampil di OS.
+- [ ] **Multi-profile slots** (minimal `3-5` slot bonding di flash) beserta perintah `BT_SEL`, `BT_NEXT/PREV`, dan `BT_CLR`.
+
+### E. Protokol Wireless Split Kiri <-> Kanan
+- [ ] Transport berlatensi rendah antar dua sisi via **BLE** atau **Nordic ESB (`2.4 GHz`)**.
+- [ ] CRC/enkripsi + sequence number agar paket tombol tidak duplikat atau hilang.
+- [ ] **Anti-*stuck-key***: mekanisme *keepalive* + *timeout* yang otomatis mengirim `release-all` jika koneksi antar sisi terputus mendadak.
+- [ ] **Peluang fitur unggul (tidak ada di ZMK standar):**
+  - *Dynamic Central Swap*: sisi kiri atau kanan yang lebih dulu terhubung / dicolok USB-C otomatis menjadi *Central* tanpa re-flash firmware.
+  - *Hybrid USB Lock*: ketika `VBUS` terdeteksi, kunci output ke `USB` secara deterministik (bisa dioverride manual via shortcut).
+
+### F. Flash Storage Non-Volatile (NVM)
+- [ ] Abstraksi flash internal dengan *wear-leveling* sederhana (mis. ring log atau LittleFS mini).
+- [ ] Menyimpan:
+  - *Bond keys* Bluetooth dan indeks profil aktif.
+  - Konfigurasi aktif keymap, timing `tap-hold`/`combo`, dan preferensi mode `9sweep` yang dikirim dari `9sweep GUI`.
+  - Mekanisme *factory reset* (`settings_reset`) bila data korup.
+
+### G. Power Management (Target Baterai `110 mAh` Tahan Mingguan)
+- [ ] **`System ON` (`WFI`)**: CPU tidur di antara tick `RTC` saat keyboard aktif digunakan.
+- [ ] **`System OFF` (deep sleep)**: otomatis aktif setelah idle lama (mis. `15-30` menit), hanya bangun lewat *interrupt* `GPIO SENSE` dari tombol.
+- [ ] Kebijakan *advertising timeout* agar keyboard tidak terus memancarkan sinyal saat perangkat induk mati.
+
+*(Tanpa manajemen daya yang benar, `nRF52840` bisa menguras `PowerPro 401230` `110 mAh` dalam `8-12` jam alih-alih mingguan.)*
+
+### H. Integrasi Logic Core (`kara/9sweep.kr`)
+- [ ] Format keluaran `karac emit-c` mendukung mode **no-stdlib / static memory** (tidak memakai `malloc`, `printf`, atau header OS desktop).
+- [ ] API event sederhana dan deterministik, misalnya:
+  - `sweep_init(config)`
+  - `sweep_tick(now_ms, pressed_mask, &hid_report_out)`
+  - `sweep_load_config(bytes, len)`
+- [ ] Tetap menjaga paritas pengujian antara `karac sim` (desktop), `emit-twin` (browser), dan firmware asli (MCU).
+
+---
+
+## 4. Urutan Eksekusi Bertahap (Agar Risiko Kecil)
+
+| Tahap | Target | Hasil Terukur |
+| :--- | :--- | :--- |
+| **T0 (Saat ini)** | `firmware/zmk-config/` + GitHub Actions | File `.uf2` otomatis; keyboard langsung dipakai harian. |
+| **T1** | `kara/9sweep.kr` (Logic Core murni) | `karac check --strict`, `sim`, `graph`, `emit-twin`, dan `emit-c` lulus. |
+| **T2** | Eksperimen ZMK + `emit-c` (C module) | Logika layer/combo/mod-morph `9sweep` berasal dari Kara, radio tetap Zephyr/ZMK. |
+| **T3** | Target `nRF52840` wired saja (`USB HID` + `TinyUSB` + `UF2`) | `9sweep` jalan lewat kabel USB-C murni di Kara/Wang tanpa ZMK. |
+| **T4** | Tambah `SoftDevice S140` / `NimBLE` (`BLE HOGP` + `BAS` + `NVM`) | Satu sisi sudah bisa Bluetooth mandiri ke MacBook. |
+| **T5** | Tambah Split Sync (`BLE` / `ESB`) + `System OFF` sleep | Dua sisi wireless penuh, bebas ZMK, opsi *Dynamic Central Swap*. |
+| **T6** | Integrasi live ke `9sweep GUI` (Wang + WanGUI) | Edit keymap, heatmap, *auto-tuner*, dan 1-klik update `.uf2`. |
+
+---
+
+## 5. Kriteria Siap Produksi (Go / No-Go Sebelum Meninggalkan ZMK)
+
+Firmware mandiri Kara/Wang baru layak menggantikan ZMK sebagai *daily driver* bila semua syarat berikut tercapai:
+
+1. **Stabil mengetik 7 hari penuh** tanpa *dropped key*, *stuck key*, atau *random disconnect*.
+2. **Reconnect macOS < 2 detik** setelah wake dari *sleep* / *System OFF*.
+3. **Konsumsi daya realistis**: `PowerPro 401230` (`110 mAh`) bertahan minimal **>= 5 hari** pada sisi *Central* dan **>= 14 hari** pada sisi *Peripheral* (pemakaian harian normal).
+4. **Update & recovery aman**: double-tap reset selalu masuk mode `NICENANO` UF2, dan ada fallback `settings_reset.uf2` jika konfigurasi/bonding bermasalah.
+5. **Tidak ada short / konflik TRRS**: varian visor wireless (`9sweep_mcu_cover_wireless_*.stl`) tetap menjadi standar fisik karena jalur kiri <-> kanan selalu nirkabel.
+
+---
+
+## 6. Catatan Pemeliharaan
+
+Perbarui dokumen ini setiap kali ada rilis baru **Kara (`karac`)** atau **Wang / WanGUI** yang menambahkan salah satu item di Bagian 3 (khususnya: *bare-metal C export*, target `thumbv7em-none-eabihf`, FFI `TinyUSB` / `SoftDevice S140` / `NimBLE`, atau serial/HID host library di Wang).
