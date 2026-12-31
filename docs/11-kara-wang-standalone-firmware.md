@@ -68,10 +68,10 @@ Pemisahan ini memastikan **logika keyboard (`kara/9sweep.kr`) tidak perlu dituli
 - [x] Helper **reboot ke bootloader DFU** (`board_reboot_to_uf2()`): tulis magic value **`0x57`** ke **`NRF_POWER->GPREGRET` (`0x4000051C`)** lalu `SCB->AIRCR` *system reset*.
 
 ### B. Driver Hardware `nRF52840`
-- [ ] **`GPIO`**: scan matriks baris/kolom `4x5`, konfigurasi pull-up/pull-down, dan **`GPIO SENSE`** untuk membangunkan MCU dari tidur.
-- [ ] **`RTC` (32.768 kHz)**: timer berdaya sangat rendah (tick `1 ms`) untuk debounce, `tap-hold`, `combo`, dan *idle timeout*.
-- [ ] **`SAADC`**: pembacaan tegangan baterai LiPo `PowerPro 401230` (kurva discharge -> `%` baterai).
-- [ ] **`VBUS` detect**: mendeteksi kabel USB-C tercolok agar firmware dapat otomatis mengunci/berpindah ke output `USB` dan melaporkan status pengisian daya.
+- [x] **`GPIO`**: scan matriks baris/kolom `4x5` + debounce `5 ms` (*rollover-safe*) di `firmware/standalone-nrf52840/src/matrix_scan.{h,c}`. *(Konfigurasi `GPIO SENSE` wake-up masih menunggu tahap deep-sleep `T5`.)*
+- [ ] **`RTC` (32.768 kHz)**: timer berdaya sangat rendah (tick `1 ms`) untuk menggantikan `SysTick` `64 MHz` saat tidur hemat daya.
+- [x] **`SAADC`**: pembacaan tegangan baterai LiPo `PowerPro 401230` via `VDDHDIV5` + kurva discharge `3000..4200 mV -> 0..100%` di `src/saadc_nrf52840.{h,c}`.
+- [x] **`VBUS` detect**: membaca `NRF_POWER->USBREGSTATUS` (`board_vbus_detected()`) di `src/board_nrf52840.c`.
 
 ### C. USB Device Stack (Mode Kabel & Live Config)
 - [ ] Driver peripheral **`USBD`** `nRF52840` (atau wrapper tipis **TinyUSB**).
@@ -127,7 +127,7 @@ Pemisahan ini memastikan **logika keyboard (`kara/9sweep.kr`) tidak perlu dituli
 | **T0** | `firmware/zmk-config/` + GitHub Actions | File `.uf2` otomatis; keyboard langsung dipakai harian. | **Selesai (CI Hijau)** |
 | **T1** | `kara/9sweep.kr` (Logic Core murni) | `karac check --strict`, `sim`, `graph`, `emit-twin`, dan `emit-c` lulus. | **Selesai** |
 | **T2** | Eksperimen ZMK + `emit-c --bare-metal` (`firmware/zmk-kara-module/`) | `9sweep_core.h` lulus `cc -ffreestanding -Werror` & `test_9sweep_core.c` (7/7), **6/6 rule** wired ke event/work queue ZMK (`+384 B` flash, `+168 B` RAM). | **Selesai (CI Hijau)** |
-| **T3** | Target `nRF52840` standalone tanpa ZMK (`firmware/standalone-nrf52840/`) | **Stage-A:** boot `0x26000`, `SysTick`, FPU, `WFI`, `GPREGRET=0x57`, `9sweep_core.h`, `.uf2` (`0xADA52840`) di Actions. **Stage-B:** matriks `4x5` + `SAADC` + `TinyUSB`. | **Stage-A Aktif** |
+| **T3** | Target `nRF52840` standalone tanpa ZMK (`firmware/standalone-nrf52840/`) | **Stage-A:** boot `0x26000`, `SysTick`, `WFI`, `GPREGRET=0x57`, UF2 `0xADA52840`. **Stage-B:** `SAADC` LiPo, matriks `4x5` + debounce `5 ms`, engine 7-layer lengkap (5 combo, mod-morph, tap-hold, Caps Word, 6KRO), deskriptor USB HID, core `float32` FPU. **Stage-C:** `TinyUSB` / `NRF_USBD`. | **Stage-B Aktif** |
 | **T4** | Tambah `SoftDevice S140` / `NimBLE` (`BLE HOGP` + `BAS` + `NVM`) | Satu sisi sudah bisa Bluetooth mandiri ke MacBook. | Rencana |
 | **T5** | Tambah Split Sync (`BLE` / `ESB`) + `System OFF` sleep | Dua sisi wireless penuh, bebas ZMK, opsi *Dynamic Central Swap*. | Rencana |
 | **T6** | Integrasi live ke `9sweep GUI` (Wang + WanGUI) | Edit keymap, heatmap, *auto-tuner*, dan 1-klik update `.uf2`. | Rencana |

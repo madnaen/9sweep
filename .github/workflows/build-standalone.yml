@@ -5,22 +5,25 @@ on:
     branches: [main]
     paths:
       - "firmware/standalone-nrf52840/**"
-      - "kara/out/9sweep_core.h"
+      - "kara/out/9sweep_core*.h"
       - ".github/workflows/build-standalone.yml"
   pull_request:
     paths:
       - "firmware/standalone-nrf52840/**"
-      - "kara/out/9sweep_core.h"
+      - "kara/out/9sweep_core*.h"
       - ".github/workflows/build-standalone.yml"
   workflow_dispatch:
 
 jobs:
   build-t3:
-    name: Build ARM Cortex-M4F Bare-Metal (.uf2)
+    name: Test & Build ARM Cortex-M4F Bare-Metal (.uf2)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Run host C99 unit tests (SAADC, debounce, 7-layer keymap, USB HID, Kara f32)
+        run: make -C firmware/standalone-nrf52840 HOST_CC=cc test
 
       - name: Install arm-none-eabi toolchain
         run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi

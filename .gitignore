@@ -9,3 +9,4 @@ node_modules/
 .venv-cad/
 kara/generated/
 orders/local/
+firmware/standalone-nrf52840/build/

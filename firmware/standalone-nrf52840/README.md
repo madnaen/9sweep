@@ -1,24 +1,28 @@
 # 9sweep `T3` Standalone Bare-Metal `nRF52840` Firmware (No ZMK)
 
-Tahap awal (**T3 Stage-A**) menuju firmware mandiri **Kara (`9sweep_core.h`)** di `nRF52840 Pro Micro SuperMini` / `nice!nano v2` tanpa Zephyr, tanpa ZMK, tanpa `libc`, dan tanpa alokasi heap.
+Firmware mandiri **Kara (`9sweep_core_f32.h`)** di `nRF52840 Pro Micro SuperMini` / `nice!nano v2` tanpa Zephyr, tanpa ZMK, tanpa `libc`, dan tanpa alokasi heap.
 
-## Isi & Arsitektur
+## Isi & Arsitektur (`T3 Stage-B`)
 - `linker/nrf52840_s140.ld`: peta memori aman untuk bootloader UF2 Adafruit / `nice!nano` (`FLASH 0x00026000`, `792 KB`; `RAM 0x20006000`, `232 KB`).
 - `src/startup.c`: vector table ARM Cortex-M4F, `Reset_Handler`, copy `.data`, zero `.bss`, dan aktivasi FPU (`CPACR`).
 - `src/board_nrf52840.{h,c}`: register `nRF52840` langsung (`SysTick` `1 ms`, LED `P0.15`, deteksi `VBUS`, tidur `WFI`, dan helper reboot UF2 via `NRF_POWER->GPREGRET = 0x57`).
-- `src/main.c`: menjalankan `kara_init()` dan `kara_step()` langsung dari [9sweep_core.h](../../kara/out/9sweep_core.h).
+- `src/saadc_nrf52840.{h,c}`: driver `SAADC` `VDDHDIV5` (`12-bit`, `GAIN=1/2`, `TACQ=40us`) + kurva discharge LiPo `PowerPro 401230` (`3000..4200 mV -> 0..100%`).
+- `src/matrix_scan.{h,c}`: scanner `4x5` `col2row` GPIO + debouncer per tombol `5 ms` (*rollover-safe*).
+- `src/keymap_9sweep.{h,c}`: engine **7-layer `9sweep Vibe v1.0`** (`BASE`, `CLMK`, `NAV`, `NUM`, `SYM`, `FN`, `GAME`), 5 combo khusus `BASE`, `colon_semi` mod-morph dengan supresi Shift, balanced tap-hold `185 ms`, quick-tap `175 ms`, One-Shot Shift `1000 ms`, Caps Word, `GAME` passthrough, `FN+Y` soft UF2 reboot, dan guard `6KRO`.
+- `src/usb_hid_9sweep.{h,c}`: deskriptor standar USB 2.0 HID Boot/6KRO Keyboard (`63 B` report descriptor, device `18 B`, config `34 B`).
+- `src/main.c`: menyatukan seluruh driver + core **`9sweep_core_f32.h`** (`float32` hardware FPU, zero double promotion).
+- `tests/test_keymap_engine.c`: suite unit test host C99 (`-std=c99 -O2 -Wall -Wextra -Wdouble-promotion -Werror`).
 - `scripts/bin2uf2.py`: konverter zero-dependency `.bin -> .uf2` (`family ID 0xADA52840`).
 
-## Build
-Dengan `arm-none-eabi-gcc` terpasang (otomatis dijalankan di GitHub Actions [build-standalone.yml](../../.github/workflows/build-standalone.yml)):
-
+## Test & Build
 ```bash
 cd firmware/standalone-nrf52840
-make
+make test   # unit test host C99
+make        # build ARM Cortex-M4F .elf/.hex/.bin/.uf2 (butuh arm-none-eabi-gcc)
 ```
 
-Output: `build/9sweep_t3.elf`, `build/9sweep_t3.hex`, `build/9sweep_t3.bin`, dan `build/9sweep_t3_standalone.uf2`.
+Otomatis dijalankan di GitHub Actions [build-standalone.yml](../../.github/workflows/build-standalone.yml).
 
-## Batas Tahap Saat Ini (`Stage-A`)
-- **Sudah jalan:** boot `0x26000`, `SysTick`, FPU, deteksi `VBUS`, `WFI`, heartbeat LED, soft-DFU `0x57`, dan eksekusi `9sweep_core.h` murni tanpa ZMK.
-- **Belum (`T3 Stage-B`):** scan matriks `4x5`, `SAADC` baterai, serta stack `TinyUSB` (USB HID keyboard + CDC live config). Untuk pemakaian harian tetap gunakan `firmware/zmk-config/`.
+## Batas Tahap Saat Ini (`Stage-B`)
+- **Sudah selesai & teruji:** boot `0x26000`, `SysTick`, FPU `float32`, `WFI`, `SAADC` LiPo, matriks `4x5` + debounce `5 ms`, engine 7-layer lengkap + 5 combo + mod-morph + tap-hold, deskriptor USB HID 6KRO, soft-DFU `0x57`, dan `9sweep_core_f32.h`.
+- **Belum (`T3 Stage-C`):** mengikat `usb_hid_9sweep.{h,c}` ke `TinyUSB` (`OPT_MCU_NRF5X`) atau driver `NRF_USBD` agar paket 6KRO benar-benar terkirim lewat kabel USB-C, lalu verifikasi pin matriks pada PCB fisik. Untuk pemakaian harian tetap gunakan `firmware/zmk-config/`.
