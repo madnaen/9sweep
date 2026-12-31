@@ -197,7 +197,7 @@
     <a class="ql-card" href="/cad">
       <div>
         <strong>CAD STL Viewer (WebGL Asli)</strong>
-        <span>Cek case 9sweep v2 (kaki lipat 2 level + cover MCU), keycaps 9sweep-lame v1, dan pembanding asli.</span>
+        <span>Cek case 9sweep v2 (kaki lipat 2 level + visor MCU), keycaps 9sweep-v2 (3 preset), dan pembanding asli.</span>
       </div>
       <span class="ql-tag">/cad</span>
     </a>
@@ -218,6 +218,7 @@
         <button type="button" class="seg-btn" role="tab" data-filter="UNCHECKED" aria-selected="false">Belum Dibeli</button>
         <button type="button" class="seg-btn" role="tab" data-filter="CHECKED" aria-selected="false">Sudah Dibeli</button>
         <button type="button" class="seg-btn" role="tab" data-filter="WAJIB" aria-selected="false">Wajib Saja</button>
+        <button type="button" class="seg-btn" role="tab" data-filter="OPSIONAL" aria-selected="false">Opsional</button>
       </div>
       <div class="search-wrap">
         <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -259,15 +260,18 @@
       <ol class="step-list" id="buildStepsList"></ol>
       <div class="asset-box">
         <h3>Aset Hardware di Repo</h3>
-        <div class="asset-row"><code>hardware-refs/chocofi/gerber.zip</code><span>540 KB</span></div>
-        <div class="asset-row"><code>hardware-refs/chocofi/gerber-plate.zip</code><span>65 KB</span></div>
-        <div class="asset-row"><code>cad/chocofi/top.stl &amp; bottom.stl</code><span>Upstream v1 asli</span></div>
+        <div class="asset-row"><code>hardware-refs/chocofi/gerber.zip</code><span>PCB 1.6mm (540 KB)</span></div>
+        <div class="asset-row"><code>hardware-refs/chocofi/gerber-plate.zip</code><span>Plate FR-4 ops. (65 KB)</span></div>
         <div class="asset-row"><code>cad/9sweep-case-v2/*.step &amp; *.stl</code><span>8 part / ~45.0g PETG</span></div>
-        <div class="asset-row"><code>cad/keycaps/9sweep-v2/*.stl</code><span>36 pcs / 27.04 ml (Bowl+9+ID)</span></div>
-        <div class="asset-row"><code>cad/keycaps/9sweep-lame-v1/*.stl</code><span>40 pcs / 24.46 ml (fallback)</span></div>
+        <div class="asset-row"><code>cad/keycaps/9sweep-v2/*.stl</code><span>36 pcs / 27.04ml (3 preset)</span></div>
+        <div class="asset-row"><code>cad/keycaps/9sweep-lame-v1/*.stl</code><span>40 pcs / 24.46ml (fallback)</span></div>
+        <div class="asset-row"><code>cad/chocofi/top.stl &amp; bottom.stl</code><span>Upstream v1 asli</span></div>
+        <div class="asset-row"><code>docs/08-wangui-configurator-roadmap.md</code><span>Roadmap 9sweep GUI</span></div>
+        <div class="asset-row"><code>docs/09-9sweep-keymap-study.md</code><span>Riset keymap</span></div>
+        <div class="asset-row"><code>docs/10-9sweep-keymap-spec.md</code><span>Spek 7 layer</span></div>
 
         <div class="safety-callout">
-          <strong>Peringatan penting:</strong> PCB Chocofi wajib dicetak di pabrik presisi (min track <code>&lt;= 0.15 mm</code>, min via <code>&lt;= 0.30 mm</code>, PTH FR-4 1.6 mm). Untuk baterai LiPo wireless, cek polaritas <code>B+</code>/<code>B-</code> dan <strong>jangan colok kabel TRRS</strong>. File <code>9sweep-case-v2</code> sudah terpisah LEFT/RIGHT (teks <code>9sweep</code> &amp; URL tidak terbalik); pakai potongan <strong>filamen PETG 1.75 mm</strong> atau kawat <code>1.5 mm</code> untuk pin 2 engsel belakang.
+          <strong>Peringatan penting:</strong> PCB Chocofi wajib dicetak di pabrik presisi (min track <code>&lt;= 0.15 mm</code>, min via <code>&lt;= 0.30 mm</code>, PTH FR-4 1.6 mm). Baut case pakai <strong>M2/M2.5 x 5-6 mm</strong> (lubang boss <code>Ø2.20 mm</code>, total dalam <code>6.20 mm</code>). Pin engsel pakai <strong>filamen PETG 1.75 mm</strong> atau kawat <code>1.5 mm</code>. <strong>Plate foam 3.5 mm MX tidak muat</strong> (celah top plate ~0.2 mm). Untuk baterai LiPo wireless, cek polaritas <code>B+</code>/<code>B-</code>, isolasi Kapton tape, dan <strong>jangan colok kabel TRRS</strong>.
         </div>
 
         <label class="notes-label" for="projectNotes">Catatan Belanja / Seller</label>
@@ -316,6 +320,9 @@
             <option value="CONNECTOR">Konektor / Kabel</option>
             <option value="POWER">Baterai / Power</option>
             <option value="CASE">Case 3D / Mounting</option>
+            <option value="HARDWARE">Baut / Engsel</option>
+            <option value="SOUND">Peredam / Lube</option>
+            <option value="TOOL">Alat Rakit</option>
             <option value="OTHER">Lainnya</option>
           </select>
         </div>
@@ -403,10 +410,15 @@
       { label: "Choc v1 Tactile", name: "Kailh Choc v1 Switch (Tactile)", need: "WAJIB", priceMode: "UNIT", qty: 40, priceMin: 7500, priceMax: 9500, note: "Tactile low-profile." }
     ],
     KEYCAP: [
-      { label: "9sweep-lame v1 (Resin 12K)", name: "Keycaps 9sweep-lame v1 (Custom Resin ABS 12K)", need: "WAJIB", priceMode: "TOTAL", qty: 40, priceMin: 110000, priceMax: 133000, note: "6 STL di cad/keycaps/9sweep-lame-v1/: 32 ALPHA + 8 ACCENT (24.46 ml murni)." }
+      { label: "9sweep-v2 Signature (Resin 12K)", name: "Keycaps 9sweep-v2 Signature (Custom Resin ABS 12K)", need: "WAJIB", priceMode: "TOTAL", qty: 36, priceMin: 121000, priceMax: 147000, note: "4 STL di cad/keycaps/9sweep-v2/ (27.04ml murni, est. 34.6-41.9ml +support @ Rp3.500/ml)." },
+      { label: "9sweep-v2 Clean (Resin 12K)", name: "Keycaps 9sweep-v2 Clean (Custom Resin ABS 12K)", need: "WAJIB", priceMode: "TOTAL", qty: 36, priceMin: 121000, priceMax: 147000, note: "4 STL di cad/keycaps/9sweep-v2/variants/clean/ (27.02ml murni, bowl halus tanpa riak)." }
     ],
     CASE: [
-      { label: "PETG (4 pcs)", name: "3D Print Case Chocofi 2-Piece (PETG)", need: "WAJIB", priceMode: "TOTAL", qty: 1, unit: "pasang", priceMin: 15000, priceMax: 30000, note: "top.stl & bottom.stl: masing-masing 1x normal + 1x MIRROR." }
+      { label: "9sweep-case-v2 (8 part PETG)", name: "3D Print Case 9sweep v2 (PETG, 8 Part)", need: "WAJIB", priceMode: "TOTAL", qty: 1, unit: "set", priceMin: 21600, priceMax: 30000, note: "8 STL terpisah di cad/9sweep-case-v2/ (~45.0g PETG layer 0.16mm)." }
+    ],
+    HARDWARE: [
+      { label: "Baut M2/M2.5 x 6mm", name: "Baut Case M2 / M2.5 x 5-6mm Self-Tapping", need: "WAJIB", priceMode: "TOTAL", qty: 12, priceMin: 5000, priceMax: 15000, note: "10 dipakai (5 boss/sisi) + 2 cadangan. Lubang boss 2.20mm, dalam total 6.20mm." },
+      { label: "Pin Engsel 1.5-1.75mm", name: "Pin Engsel Kaki Lipat (dia 1.5-1.75mm x 15mm)", need: "WAJIB", priceMode: "TOTAL", qty: 4, priceMin: 0, priceMax: 10000, note: "Gratis pakai sisa filamen PETG 1.75mm atau kawat kuningan 1.5mm." }
     ],
     POWER: [
       { label: "PowerPro 401230 (110 mAh)", name: "Baterai LiPo PowerPro 401230 3.7V 110mAh", need: "WAJIB", priceMode: "UNIT", qty: 2, priceMin: 24000, priceMax: 24000, note: "4x12x30 mm, pas di bawah nRF52840 SuperMini." }
@@ -414,12 +426,14 @@
   };
 
   const BUILD_STEPS = [
-    { id: "c1", text: "Upload hardware-refs/chocofi/gerber.zip ke forwarder JLCPCB (FR-4 1.6 mm, PTH) dan kirim STL case (1x normal + 1x MIRROR)." },
-    { id: "c2", text: "Kirim 6 file STL di cad/keycaps/9sweep-lame-v1/ ke toko resin 12K ABS (total 40 pcs: 32 ALPHA + 8 ACCENT)." },
-    { id: "c3", text: "Solder 36 dioda SMD 1N4148W terlebih dahulu; pastikan arah garis katoda sesuai silkscreen PCB." },
-    { id: "c4", text: "Solder socket hotswap Choc v1, tombol reset DIP 2-pin, dan socket header 12-pin untuk MCU." },
-    { id: "c5", text: "Uji kontinuitas & polaritas baterai B+/B- dengan multimeter sebelum menyambung USB-C atau LiPo PowerPro 401230." },
-    { id: "c6", text: "Flash firmware ZMK (USB-C + BLE), pasang case 3D & keycaps 9sweep-lame v1, lalu uji seluruh 36 tombol." }
+    { id: "c1", text: "Upload hardware-refs/chocofi/gerber.zip ke forwarder JLCPCB (FR-4 1.6 mm, PTH) dan kirim 8 STL cad/9sweep-case-v2/ (PETG 0.16 mm)." },
+    { id: "c2", text: "Pilih preset keycaps (signature / clean / tactile) lalu kirim 4 plate STL cad/keycaps/9sweep-v2/ ke toko resin 12K ABS (36 pcs)." },
+    { id: "c3", text: "Solder 36 dioda SMD 1N4148W lebih dulu dengan pinset ESD; pastikan arah garis katoda sesuai silkscreen PCB." },
+    { id: "c4", text: "Solder socket hotswap Choc v1, tombol reset DIP 2-pin (pitch 6.5 mm), socket header low-profile 12-pin, dan (opsional) jack TRRS MJ-4PP-9." },
+    { id: "c5", text: "Opsional peredam: pasang PE/IXPE switch pad (0.3-0.5 mm) di atas PCB dan/atau tape mod 2 lapis / case foam tipis (maks 1.0 mm) di bawah PCB." },
+    { id: "c6", text: "Lapisi bawah nRF52840 SuperMini & baterai PowerPro 401230 dengan Kapton tape, lalu cek polaritas B+/B- dan tes short pakai multimeter." },
+    { id: "c7", text: "Rakit case 9sweep-case-v2 dengan 10 baut M2/M2.5 x 5-6 mm, pasang pin engsel kaki lipat (filamen PETG 1.75 mm), dan bumpon silikon dia 6 mm." },
+    { id: "c8", text: "Flash firmware ZMK via kabel data USB-C, pasang 36 keycaps 9sweep-v2 (cocokkan kode ID L00..RT2 di dalam), lalu uji semua tombol." }
   ];
 
   function getDefaultState() {
@@ -428,7 +442,7 @@
       filter: "ALL",
       search: "",
       notes: "",
-      buildChecks: { c1: false, c2: false, c3: false, c4: false, c5: false, c6: false },
+      buildChecks: { c1: false, c2: false, c3: false, c4: false, c5: false, c6: false, c7: false, c8: false },
       items: []
     };
   }
@@ -561,6 +575,7 @@
       if (state.filter === "UNCHECKED" && i.checked) return false;
       if (state.filter === "CHECKED" && !i.checked) return false;
       if (state.filter === "WAJIB" && i.need !== "WAJIB") return false;
+      if (state.filter === "OPSIONAL" && i.need !== "OPSIONAL") return false;
       if (q && ![i.name, i.category, i.note, i.status, i.need, i.shopLink, i.refLink].join(" ").toLowerCase().includes(q)) return false;
       return true;
     });
