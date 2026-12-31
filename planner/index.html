@@ -165,7 +165,7 @@
 
   <div class="ledger-band" aria-label="Ringkasan anggaran dan progres">
     <div class="ledger-cell">
-      <div class="ledger-kicker">Estimasi Total Build</div>
+      <div class="ledger-kicker">Estimasi Bahan Keyboard</div>
       <div class="ledger-hero-val" id="metricTotal">Rp0</div>
       <div class="ledger-sub" id="metricRange">Wajib + Opsional</div>
     </div>
@@ -206,14 +206,14 @@
   <section class="section-block" id="belanja" aria-labelledby="belanjaHeading">
     <div class="section-bar">
       <div>
-        <h2 id="belanjaHeading">Daftar Belanja &amp; Komponen</h2>
+        <h2 id="belanjaHeading">Bahan &amp; Komponen Keyboard</h2>
         <p>Harga satuan otomatis dikali Qty. Klik <strong>Buka Toko</strong> untuk ke marketplace atau <strong>Ref</strong> untuk membuka sumber desain.</p>
       </div>
       <button type="button" class="btn btn-primary" id="addItemBtn">+ Tambah Bahan</button>
     </div>
 
     <div class="bom-controls">
-      <div class="seg" id="filterTabs" role="tablist" aria-label="Filter daftar bahan">
+      <div class="seg" id="filterTabs" role="tablist" aria-label="Filter daftar bahan dan alat">
         <button type="button" class="seg-btn" role="tab" data-filter="ALL" aria-selected="true">Semua</button>
         <button type="button" class="seg-btn" role="tab" data-filter="UNCHECKED" aria-selected="false">Belum Dibeli</button>
         <button type="button" class="seg-btn" role="tab" data-filter="CHECKED" aria-selected="false">Sudah Dibeli</button>
@@ -222,7 +222,7 @@
       </div>
       <div class="search-wrap">
         <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input type="search" id="searchBom" class="search-input" placeholder="Cari bahan, status, catatan..." aria-label="Cari komponen">
+        <input type="search" id="searchBom" class="search-input" placeholder="Cari bahan, alat, catatan..." aria-label="Cari komponen atau alat">
       </div>
     </div>
 
@@ -231,7 +231,7 @@
         <thead>
           <tr>
             <th class="chk-cell">Cek</th>
-            <th>Komponen</th>
+            <th>Bahan / Komponen</th>
             <th class="num">Qty</th>
             <th class="num">Harga</th>
             <th class="num">Total</th>
@@ -245,6 +245,38 @@
       <div class="empty-state" id="bomEmpty" hidden>
         <p id="bomEmptyMsg">Tidak ada bahan yang cocok dengan filter saat ini.</p>
         <button type="button" class="btn btn-sm" id="clearFilterBtn">Tampilkan Semua</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block" id="alat" aria-labelledby="alatHeading">
+    <div class="section-bar">
+      <div>
+        <h2 id="alatHeading">Alat Rakit &amp; Solder</h2>
+        <p>Dipisah dari daftar bahan supaya biaya keyboard tetap jelas. Lewati jika sudah punya alat atau memakai jasa solder lokal.</p>
+      </div>
+      <button type="button" class="btn" id="addToolBtn">+ Tambah Alat</button>
+    </div>
+
+    <div class="sheet">
+      <table>
+        <thead>
+          <tr>
+            <th class="chk-cell">Cek</th>
+            <th>Alat</th>
+            <th class="num">Qty</th>
+            <th class="num">Harga</th>
+            <th class="num">Total</th>
+            <th>Status</th>
+            <th class="num">Toko &amp; Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="toolTbody"></tbody>
+        <tfoot id="toolTfoot"></tfoot>
+      </table>
+      <div class="empty-state" id="toolEmpty" hidden>
+        <p>Tidak ada alat yang cocok dengan filter saat ini.</p>
+        <button type="button" class="btn btn-sm" id="clearFilterToolBtn">Tampilkan Semua</button>
       </div>
     </div>
   </section>
@@ -552,17 +584,22 @@
 
   function renderSummary() {
     const all = state.items;
+    const isTool = (i) => i.category === "TOOL";
+    const parts = all.filter((i) => !isTool(i));
+    const tools = all.filter(isTool);
     const chk = all.filter((i) => i.checked);
-    const req = all.filter((i) => i.need === "WAJIB");
+    const reqParts = parts.filter((i) => i.need === "WAJIB");
     const tMin = all.reduce((s, i) => s + itemTotals(i).min, 0);
     const tMax = all.reduce((s, i) => s + itemTotals(i).max, 0);
-    const rMin = req.reduce((s, i) => s + itemTotals(i).min, 0);
+    const pMin = parts.reduce((s, i) => s + itemTotals(i).min, 0);
+    const tlMin = tools.reduce((s, i) => s + itemTotals(i).min, 0);
+    const rMin = reqParts.reduce((s, i) => s + itemTotals(i).min, 0);
     const sMin = chk.reduce((s, i) => s + itemTotals(i).min, 0);
     const sMax = chk.reduce((s, i) => s + itemTotals(i).max, 0);
-    document.getElementById("metricTotal").textContent = formatIDR(tMin);
-    document.getElementById("metricRange").textContent = (tMin === tMax ? "" : "s/d " + formatIDR(tMax) + " | ") + "Wajib " + formatIDR(rMin);
+    document.getElementById("metricTotal").textContent = formatIDR(pMin);
+    document.getElementById("metricRange").textContent = "Wajib " + formatIDR(rMin) + " | Alat " + formatIDR(tlMin);
     document.getElementById("metricSpent").textContent = formatIDR(sMin);
-    document.getElementById("metricRemaining").textContent = "Sisa " + formatRange(Math.max(0, tMin - sMin), Math.max(0, tMax - sMax));
+    document.getElementById("metricRemaining").textContent = "Sisa total " + formatRange(Math.max(0, tMin - sMin), Math.max(0, tMax - sMax));
     document.getElementById("metricProgress").textContent = chk.length + " / " + all.length;
     document.getElementById("progressFill").style.width = (all.length ? Math.round((chk.length / all.length) * 100) : 0) + "%";
     const mcu = all.find((i) => i.category === "MCU");
@@ -585,11 +622,10 @@
     document.querySelectorAll("#filterTabs .seg-btn").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.filter === state.filter)));
   }
 
-  function renderBom() {
-    const tbody = document.getElementById("bomTbody");
-    const tfoot = document.getElementById("bomTfoot");
-    const empty = document.getElementById("bomEmpty");
-    const list = getFiltered();
+  function renderItemTable(list, tbodyId, tfootId, emptyId, label) {
+    const tbody = document.getElementById(tbodyId);
+    const tfoot = document.getElementById(tfootId);
+    const empty = document.getElementById(emptyId);
     tbody.innerHTML = ""; tfoot.innerHTML = "";
     if (!list.length) { empty.hidden = false; return; }
     empty.hidden = true;
@@ -667,9 +703,18 @@
 
     const ftr = document.createElement("tr");
     const tdL = document.createElement("td"); tdL.colSpan = 4;
-    tdL.innerHTML = `<span class="foot-title">Total (${list.length} item tampil)</span><span class="foot-breakdown">Wajib: ${formatRange(reqMin, reqMax)} | Tercentang: ${formatRange(bMin, bMax)} | Sisa: ${formatRange(Math.max(0, sumMin-bMin), Math.max(0, sumMax-bMax))}</span>`;
+    const reqPart = reqMin > 0 || reqMax > 0 ? `Wajib: ${formatRange(reqMin, reqMax)} | ` : "";
+    tdL.innerHTML = `<span class="foot-title">Subtotal ${label} (${list.length} item)</span><span class="foot-breakdown">${reqPart}Tercentang: ${formatRange(bMin, bMax)} | Sisa: ${formatRange(Math.max(0, sumMin-bMin), Math.max(0, sumMax-bMax))}</span>`;
     const tdG = document.createElement("td"); tdG.className = "num foot-grand"; tdG.colSpan = 3; tdG.textContent = formatRange(sumMin, sumMax);
     ftr.appendChild(tdL); ftr.appendChild(tdG); tfoot.appendChild(ftr);
+  }
+
+  function renderBom() {
+    const list = getFiltered();
+    const parts = list.filter((i) => i.category !== "TOOL");
+    const tools = list.filter((i) => i.category === "TOOL");
+    renderItemTable(parts, "bomTbody", "bomTfoot", "bomEmpty", "Bahan");
+    renderItemTable(tools, "toolTbody", "toolTfoot", "toolEmpty", "Alat");
   }
 
   function renderBuildSteps() {
@@ -722,19 +767,20 @@
   }
 
   const modal = document.getElementById("itemModal");
-  function openModal(item = null, focusShop = false) {
+  function openModal(item = null, focusShop = false, defaultCategory = "OTHER") {
     lastFocused = document.activeElement;
     document.getElementById("formError").textContent = "";
     const isEdit = Boolean(item);
-    document.getElementById("modalTitle").textContent = isEdit ? "Edit Komponen" : "Tambah Bahan";
+    const isToolNew = !isEdit && defaultCategory === "TOOL";
+    document.getElementById("modalTitle").textContent = isEdit ? "Edit Komponen / Alat" : (isToolNew ? "Tambah Alat" : "Tambah Bahan");
     document.getElementById("deleteItemBtn").hidden = !isEdit;
     document.getElementById("fId").value = isEdit ? item.id : "";
     document.getElementById("fName").value = isEdit ? item.name : "";
-    document.getElementById("fCategory").value = isEdit ? item.category : "OTHER";
-    document.getElementById("fNeed").value = isEdit ? item.need : "WAJIB";
-    document.getElementById("fPriceMode").value = isEdit ? item.priceMode : "UNIT";
+    document.getElementById("fCategory").value = isEdit ? item.category : defaultCategory;
+    document.getElementById("fNeed").value = isEdit ? item.need : (isToolNew ? "OPSIONAL" : "WAJIB");
+    document.getElementById("fPriceMode").value = isEdit ? item.priceMode : (isToolNew ? "TOTAL" : "UNIT");
     document.getElementById("fQty").value = isEdit ? item.qty : 1;
-    document.getElementById("fUnit").value = isEdit ? item.unit : "pcs";
+    document.getElementById("fUnit").value = isEdit ? item.unit : (isToolNew ? "set" : "pcs");
     document.getElementById("fPriceMin").value = isEdit ? Number(item.priceMin || 0).toLocaleString("id-ID") : "0";
     document.getElementById("fPriceMax").value = isEdit ? Number(item.priceMax || 0).toLocaleString("id-ID") : "0";
     document.getElementById("fStatus").value = isEdit ? item.status : "RENCANA";
@@ -751,8 +797,11 @@
   document.getElementById("themeToggleBtn").addEventListener("click", () => { state.theme = state.theme === "dark" ? "light" : "dark"; applyTheme(); saveState(); });
   document.querySelectorAll("#filterTabs .seg-btn").forEach((b) => b.addEventListener("click", () => { state.filter = b.dataset.filter; renderFilterTabs(); renderBom(); saveState(); }));
   document.getElementById("searchBom").addEventListener("input", (e) => { state.search = e.target.value; renderBom(); });
-  document.getElementById("clearFilterBtn").addEventListener("click", () => { state.filter = "ALL"; state.search = ""; document.getElementById("searchBom").value = ""; renderFilterTabs(); renderBom(); saveState(); });
-  document.getElementById("addItemBtn").addEventListener("click", () => openModal(null));
+  const resetFilters = () => { state.filter = "ALL"; state.search = ""; document.getElementById("searchBom").value = ""; renderFilterTabs(); renderBom(); saveState(); };
+  document.getElementById("clearFilterBtn").addEventListener("click", resetFilters);
+  document.getElementById("clearFilterToolBtn").addEventListener("click", resetFilters);
+  document.getElementById("addItemBtn").addEventListener("click", () => openModal(null, false, "OTHER"));
+  document.getElementById("addToolBtn").addEventListener("click", () => openModal(null, false, "TOOL"));
   document.getElementById("closeModalBtn").addEventListener("click", closeModal);
   document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
   modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
