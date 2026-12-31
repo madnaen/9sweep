@@ -1,0 +1,21 @@
+name: Build 9sweep ZMK Firmware
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "firmware/zmk-config/**"
+      - ".github/workflows/build.yml"
+  pull_request:
+    paths:
+      - "firmware/zmk-config/**"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@v0.3.0
+    with:
+      build_matrix_path: firmware/zmk-config/build.yaml
+      config_path: firmware/zmk-config/config
+      archive_name: 9sweep-zmk-firmware

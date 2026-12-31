@@ -101,14 +101,14 @@ Simbol *technical prose* paling sering (`-`, `(`, `)`, `'`, `"`) duduk tepat di 
 
 ```text
 +-----+-----+-----+-----+-----+    +-----+-----+-----+-----+-----+
-|  F1 |  F2 |  F3 |  F4 |  F5 |    | BOOT|     | VOL-| VOL+| MUTE|
+|  F1 |  F2 |  F3 |  F4 |  F5 |    | BOOT| OUT | VOL-| VOL+| MUTE|
 |  F6 |  F7 |  F8 |  F9 | F10 |    | TG_C| TG_G| BRI-| BRI+|VOIC |
-| F11 | F12 | BT0 | BT1 |BTCLR|    |     |     |     |     |     |
+| F11 | F12 | BT0 | BT1 | BT2 |    | RST |     |     |     |     |
 +-----+-----+-----+-----+-----+    +-----+-----+-----+-----+-----+
-            | --- | --- | --- |    | --- | --- |HELD |
+            | BT3 | BT4 |BTCLR|    | --- | --- |HELD |
 ```
 
-*`TG_C` = toggle `CLMK`, `TG_G` = toggle `GAME`, `VOIC` = macOS Dictation / AI Voice trigger.*
+*`OUT` = `&out OUT_TOG` (pindah USB kiri <-> BLE), `BT0-BT4` = `&bt BT_SEL 0..4`, `BTCLR` = `&bt BT_CLR`, `RST` = `&sys_reset`, `TG_C` = toggle `CLMK`, `TG_G` = toggle `GAME`, `VOIC` = `C_VOICE_COMMAND`.*
 
 ### Layer 6: `GAME` (Semua Combo & Tap-Hold Dimatikan)
 
@@ -133,9 +133,9 @@ Simbol *technical prose* paling sering (`-`, `(`, `)`, `'`, `"`) duduk tepat di 
 | `K + L` | `Shift + Enter` | Baris baru di *chat* AI tanpa kepencet kirim |
 | `F + J` | `Caps Word` | Kapital otomatis 1 kata (mati saat spasi) |
 
-**Parameter awal ZMK (akan diuji & disesuaikan pada hardware fisik):**
+**Parameter awal ZMK (`firmware/zmk-config/config/corne.keymap`, akan diuji & disesuaikan pada hardware fisik):**
 - `tapping-term-ms = 185`
 - `flavor = "balanced"`
 - `quick-tap-ms = 175` (menahan *double-tap* `SPC`/`BSPC` untuk *repeat*)
-- Combo: `timeout-ms = 32`, `require-prior-idle-ms = 120`
-- One-Shot Shift (`&sk LSHFT`): `release-after-ms = 1000`
+- Combo: `timeout-ms = 32`, `require-prior-idle-ms = 120`, dibatasi ke `layers = <BASE>` (`QWERTY`) agar mengetik `ne`/`ei` di `Colemak-DH` dan mode `GAME` aman dari salah tekan
+- One-Shot Shift (`&sk LSHFT`): `release-after-ms = 1000`, `quick-release`

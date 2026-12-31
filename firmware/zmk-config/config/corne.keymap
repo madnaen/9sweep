@@ -1,0 +1,194 @@
+/*
+ * 9sweep Vibe v1.0 keymap (36-key Chocofi / 5-column Corne matrix)
+ * Spec: docs/10-9sweep-keymap-spec.md
+ * Study: docs/09-9sweep-keymap-study.md
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/bt.h>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/outputs.h>
+
+#define BASE 0
+#define CLMK 1
+#define NAV  2
+#define NUM  3
+#define SYM  4
+#define FN   5
+#define GAME 6
+
+/ {
+    chosen {
+        zmk,physical-layout = &foostan_corne_5col_layout;
+    };
+};
+
+&lt {
+    tapping-term-ms = <185>;
+    quick-tap-ms = <175>;
+    flavor = "balanced";
+};
+
+&sk {
+    release-after-ms = <1000>;
+    quick-release;
+};
+
+/ {
+    behaviors {
+        /* Tap: ':' | Shift+Tap: ';' */
+        colon_semi: colon_semi_morph {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp COLON>, <&kp SEMI>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+
+        /* Hold: One-Shot Shift | Tap: thumb key (TAB / RET) */
+        sk_kp: sticky_shift_tap {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <185>;
+            quick-tap-ms = <175>;
+            flavor = "balanced";
+            bindings = <&sk>, <&kp>;
+        };
+    };
+
+    combos {
+        compatible = "zmk,combos";
+
+        /*
+         * 36-key (5-col) positions:
+         *  0(Q)  1(W)  2(E)  3(R)  4(T)   |   5(Y)  6(U)  7(I)  8(O)  9(P)
+         * 10(A) 11(S) 12(D) 13(F) 14(G)   |  15(H) 16(J) 17(K) 18(L) 19(:/;)
+         * 20(Z) 21(X) 22(C) 23(V) 24(B)   |  25(N) 26(M) 27(,) 28(.) 29(/)
+         *             30(LT0) 31(LT1) 32(LT2) | 33(RT2) 34(RT1) 35(RT0)
+         *
+         * Restricted to BASE (QWERTY) so Colemak-DH typing (e.g. 'ne', 'ei')
+         * and GAME mode never accidentally trigger combos.
+         */
+        combo_esc {
+            timeout-ms = <32>;
+            require-prior-idle-ms = <120>;
+            key-positions = <0 1>;
+            layers = <BASE>;
+            bindings = <&kp ESC>;
+        };
+
+        combo_tab {
+            timeout-ms = <32>;
+            require-prior-idle-ms = <120>;
+            key-positions = <6 7>;
+            layers = <BASE>;
+            bindings = <&kp TAB>;
+        };
+
+        combo_del_word {
+            timeout-ms = <32>;
+            require-prior-idle-ms = <120>;
+            key-positions = <16 17>;
+            layers = <BASE>;
+            bindings = <&kp LA(BSPC)>;
+        };
+
+        combo_soft_enter {
+            timeout-ms = <32>;
+            require-prior-idle-ms = <120>;
+            key-positions = <17 18>;
+            layers = <BASE>;
+            bindings = <&kp LS(RET)>;
+        };
+
+        combo_caps_word {
+            timeout-ms = <32>;
+            require-prior-idle-ms = <120>;
+            key-positions = <13 16>;
+            layers = <BASE>;
+            bindings = <&caps_word>;
+        };
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        /* Layer 0: BASE (QWERTY Vibe) */
+        base_layer {
+            display-name = "BASE";
+            bindings = <
+&kp Q &kp W &kp E &kp R &kp T           &kp Y &kp U     &kp I     &kp O   &kp P
+&kp A &kp S &kp D &kp F &kp G           &kp H &kp J     &kp K     &kp L   &colon_semi
+&kp Z &kp X &kp C &kp V &kp B           &kp N &kp M     &kp COMMA &kp DOT &kp FSLH
+      &lt SYM ESC &lt NAV SPACE &sk_kp LSHFT TAB    &lt NUM BSPC &sk_kp LSHFT RET &lt FN DEL
+            >;
+        };
+
+        /* Layer 1: CLMK (Colemak-DH Vibe) */
+        clmk_layer {
+            display-name = "CLMK";
+            bindings = <
+&kp Q &kp W &kp F &kp P &kp B           &kp J &kp L     &kp U     &kp Y   &colon_semi
+&kp A &kp R &kp S &kp T &kp G           &kp M &kp N     &kp E     &kp I   &kp O
+&kp Z &kp X &kp C &kp D &kp V           &kp K &kp H     &kp COMMA &kp DOT &kp FSLH
+      &lt SYM ESC &lt NAV SPACE &sk_kp LSHFT TAB    &lt NUM BSPC &sk_kp LSHFT RET &lt FN DEL
+            >;
+        };
+
+        /* Layer 2: NAV (hold LT1 / '9' left) */
+        nav_layer {
+            display-name = "NAV";
+            bindings = <
+&none     &none     &none     &none     &none           &kp PG_UP &kp HOME   &kp UP    &kp END   &kp INS
+&kp LGUI  &kp LALT  &kp LCTRL &kp LSHFT &none           &kp PG_DN &kp LEFT   &kp DOWN  &kp RIGHT &kp DEL
+&kp LG(Z) &kp LG(X) &kp LG(C) &kp LG(V) &none           &none     &kp C_PREV &kp C_PP  &kp C_NEXT &none
+          &none     &trans    &none                     &kp LA(BSPC) &kp LS(RET) &kp DEL
+            >;
+        };
+
+        /* Layer 3: NUM (hold RT2 / '^' right -> type on left) */
+        num_layer {
+            display-name = "NUM";
+            bindings = <
+&kp PLUS  &kp N7 &kp N8 &kp N9 &kp MINUS                &none &none     &none     &none    &none
+&kp ASTRK &kp N4 &kp N5 &kp N6 &kp FSLH                 &none &kp RSHFT &kp RCTRL &kp RALT &kp RGUI
+&kp EQUAL &kp N1 &kp N2 &kp N3 &kp DOT                  &none &none     &none     &none    &none
+          &kp COMMA &kp N0 &kp BSPC                     &trans &none &none
+            >;
+        };
+
+        /* Layer 4: SYM (hold LT0 / '-' left -> technical prose symbols on right) */
+        sym_layer {
+            display-name = "SYM";
+            bindings = <
+&kp EXCL &kp AT &kp HASH &kp DLLR &kp PRCNT             &kp CARET &kp AMPS  &kp LPAR &kp RPAR &kp PIPE
+&none    &none  &none    &none    &none                 &kp UNDER &kp MINUS &kp SQT  &kp DQT  &kp GRAVE
+&none    &none  &none    &none    &none                 &kp PLUS  &kp EQUAL &kp LBKT &kp RBKT &kp BSLH
+         &trans &none    &none                          &kp LBRC  &kp RBRC  &kp TILDE
+            >;
+        };
+
+        /* Layer 5: FN (hold RT0 / '-' right -> F-keys, BT, USB/BLE toggle, modes) */
+        fn_layer {
+            display-name = "FN";
+            bindings = <
+&kp F1  &kp F2  &kp F3       &kp F4       &kp F5        &bootloader &out OUT_TOG &kp C_VOL_DN &kp C_VOL_UP &kp C_MUTE
+&kp F6  &kp F7  &kp F8       &kp F9       &kp F10       &tog CLMK   &tog GAME    &kp C_BRI_DN &kp C_BRI_UP &kp C_VOICE_COMMAND
+&kp F11 &kp F12 &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2  &sys_reset  &none        &none        &none        &none
+        &bt BT_SEL 3 &bt BT_SEL 4 &bt BT_CLR            &none       &none        &trans
+            >;
+        };
+
+        /* Layer 6: GAME (pure QWERTY, no tap-hold, no combos) */
+        game_layer {
+            display-name = "GAME";
+            bindings = <
+&kp Q &kp W &kp E &kp R &kp T           &kp Y &kp U     &kp I     &kp O   &kp P
+&kp A &kp S &kp D &kp F &kp G           &kp H &kp J     &kp K     &kp L   &kp SEMI
+&kp Z &kp X &kp C &kp V &kp B           &kp N &kp M     &kp COMMA &kp DOT &kp FSLH
+      &kp ESC &kp SPACE &kp TAB         &kp BSPC &kp RET &mo FN
+            >;
+        };
+    };
+};
