@@ -1,0 +1,4 @@
+name: ninesweep-kara
+build:
+  cmake: .
+  kconfig: Kconfig

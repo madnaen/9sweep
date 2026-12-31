@@ -5,10 +5,14 @@ on:
     branches: [main]
     paths:
       - "firmware/zmk-config/**"
+      - "firmware/zmk-kara-module/**"
+      - "kara/out/9sweep_core.h"
       - ".github/workflows/build.yml"
   pull_request:
     paths:
       - "firmware/zmk-config/**"
+      - "firmware/zmk-kara-module/**"
+      - "kara/out/9sweep_core.h"
       - ".github/workflows/build.yml"
   workflow_dispatch:
 
@@ -36,6 +40,16 @@ jobs:
             shield: corne_right
             extra_conf: config/oled.conf
             artifact: 9sweep_oled_right
+          - board: nice_nano//zmk
+            shield: corne_left
+            extra_conf: config/kara.conf
+            extra_module: firmware/zmk-kara-module
+            artifact: 9sweep_kara_left
+          - board: nice_nano//zmk
+            shield: corne_right
+            extra_conf: config/kara.conf
+            extra_module: firmware/zmk-kara-module
+            artifact: 9sweep_kara_right
           - board: nice_nano//zmk
             shield: settings_reset
             artifact: settings_reset
@@ -80,6 +94,9 @@ jobs:
           EXTRA_ARGS=""
           if [ -n "${{ matrix.extra_conf }}" ]; then
             EXTRA_ARGS="-DEXTRA_CONF_FILE=${WS}/${{ matrix.extra_conf }}"
+          fi
+          if [ -n "${{ matrix.extra_module }}" ]; then
+            EXTRA_ARGS="${EXTRA_ARGS} -DZMK_EXTRA_MODULES=${GITHUB_WORKSPACE}/${{ matrix.extra_module }}"
           fi
           west build -s zmk/app -d "${BUILD_DIR}" -b "${{ matrix.board }}" -- \
             -DSHIELD="${{ matrix.shield }}" \

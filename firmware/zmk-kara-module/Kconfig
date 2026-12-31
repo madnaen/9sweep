@@ -1,0 +1,7 @@
+config NINESWEEP_KARA_GUARD
+    bool "Enable Kara bare-metal supervision guard (9sweep_core.h)"
+    default n
+    help
+      Runs the karac-generated freestanding C99 supervision core
+      (battery_guard with hysteresis, expiry, and failsafe) inside ZMK
+      on a low-power Zephyr delayable work queue.

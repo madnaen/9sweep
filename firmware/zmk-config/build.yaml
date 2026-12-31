@@ -15,5 +15,13 @@ include:
     cmake-args: -DEXTRA_CONF_FILE=config/oled.conf
     artifact-name: 9sweep_oled_right
   - board: nice_nano//zmk
+    shield: corne_left
+    cmake-args: -DEXTRA_CONF_FILE=config/kara.conf
+    artifact-name: 9sweep_kara_left
+  - board: nice_nano//zmk
+    shield: corne_right
+    cmake-args: -DEXTRA_CONF_FILE=config/kara.conf
+    artifact-name: 9sweep_kara_right
+  - board: nice_nano//zmk
     shield: settings_reset
     artifact-name: settings_reset

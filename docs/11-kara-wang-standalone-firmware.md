@@ -110,26 +110,27 @@ Pemisahan ini memastikan **logika keyboard (`kara/9sweep.kr`) tidak perlu dituli
 *(Tanpa manajemen daya yang benar, `nRF52840` bisa menguras `PowerPro 401230` `110 mAh` dalam `8-12` jam alih-alih mingguan.)*
 
 ### H. Integrasi Logic Core (`kara/9sweep.kr`)
-- [ ] Format keluaran `karac emit-c` mendukung mode **no-stdlib / static memory** (tidak memakai `malloc`, `printf`, atau header OS desktop).
-- [ ] API event sederhana dan deterministik, misalnya:
-  - `sweep_init(config)`
-  - `sweep_tick(now_ms, pressed_mask, &hid_report_out)`
-  - `sweep_load_config(bytes, len)`
-- [ ] Tetap menjaga paritas pengujian antara `karac sim` (desktop), `emit-twin` (browser), dan firmware asli (MCU).
+- [x] Format keluaran `karac emit-c --bare-metal` (`--freestanding`) mendukung mode **no-stdlib / static memory** (`<stdint.h>` & `<stdbool.h>` saja, tanpa `malloc`, `printf`, `math.h`, atau header OS desktop).
+- [x] API event sederhana dan deterministik:
+  - `kara_init(KaraBareState *st)`
+  - `kara_eval_<rule>(KaraBareState *st, ..., uint32_t now_ms)`
+  - `kara_step(KaraBareState *st, const KaraBareInputs *in, uint32_t now_ms)`
+- [ ] Perluas `9sweep.kr` & bahasa Kara untuk matriks penuh (`sweep_tick(now_ms, pressed_mask, &hid_report_out)` & `sweep_load_config(bytes, len)`).
+- [x] Menjaga paritas pengujian antara `karac sim` (desktop), `emit-twin` (browser), `kara/test_9sweep_core.c` (host C99), dan modul ZMK `firmware/zmk-kara-module/` (target `nRF52840`).
 
 ---
 
 ## 4. Urutan Eksekusi Bertahap (Agar Risiko Kecil)
 
-| Tahap | Target | Hasil Terukur |
-| :--- | :--- | :--- |
-| **T0 (Saat ini)** | `firmware/zmk-config/` + GitHub Actions | File `.uf2` otomatis; keyboard langsung dipakai harian. |
-| **T1** | `kara/9sweep.kr` (Logic Core murni) | `karac check --strict`, `sim`, `graph`, `emit-twin`, dan `emit-c` lulus. |
-| **T2** | Eksperimen ZMK + `emit-c` (C module) | Logika layer/combo/mod-morph `9sweep` berasal dari Kara, radio tetap Zephyr/ZMK. |
-| **T3** | Target `nRF52840` wired saja (`USB HID` + `TinyUSB` + `UF2`) | `9sweep` jalan lewat kabel USB-C murni di Kara/Wang tanpa ZMK. |
-| **T4** | Tambah `SoftDevice S140` / `NimBLE` (`BLE HOGP` + `BAS` + `NVM`) | Satu sisi sudah bisa Bluetooth mandiri ke MacBook. |
-| **T5** | Tambah Split Sync (`BLE` / `ESB`) + `System OFF` sleep | Dua sisi wireless penuh, bebas ZMK, opsi *Dynamic Central Swap*. |
-| **T6** | Integrasi live ke `9sweep GUI` (Wang + WanGUI) | Edit keymap, heatmap, *auto-tuner*, dan 1-klik update `.uf2`. |
+| Tahap | Target | Hasil Terukur | Status |
+| :--- | :--- | :--- | :--- |
+| **T0** | `firmware/zmk-config/` + GitHub Actions | File `.uf2` otomatis; keyboard langsung dipakai harian. | **Selesai (CI Hijau)** |
+| **T1** | `kara/9sweep.kr` (Logic Core murni) | `karac check --strict`, `sim`, `graph`, `emit-twin`, dan `emit-c` lulus. | **Selesai** |
+| **T2** | Eksperimen ZMK + `emit-c --bare-metal` (`firmware/zmk-kara-module/`) | `9sweep_core.h` lulus `cc -ffreestanding -Werror` & `test_9sweep_core.c` (7/7), wired ke target `9sweep_kara_left` / `9sweep_kara_right`. | **Aktif (Siap Uji CI)** |
+| **T3** | Target `nRF52840` wired saja (`USB HID` + `TinyUSB` + `UF2`) | `9sweep` jalan lewat kabel USB-C murni di Kara/Wang tanpa ZMK. | Berikutnya |
+| **T4** | Tambah `SoftDevice S140` / `NimBLE` (`BLE HOGP` + `BAS` + `NVM`) | Satu sisi sudah bisa Bluetooth mandiri ke MacBook. | Rencana |
+| **T5** | Tambah Split Sync (`BLE` / `ESB`) + `System OFF` sleep | Dua sisi wireless penuh, bebas ZMK, opsi *Dynamic Central Swap*. | Rencana |
+| **T6** | Integrasi live ke `9sweep GUI` (Wang + WanGUI) | Edit keymap, heatmap, *auto-tuner*, dan 1-klik update `.uf2`. | Rencana |
 
 ---
 

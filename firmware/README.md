@@ -6,7 +6,8 @@ Repo ini dirancang agar siapa pun yang mereproduksi `9sweep` bisa memilih jalur 
 | :--- | :--- | :--- | :--- | :--- |
 | **1. ZMK Wireless (Rekomendasi)** | `firmware/zmk-config/` | BLE (tanpa TRRS) + USB-C Kiri | **Siap Build (GitHub Actions)** | Build wireless `nRF52840 SuperMini` / `nice!nano v2` + baterai `401230` |
 | **2. QMK / Vial Wired** | `firmware/qmk/` *(rencana)* | Kabel TRRS 4-kutub | Rencana | Build kabel `RP2040` / `Pro Micro` **tanpa baterai** |
-| **3. Kara / Wang Standalone** | [11-kara-wang-standalone-firmware.md](../docs/11-kara-wang-standalone-firmware.md) | BLE / USB custom | Eksperimental / Masa Depan | Eksperimen lepas total dari ZMK pada `nRF52840` |
+| **3. ZMK + Kara Module (`T2`)** | `firmware/zmk-kara-module/` + `config/kara.conf` | BLE (tanpa TRRS) + USB-C Kiri | **Eksperimental (GitHub Actions)** | Menguji `9sweep_core.h` hasil `karac emit-c --bare-metal` di atas Zephyr/ZMK |
+| **4. Kara / Wang Standalone (`T3-T6`)** | [11-kara-wang-standalone-firmware.md](../docs/11-kara-wang-standalone-firmware.md) | BLE / USB custom | Eksperimental / Masa Depan | Eksperimen lepas total dari ZMK pada `nRF52840` |
 
 ---
 
@@ -17,9 +18,10 @@ Konfigurasi di `firmware/zmk-config/` memakai **ZMK `main` (Zephyr 4.1 / HWMv2, 
 ### 1. Ambil file `.uf2`
 1. Buka tab **Actions** di repository GitHub (`madnaen/9sweep`).
 2. Pilih workflow **Build 9sweep ZMK Firmware** yang hijau (atau klik **Run workflow** secara manual).
-3. Unduh artifact `.uf2` sesuai varian visor yang kamu cetak:
+3. Unduh artifact `.uf2` sesuai varian yang kamu cetak/uji:
    - **Standar (hemat baterai, visor polos wireless):** `9sweep_left.uf2` & `9sweep_right.uf2`
    - **Opsional OLED `0.91"` (`SSD1306`, visor OLED):** `9sweep_oled_left.uf2` & `9sweep_oled_right.uf2` *(catatan: OLED standar menguras baterai `110 mAh` lebih cepat)*
+   - **Eksperimental `T2` (ZMK + modul C `9sweep_core.h` dari Kara):** `9sweep_kara_left.uf2` & `9sweep_kara_right.uf2` *(menjalankan `kara_eval_battery_guard` tiap 30 detik di work queue berdaya rendah tanpa mengubah perilaku ketik/BLE standar)*
    - **Reset pairing Bluetooth:** `settings_reset.uf2`
 
 ### 2. Flash ke `nRF52840 SuperMini` / `nice!nano v2`
