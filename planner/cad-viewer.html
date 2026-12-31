@@ -150,6 +150,37 @@
     margin: 0 0 6px;
   }
   .swatch-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .palette-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .palette-btn {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface-well);
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .palette-btn:hover { color: var(--ink); border-color: var(--border-strong); }
+  .palette-btn[aria-pressed="true"] {
+    border-color: var(--accent);
+    color: var(--ink);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .pal-dots { display: inline-flex; flex-shrink: 0; }
+  .pal-dots i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 1px solid rgba(128,128,128,0.35);
+    margin-left: -3px;
+  }
+  .pal-dots i:first-child { margin-left: 0; }
   .swatch {
     height: 28px;
     border-radius: 5px;
@@ -331,7 +362,11 @@
 
     <div class="popover" id="matPopover" role="dialog" aria-label="Material dan finish">
       <div>
-        <p class="pop-label">Warna Preview</p>
+        <p class="pop-label">Kombo Palet Warna</p>
+        <div class="palette-grid" id="palettes"></div>
+      </div>
+      <div>
+        <p class="pop-label">Warna Case / Satuan</p>
         <div class="swatch-row" id="swatches"></div>
       </div>
       <div>
@@ -400,6 +435,10 @@
     { key: "9sweep_top_RIGHT.stl", label: "Top R", title: "Top RIGHT", sub: "x1 | 16 sudut rounded mulus", isCase: true },
     { key: "9sweep_mcu_cover_LEFT.stl", label: "Visor L", title: "MCU + TRRS Visor LEFT", sub: "x1 | 9 timbul luar + bulan sabit dalam", isCase: true },
     { key: "9sweep_mcu_cover_RIGHT.stl", label: "Visor R", title: "MCU + TRRS Visor RIGHT", sub: "x1 | 9 timbul luar + bulan sabit dalam", isCase: true },
+    { key: "9sweep_mcu_cover_wireless_LEFT.stl", label: "Wls L", title: "Wireless Visor LEFT (no TRRS)", sub: "x1 | Polos wireless ZMK + bulan sabit dalam", isCase: true },
+    { key: "9sweep_mcu_cover_wireless_RIGHT.stl", label: "Wls R", title: "Wireless Visor RIGHT (no TRRS)", sub: "x1 | Polos wireless ZMK + bulan sabit dalam", isCase: true },
+    { key: "9sweep_mcu_cover_oled_LEFT.stl", label: "OLED L", title: "OLED 0.91\" Visor LEFT (no TRRS)", sub: "x1 | Jendela 9.0x25.0 mm | +2.2 mm atap", isCase: true },
+    { key: "9sweep_mcu_cover_oled_RIGHT.stl", label: "OLED R", title: "OLED 0.91\" Visor RIGHT (no TRRS)", sub: "x1 | Jendela 9.0x25.0 mm | +2.2 mm atap", isCase: true },
     { key: "9sweep_foot_L1_short.stl", label: "Kaki L1", title: "Kaki Lipat L1 Pendek", sub: "x4 | 4.6x7.1x2.6 mm | pin 1.75 mm", isCase: true },
     { key: "9sweep_foot_L2_tall.stl", label: "Kaki L2", title: "Kaki Lipat L2 Tinggi (U-frame)", sub: "x4 | 10.0x11.7x2.6 mm | pin 1.75 mm", isCase: true }
   ];
@@ -440,6 +479,15 @@
     { key: "case_bottom.stl", label: "Chocofi Bot", title: "Chocofi Asli bottom.stl", sub: "Belum diedit (3.4 mm)", isCase: true }
   ];
 
+  const PALETTES = [
+    { id: "studio", name: "Studio", case: "#2a2b2e", alpha: "#f0ece3", accent: "#e85d1a" },
+    { id: "titanium", name: "Titanium", case: "#8b95a5", alpha: "#f0ece3", accent: "#e85d1a" },
+    { id: "monobone", name: "Mono Bone", case: "#d6ccb8", alpha: "#f0ece3", accent: "#2a2b2e" },
+    { id: "stealth", name: "Stealth", case: "#1f2023", alpha: "#34373c", accent: "#4f7cac" },
+    { id: "nordic", name: "Nordic", case: "#3b4654", alpha: "#e6eaef", accent: "#4f7cac" },
+    { id: "matcha", name: "Matcha", case: "#5a6d5e", alpha: "#f0ece3", accent: "#c96f3b" }
+  ];
+
   const SWATCHES = [
     { name: "Titanium", hex: "#8b95a5" },
     { name: "Ivory ABS", hex: "#f0ece3" },
@@ -476,8 +524,8 @@ Boleh bantu screenshot estimasi total ml di Chitubox dan biayanya ya kak? Terima
 - 9sweep_top_RIGHT.stl : 1 pcs (warna utama)
 - 9sweep_foot_L1_short.stl : 4 pcs (aksen/utama)
 - 9sweep_foot_L2_tall.stl : 4 pcs (aksen/utama)
-- 9sweep_mcu_cover_LEFT.stl : 1 pcs (aksen/utama)
-- 9sweep_mcu_cover_RIGHT.stl : 1 pcs (aksen/utama)
+- 9sweep_mcu_cover_wireless_LEFT.stl : 1 pcs (aksen/utama; atau versi _oled_LEFT bila pakai OLED 0.91")
+- 9sweep_mcu_cover_wireless_RIGHT.stl : 1 pcs (aksen/utama; atau versi _oled_RIGHT bila pakai OLED 0.91")
 
 Total estimasi ~45 gram. Spek: PETG, layer height 0.16 mm (supaya engsel 2.0 mm rapi), 3-4 walls, infill 20%.
 Dimensi cutout switch (13.9x13.9 mm) dan lubang pin engsel (2.0 mm) mohon tidak diubah/diskalakan.
@@ -500,7 +548,10 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
   let keycapPresetId = "clean";
   let keycapPartKey = KEYCAP_SETS.clean[0].key;
   let refPartKey = REF_PARTS[0].key;
-  let activeColor = "#8b95a5";
+  let activePaletteId = "studio";
+  let activeColor = "#2a2b2e";
+  let activeAlphaColor = "#f0ece3";
+  let activeAccentColor = "#e85d1a";
   let activeFinish = "satin";
   let theme = "dark";
 
@@ -745,15 +796,47 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
   }
   function kick() { if (!animId) animId = requestAnimationFrame(stepAnim); }
 
+  function renderPalettes() {
+    const w = document.getElementById("palettes"); w.innerHTML = "";
+    PALETTES.forEach((p) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "palette-btn";
+      b.setAttribute("aria-pressed", String(p.id === activePaletteId));
+      b.innerHTML = `<span class="pal-dots"><i style="background:${p.case}"></i><i style="background:${p.alpha}"></i><i style="background:${p.accent}"></i></span><span>${p.name}</span>`;
+      b.addEventListener("click", () => {
+        activePaletteId = p.id;
+        activeColor = p.case;
+        activeAlphaColor = p.alpha;
+        activeAccentColor = p.accent;
+        document.getElementById("matDot").style.background = p.case;
+        renderPalettes();
+        renderSwatches();
+        applyPaletteToScene();
+        draw();
+      });
+      w.appendChild(b);
+    });
+  }
+
+  function applyPaletteToScene() {
+    if (!sceneItems) return;
+    sceneItems.forEach((it) => {
+      if (it.role === "alpha") it.color = activeAlphaColor;
+      else if (it.role === "accent") it.color = activeAccentColor;
+    });
+  }
+
   function renderSwatches() {
     const w = document.getElementById("swatches"); w.innerHTML = "";
     SWATCHES.forEach((s) => {
       const b = document.createElement("button"); b.type="button"; b.className="swatch"; b.style.background=s.hex;
       b.title=s.name; b.setAttribute("aria-label", s.name); b.setAttribute("aria-pressed", String(s.hex.toLowerCase()===activeColor.toLowerCase()));
       b.addEventListener("click", () => {
+        activePaletteId = "";
         activeColor = s.hex;
         document.getElementById("matDot").style.background = s.hex;
-        renderSwatches(); draw();
+        renderPalettes(); renderSwatches(); draw();
       });
       w.appendChild(b);
     });
@@ -816,9 +899,10 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
         SWITCH_LAYOUT.forEach(([sx, sy, ang, capKey, isAccent]) => {
           const cm = capMap.get(capKey);
           const capLocal = mul(matT(sx, sy, keyZ), matRz(ang));
-          const col = isAccent ? "#e85d1a" : "#f0ece3";
-          items.push({ vbo: cm.vbo, count: cm.count, model: mul(mLeft, capLocal), color: col });
-          items.push({ vbo: cm.vbo, count: cm.count, model: mul(mRightKey, capLocal), color: col });
+          const role = isAccent ? "accent" : "alpha";
+          const col = isAccent ? activeAccentColor : activeAlphaColor;
+          items.push({ vbo: cm.vbo, count: cm.count, model: mul(mLeft, capLocal), color: col, role });
+          items.push({ vbo: cm.vbo, count: cm.count, model: mul(mRightKey, capLocal), color: col, role });
           totalTris += cm.parsed.nTri * 2;
         });
         sceneItems = items;
@@ -845,10 +929,10 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
           { vbo: botR.vbo, count: botR.count, model: mRight, useCaseColor: true },
           { vbo: topR.vbo, count: topR.count, model: mRight, useCaseColor: true },
           { vbo: mcuR.vbo, count: mcuR.count, model: mRight, useCaseColor: true },
-          { vbo: alphaL.vbo, count: alphaL.count, model: mLeftKey, color: "#f0ece3" },
-          { vbo: alphaR.vbo, count: alphaR.count, model: mRightKey, color: "#f0ece3" },
-          { vbo: accL.vbo, count: accL.count, model: mLeftKey, color: "#e85d1a" },
-          { vbo: accR.vbo, count: accR.count, model: mRightKey, color: "#e85d1a" }
+          { vbo: alphaL.vbo, count: alphaL.count, model: mLeftKey, color: activeAlphaColor, role: "alpha" },
+          { vbo: alphaR.vbo, count: alphaR.count, model: mRightKey, color: activeAlphaColor, role: "alpha" },
+          { vbo: accL.vbo, count: accL.count, model: mLeftKey, color: activeAccentColor, role: "accent" },
+          { vbo: accR.vbo, count: accR.count, model: mRightKey, color: activeAccentColor, role: "accent" }
         ];
         const totalTris = caseL.parsed.nTri + botR.parsed.nTri + topR.parsed.nTri + mcuR.parsed.nTri
                         + alphaL.parsed.nTri + alphaR.parsed.nTri + accL.parsed.nTri + accR.parsed.nTri;
@@ -1002,6 +1086,8 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
   });
 
   window.addEventListener("resize", draw);
+  document.getElementById("matDot").style.background = activeColor;
+  renderPalettes();
   renderSwatches();
   syncTheme();
   setMode("split");
