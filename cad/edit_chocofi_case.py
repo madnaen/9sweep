@@ -477,13 +477,19 @@ def build_top(top_left: cq.Shape, is_right: bool, seal_trrs: bool = False) -> cq
 
     edited_wp = cq.Workplane(obj=rounded_top).union(tri_fill)
     if seal_trrs:
-        # Seal the upstream Chocofi +X TRRS cutout notch flush with the outer side wall (X=188.20..190.55)
+        # Match exact upstream Chocofi +X outer flank profile measured from top_LEFT at Y=-92.01:
+        #   inner X = 188.1834, outer X = 190.7900 (wall follows slight Y taper),
+        #   vertical wall Z = 1.50..2.81, top-outer fillet R = 0.99 mm -> (189.8000, 3.8000).
         trrs_plug = (
-            cq.Workplane("XY")
-            .workplane(offset=1.40)
-            .center(0.5 * (188.20 + 190.55), 0.5 * (-104.80 + -93.60))
-            .rect(190.55 - 188.20, -93.60 - -104.80)
-            .extrude(3.80 - 1.40)
+            cq.Workplane("XZ")
+            .workplane(offset=104.00)  # XZ workplane normal is -Y -> offset=104.00 puts plane at Y=-104.00
+            .moveTo(188.1834, 1.45)
+            .lineTo(190.7900, 1.45)
+            .lineTo(190.7900, 2.81)
+            .radiusArc((189.8000, 3.80), -0.99)
+            .lineTo(188.1834, 3.80)
+            .close()
+            .extrude(-8.60)  # XZ normal is -Y -> -8.60 sweeps +Y across Y = -104.00 .. -95.40 (full notch -103.6..-96.0)
         )
         edited_wp = edited_wp.union(trrs_plug)
     edited = edited_wp.val()
