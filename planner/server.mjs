@@ -46,6 +46,8 @@ const STL_FILES = {
   "9sweep_bottom_RIGHT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v2/9sweep_bottom_RIGHT.stl"),
   "9sweep_top_LEFT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v2/9sweep_top_LEFT.stl"),
   "9sweep_top_RIGHT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v2/9sweep_top_RIGHT.stl"),
+  "9sweep_top_wireless_LEFT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v2/9sweep_top_wireless_LEFT.stl"),
+  "9sweep_top_wireless_RIGHT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v2/9sweep_top_wireless_RIGHT.stl"),
   "9sweep_foot_L1_short.stl": path.join(REPO_ROOT, "cad/9sweep-case-v2/9sweep_foot_L1_short.stl"),
   "9sweep_foot_L2_tall.stl": path.join(REPO_ROOT, "cad/9sweep-case-v2/9sweep_foot_L2_tall.stl"),
   "9sweep_mcu_cover_LEFT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v2/9sweep_mcu_cover_LEFT.stl"),

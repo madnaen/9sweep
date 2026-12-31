@@ -451,10 +451,12 @@ def build_bottom(base_left: cq.Shape, is_right: bool) -> cq.Shape:
     return edited
 
 
-def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
+def build_top(top_left: cq.Shape, is_right: bool, seal_trrs: bool = False) -> cq.Shape:
     """Edit top.step directly: keep slim 116.5 x 95.2 mm silhouette, ALL 18 switch cutouts,
     and full hybrid access, while filleting the 13 sharp 90 deg outer corners directly (R=1.5-2.5 mm).
     Zero external toothpick rails; the 36.0 mm internal snap skirt holds the unified visor rock-solid.
+    When seal_trrs=True, seals the upstream +X TRRS side-wall notch (Y=-104.8..-93.6, Z=1.45..3.80)
+    flush with the outer flank for a seamless wireless Bluetooth case.
     """
     rounded_top = _round_sharp_outer_corners(top_left, TOP_OUTER_CORNERS, min_dz=1.5, label="top.step")
 
@@ -473,7 +475,18 @@ def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
         .extrude(2.20)
     )
 
-    edited = cq.Workplane(obj=rounded_top).union(tri_fill).val()
+    edited_wp = cq.Workplane(obj=rounded_top).union(tri_fill)
+    if seal_trrs:
+        # Seal the upstream Chocofi +X TRRS cutout notch flush with the outer side wall (X=188.20..190.55)
+        trrs_plug = (
+            cq.Workplane("XY")
+            .workplane(offset=1.40)
+            .center(0.5 * (188.20 + 190.55), 0.5 * (-104.80 + -93.60))
+            .rect(190.55 - 188.20, -93.60 - -104.80)
+            .extrude(3.80 - 1.40)
+        )
+        edited_wp = edited_wp.union(trrs_plug)
+    edited = edited_wp.val()
     if is_right:
         edited = cq.Workplane(obj=edited).mirror("YZ", basePointVector=(0.0, 0.0, 0.0)).val()
     return edited
@@ -779,6 +792,8 @@ def main() -> None:
     bot_r = build_bottom(orig_bot, is_right=True)
     top_l = build_top(orig_top, is_right=False)
     top_r = build_top(orig_top, is_right=True)
+    top_wl = build_top(orig_top, is_right=False, seal_trrs=True)
+    top_wr = build_top(orig_top, is_right=True, seal_trrs=True)
     foot_l1 = make_foot_l1()
     foot_l2 = make_foot_l2()
     mcu_l = build_mcu_cover(is_right=False, include_trrs=True)
@@ -793,6 +808,8 @@ def main() -> None:
     print(f"  MCU cover vs top.step overlap    : {mcu_l.intersect(top_l).Volume():.4f} mm3")
     print(f"  MCU wireless vs top.step overlap : {mcu_wl.intersect(top_l).Volume():.4f} mm3")
     print(f"  MCU OLED vs top.step overlap     : {mcu_ol.intersect(top_l).Volume():.4f} mm3")
+    print(f"  MCU OLED vs top_wireless overlap : {mcu_ol.intersect(top_wl).Volume():.4f} mm3")
+    print(f"  MCU wls vs top_wireless overlap  : {mcu_wl.intersect(top_wl).Volume():.4f} mm3")
 
     print("\n=== Exporting STEP + High-Res STL to cad/9sweep-case-v2/ ===")
     total_g = 0.0
@@ -813,6 +830,14 @@ def main() -> None:
     for name, shp in (
         ("9sweep_mcu_cover_wireless_LEFT", mcu_wl),
         ("9sweep_mcu_cover_wireless_RIGHT", mcu_wr),
+    ):
+        report_solid(name, shp, print_qty=1)
+        export_pair(name, shp)
+
+    print("\n=== Exporting Optional Sealed Wireless Top Shell (no TRRS side notch) ===")
+    for name, shp in (
+        ("9sweep_top_wireless_LEFT", top_wl),
+        ("9sweep_top_wireless_RIGHT", top_wr),
     ):
         report_solid(name, shp, print_qty=1)
         export_pair(name, shp)

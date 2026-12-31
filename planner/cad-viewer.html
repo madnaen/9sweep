@@ -910,11 +910,19 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
     };
   }
 
+  function getTopKey(side) {
+    return connMode === "ble" ? `9sweep_top_wireless_${side}.stl` : `9sweep_top_${side}.stl`;
+  }
+
   function getCasePartMeta() {
     const sLbl = caseSide === "LEFT" ? "Kiri" : "Kanan";
     if (casePart === "visor") return getVisorMeta(caseSide);
     if (casePart === "top") {
-      return { key: `9sweep_top_${caseSide}.stl`, title: `Case Atas ${sLbl}`, sub: "x1 | 16 sudut rounded mulus | plate terintegrasi 2.2 mm", isCase: true };
+      const k = getTopKey(caseSide);
+      const desc = connMode === "ble"
+        ? "x1 | Tanpa lubang TRRS samping | 16 sudut rounded | plate 2.2 mm"
+        : "x1 | Ada lubang TRRS samping | 16 sudut rounded | plate 2.2 mm";
+      return { key: k, title: `Case Atas ${sLbl} (${connMode === "ble" ? "Bluetooth" : "Kabel"})`, sub: desc, isCase: true };
     }
     if (casePart === "bottom") {
       const m = caseSide === "LEFT" ? "Morse 3 (...--)" : "Morse 6 (-....)";
@@ -930,6 +938,8 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
   }
 
   function buildCaseChatText() {
+    const tL = getTopKey("LEFT");
+    const tR = getTopKey("RIGHT");
     const vL = getVisorMeta("LEFT").key;
     const vR = getVisorMeta("RIGHT").key;
     const modeDesc = connMode === "wired" ? "Kabel TRRS" : (useOled ? "Bluetooth + OLED 0.91\"" : "Bluetooth polos");
@@ -938,8 +948,8 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
 File yang dicetak (8 part):
 - 9sweep_bottom_LEFT.stl : 1 pcs
 - 9sweep_bottom_RIGHT.stl : 1 pcs
-- 9sweep_top_LEFT.stl : 1 pcs
-- 9sweep_top_RIGHT.stl : 1 pcs
+- ${tL} : 1 pcs
+- ${tR} : 1 pcs
 - 9sweep_foot_L1_short.stl : 4 pcs
 - 9sweep_foot_L2_tall.stl : 4 pcs
 - ${vL} : 1 pcs
@@ -966,7 +976,7 @@ Boleh minta screenshot estimasi total berat di slicer dan total harganya ya kak?
     try {
       const [bot, top, mcu] = await Promise.all([
         getGpuMesh(`9sweep_bottom_${caseSide}.stl`, false),
-        getGpuMesh(`9sweep_top_${caseSide}.stl`, false),
+        getGpuMesh(getTopKey(caseSide), false),
         getGpuMesh(vMeta.key, false)
       ]);
       const cx = caseSide === "LEFT" ? -132.0 : 132.0;
@@ -1011,10 +1021,10 @@ Boleh minta screenshot estimasi total berat di slicer dan total harganya ya kak?
         const uniqueCaps = [...new Set(SWITCH_LAYOUT.map((s) => s[3]))];
         const [botL, topL, mcuL, botR, topR, mcuR, ...capMeshes] = await Promise.all([
           getGpuMesh("9sweep_bottom_LEFT.stl", false),
-          getGpuMesh("9sweep_top_LEFT.stl", false),
+          getGpuMesh(getTopKey("LEFT"), false),
           getGpuMesh(mcuLKey, false),
           getGpuMesh("9sweep_bottom_RIGHT.stl", false),
-          getGpuMesh("9sweep_top_RIGHT.stl", false),
+          getGpuMesh(getTopKey("RIGHT"), false),
           getGpuMesh(mcuRKey, false),
           ...uniqueCaps.map((k) => getGpuMesh(k, false))
         ]);
@@ -1047,10 +1057,10 @@ Boleh minta screenshot estimasi total berat di slicer dan total harganya ya kak?
       } else {
         const [botL, topL, mcuL, botR, topR, mcuR, alphaL, alphaR, accL, accR] = await Promise.all([
           getGpuMesh("9sweep_bottom_LEFT.stl", false),
-          getGpuMesh("9sweep_top_LEFT.stl", false),
+          getGpuMesh(getTopKey("LEFT"), false),
           getGpuMesh(mcuLKey, false),
           getGpuMesh("9sweep_bottom_RIGHT.stl", false),
-          getGpuMesh("9sweep_top_RIGHT.stl", false),
+          getGpuMesh(getTopKey("RIGHT"), false),
           getGpuMesh(mcuRKey, false),
           getGpuMesh(preset.alphaL, false),
           getGpuMesh(preset.alphaR, false),
@@ -1194,7 +1204,7 @@ Boleh minta screenshot estimasi total berat di slicer dan total harganya ya kak?
           casePart = id; renderOptionBar(); loadActiveCase();
         }));
       });
-      if (casePart === "full" || casePart === "visor") {
+      if (casePart === "full" || casePart === "top" || casePart === "visor") {
         addDockSep(bar);
         appendVersionControls(bar, loadActiveCase);
       }
