@@ -170,9 +170,9 @@
 
   <div class="ledger-band" aria-label="Ringkasan anggaran dan progres">
     <div class="ledger-cell">
-      <div class="ledger-kicker">Estimasi Bahan Keyboard</div>
+      <div class="ledger-kicker">Estimasi Bahan Wajib</div>
       <div class="ledger-hero-val" id="metricTotal">Rp0</div>
-      <div class="ledger-sub" id="metricRange">Wajib + Opsional</div>
+      <div class="ledger-sub" id="metricRange">Opsional + Alat terpisah</div>
     </div>
     <div class="ledger-cell">
       <div class="ledger-kicker">Sudah Dibeli</div>
@@ -601,24 +601,24 @@
     const tools = active.filter(isTool);
     const chk = active.filter((i) => i.checked || isOwned(i));
     const reqParts = parts.filter((i) => i.need === "WAJIB");
-    const toBuyAll = active.filter((i) => !isOwned(i));
+    const optParts = parts.filter((i) => i.need !== "WAJIB");
     const spentItems = active.filter((i) => i.checked && !isOwned(i));
-    const tMin = toBuyAll.reduce((s, i) => s + itemTotals(i).min, 0);
-    const tMax = toBuyAll.reduce((s, i) => s + itemTotals(i).max, 0);
-    const pMin = parts.filter((i) => !isOwned(i)).reduce((s, i) => s + itemTotals(i).min, 0);
     const tlMin = tools.filter((i) => !isOwned(i)).reduce((s, i) => s + itemTotals(i).min, 0);
     const rMin = reqParts.filter((i) => !isOwned(i)).reduce((s, i) => s + itemTotals(i).min, 0);
+    const rMax = reqParts.filter((i) => !isOwned(i)).reduce((s, i) => s + itemTotals(i).max, 0);
+    const srMin = reqParts.filter((i) => i.checked && !isOwned(i)).reduce((s, i) => s + itemTotals(i).min, 0);
+    const srMax = reqParts.filter((i) => i.checked && !isOwned(i)).reduce((s, i) => s + itemTotals(i).max, 0);
+    const oMin = optParts.filter((i) => !isOwned(i)).reduce((s, i) => s + itemTotals(i).min, 0);
     const sMin = spentItems.reduce((s, i) => s + itemTotals(i).min, 0);
-    const sMax = spentItems.reduce((s, i) => s + itemTotals(i).max, 0);
     const ownedCount = active.filter(isOwned).length;
     const skipCount = all.filter(isSkipped).length;
-    document.getElementById("metricTotal").textContent = formatIDR(pMin);
+    document.getElementById("metricTotal").textContent = formatIDR(rMin);
     document.getElementById("metricRange").textContent =
-      "Wajib " + formatIDR(rMin) + " | Alat " + formatIDR(tlMin) +
+      "Opsional " + formatIDR(oMin) + " | Alat " + formatIDR(tlMin) +
       (ownedCount ? " | Ada " + ownedCount : "") +
       (skipCount ? " | Ga jadi " + skipCount : "");
     document.getElementById("metricSpent").textContent = formatIDR(sMin);
-    document.getElementById("metricRemaining").textContent = "Sisa beli " + formatRange(Math.max(0, tMin - sMin), Math.max(0, tMax - sMax));
+    document.getElementById("metricRemaining").textContent = "Sisa wajib " + formatRange(Math.max(0, rMin - srMin), Math.max(0, rMax - srMax));
     document.getElementById("metricProgress").textContent = chk.length + " / " + active.length;
     document.getElementById("progressFill").style.width = (active.length ? Math.round((chk.length / active.length) * 100) : 0) + "%";
     const mcu = active.find((i) => i.category === "MCU");
