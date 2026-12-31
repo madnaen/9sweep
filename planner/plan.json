@@ -1,7 +1,5 @@
 {
   "theme": "dark",
-  "selectedLayer": 2,
-  "viewMode": "3d",
   "filter": "ALL",
   "search": "",
   "notes": "",
@@ -14,16 +12,6 @@
     "c6": false,
     "c7": false,
     "c8": false
-  },
-  "design": {
-    "caseColor": "#1f2023",
-    "alphaColor": "#dfd5c3",
-    "accentColor": "#2b5fd9",
-    "tentingDeg": 0,
-    "showMagsafe": true,
-    "showEmboss": true,
-    "showMagUsb": true,
-    "exploded": false
   },
   "items": [
     {
@@ -164,8 +152,8 @@
       "unit": "pcs",
       "priceMin": 25000,
       "priceMax": 65000,
-      "status": "RENCANA",
-      "checked": false,
+      "status": "SUDAH_ADA",
+      "checked": true,
       "shopLink": "",
       "refLink": "",
       "note": "Wajib support transfer DATA (bukan charge-only) untuk flash UF2 ke MacBook dan mode kabel."
@@ -188,19 +176,35 @@
     },
     {
       "id": "kapton-tape",
-      "name": "Kapton Tape + Double Tape Tipis (Isolasi)",
+      "name": "Kapton Tape Isolasi Anti Panas (2.0cm / 20mm)",
       "category": "POWER",
       "need": "WAJIB",
       "priceMode": "TOTAL",
       "qty": 1,
-      "unit": "set",
-      "priceMin": 10000,
+      "unit": "roll",
+      "priceMin": 12250,
       "priceMax": 25000,
       "status": "RENCANA",
       "checked": false,
       "shopLink": "",
       "refLink": "",
-      "note": "Wajib membungkus bawah nRF52840 SuperMini & menempel baterai PowerPro 401230 agar tidak korslet ke pin solder PCB."
+      "note": "Wajib untuk isolasi listrik anti korslet di bawah nRF52840 SuperMini dan area solderan PCB dekat baterai. Pilih lebar 2.0cm (20mm); cek harga varian setelah dipilih."
+    },
+    {
+      "id": "double-tape",
+      "name": "Double Tape Tipis (Non-Foam)",
+      "category": "POWER",
+      "need": "OPSIONAL",
+      "priceMode": "TOTAL",
+      "qty": 1,
+      "unit": "roll",
+      "priceMin": 3000,
+      "priceMax": 10000,
+      "status": "RENCANA",
+      "checked": false,
+      "shopLink": "",
+      "refLink": "",
+      "note": "Opsional untuk menempel baterai PowerPro 401230 agar tidak goyang (pilih tipe kertas/tisu tipis, bukan double tape busa tebal). Bisa tandai Sudah Ada jika sudah punya di rumah."
     },
     {
       "id": "case3d",
@@ -226,11 +230,11 @@
       "priceMode": "TOTAL",
       "qty": 12,
       "unit": "pcs",
-      "priceMin": 5000,
-      "priceMax": 15000,
-      "status": "RENCANA",
+      "priceMin": 14960,
+      "priceMax": 14960,
+      "status": "DIPILIH",
       "checked": false,
-      "shopLink": "",
+      "shopLink": "https://shopee.co.id/Baut-Screw-M2-M2-5-M3-Skrup-Hitam-Baud-Untuk-Laptop-HP-ASUS-LENOVO-ACER-Flat-Head-Kepala-Datar-i.1247690285.24487825266?extraParams=%7B%22display_model_id%22%3A306907643553%2C%22model_selection_logic%22%3A3%7D&image_ids=id-11134207-7ra0m-mcvgw3ma69x110",
       "refLink": "",
       "note": "10 dipakai (5 boss per sisi) + 2 cadangan. Lubang boss 9sweep-case-v2 = dia 2.20mm, kedalaman total 6.20mm (MAX panjang 6mm agar tidak tembus lantai). Kepala pan/flat kecil. Jangan pakai heat-set insert."
     },
@@ -387,10 +391,10 @@
       "qty": 1,
       "unit": "set",
       "priceMin": 30000,
-      "priceMax": 60000,
+      "priceMax": 30000,
       "status": "RENCANA",
       "checked": false,
-      "shopLink": "",
+      "shopLink": "https://shopee.co.id/LUBE-KEYLAB-GPL-205G0-GPL-205G0-SWITCH-LUBE-5-GRAM-i.1839517514.50473613486?extraParams=%7B%22display_model_id%22%3A406886127513%2C%22model_selection_logic%22%3A3%7D&image_ids=sg-11134201-8259n-mx2u7ae4xycea3",
       "refLink": "",
       "note": "Bikin Kailh Choc v1 linear jauh lebih halus & senyap. 1 jar kecil 2-3ml + kuas tipis cukup untuk 40 switch."
     },
@@ -474,5 +478,17 @@
       "refLink": "",
       "note": "Untuk cek kontinuitas, polaritas B+/B- baterai PowerPro 401230, dan pastikan tidak ada short sebelum colok ke MacBook."
     }
-  ]
+  ],
+  "selectedLayer": 2,
+  "viewMode": "3d",
+  "design": {
+    "caseColor": "#1f2023",
+    "alphaColor": "#dfd5c3",
+    "accentColor": "#2b5fd9",
+    "tentingDeg": 0,
+    "showMagsafe": true,
+    "showEmboss": true,
+    "showMagUsb": true,
+    "exploded": false
+  }
 }
