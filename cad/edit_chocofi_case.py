@@ -478,28 +478,23 @@ def build_top(top_left: cq.Shape, is_right: bool, seal_trrs: bool = False) -> cq
     edited_wp = cq.Workplane(obj=rounded_top).union(tri_fill)
     edited = edited_wp.val()
     if seal_trrs:
-        # Exact loft matching the upstream +X outer wall slope & R=0.99 fillet:
-        #   rear  Y = -95.86 -> outer X = 190.788
-        #   front Y = -103.79 -> outer X = 190.801
-        def _x_at(y_pos: float) -> float:
-            return 190.788 + (190.801 - 190.788) * (y_pos - (-95.86)) / (-103.79 - (-95.86))
-
-        def _wall_wire(y_pos: float, x_out: float) -> cq.Wire:
-            return (
-                cq.Workplane("XZ")
-                .workplane(offset=-y_pos)
-                .moveTo(188.183, 1.50)
-                .lineTo(x_out, 1.50)
-                .lineTo(x_out, 2.81)
-                .radiusArc((x_out - 0.99, 3.80), -0.99)
-                .lineTo(188.183, 3.80)
-                .close()
-                .val()
-            )
-        trrs_plug = cq.Solid.makeLoft(
-            [_wall_wire(-103.95, _x_at(-103.95)), _wall_wire(-95.70, _x_at(-95.70))],
-            ruled=True,
-        )
+        # Exact convex R=0.99 filleted plug aligned to real upstream outer flank plane & cylinder axis:
+        #   axis = (189.8058, -100.8211, 2.8100), dir = (-0.001629, 0.999999, 0.000000) (+0.0933 deg)
+        # Uses .edges(">X and >Z").fillet(0.99) instead of radiusArc to guarantee convex round-over.
+        ax_x, ax_y = 189.8058, -100.8211
+        plug_w = 2.55
+        plug_l = 8.35
+        ang_deg = math.degrees(math.atan2(0.001629, 0.999999))
+        trrs_plug = (
+            cq.Workplane("XY")
+            .workplane(offset=1.60)
+            .center(ax_x + 0.99 - plug_w * 0.5, ax_y + 1.00)
+            .rect(plug_w, plug_l)
+            .extrude(2.20)
+            .edges(">X and >Z")
+            .fillet(0.99)
+            .rotate((ax_x, ax_y, 0.0), (ax_x, ax_y, 1.0), ang_deg)
+        ).val()
         base_vol = edited.Volume()
         edited = edited.fuse(trrs_plug).clean()
         if edited.Volume() - base_vol < 35.0:
