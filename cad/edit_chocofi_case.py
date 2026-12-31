@@ -496,7 +496,16 @@ def build_top(top_left: cq.Shape, is_right: bool, seal_trrs: bool = False) -> cq
             .rotate((ax_x, ax_y, 0.0), (ax_x, ax_y, 1.0), ang_deg)
         ).val()
         base_vol = edited.Volume()
-        edited = edited.fuse(trrs_plug).clean()
+        # Also fill the tiny upstream front inner-corner relief (Y=-104.75..-103.70, X=188.18..189.60)
+        # without ever touching the outer R=0.99 mm flank fillet.
+        inner_corner_fill = (
+            cq.Workplane("XY")
+            .workplane(offset=1.60)
+            .center(0.5 * (188.20 + 189.60), 0.5 * (-104.75 + -103.65))
+            .rect(189.60 - 188.20, -103.65 - -104.75)
+            .extrude(2.20)
+        ).val()
+        edited = edited.fuse(trrs_plug).fuse(inner_corner_fill).clean()
         real_solids = [s for s in edited.Solids() if s.Volume() > 1.0]
         if len(real_solids) != 1:
             raise RuntimeError(f"Expected 1 solid after TRRS plug fuse, got {len(real_solids)}")
