@@ -487,16 +487,20 @@ def build_top(top_left: cq.Shape, is_right: bool, seal_trrs: bool = False) -> cq
         ang_deg = math.degrees(math.atan2(0.001629, 0.999999))
         trrs_plug = (
             cq.Workplane("XY")
-            .workplane(offset=1.50)
+            .workplane(offset=1.60)
             .center(ax_x + 0.99 - plug_w * 0.5, ax_y + 1.37)
             .rect(plug_w, plug_l)
-            .extrude(2.30)
+            .extrude(2.20)
             .edges(">X and >Z")
             .fillet(0.99)
             .rotate((ax_x, ax_y, 0.0), (ax_x, ax_y, 1.0), ang_deg)
         ).val()
         base_vol = edited.Volume()
         edited = edited.fuse(trrs_plug).clean()
+        real_solids = [s for s in edited.Solids() if s.Volume() > 1.0]
+        if len(real_solids) != 1:
+            raise RuntimeError(f"Expected 1 solid after TRRS plug fuse, got {len(real_solids)}")
+        edited = real_solids[0]
         if edited.Volume() - base_vol < 35.0:
             raise RuntimeError(f"TRRS wall plug did not fuse properly: diff={edited.Volume() - base_vol:.3f} mm3")
     if is_right:
