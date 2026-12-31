@@ -150,6 +150,30 @@
     margin: 0 0 6px;
   }
   .swatch-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .custom-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .custom-chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--border);
+    background: var(--surface-well);
+    border-radius: 5px;
+    padding: 4px 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+  .custom-chip input[type="color"] {
+    width: 18px;
+    height: 18px;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 3px;
+  }
   .palette-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
   .palette-btn {
     display: flex;
@@ -382,6 +406,14 @@
         <div class="palette-grid" id="palettes"></div>
       </div>
       <div>
+        <p class="pop-label">Custom Warna Bebas</p>
+        <div class="custom-row">
+          <label class="custom-chip"><input type="color" id="pickCase" value="#c8cdd3">Case</label>
+          <label class="custom-chip"><input type="color" id="pickAlpha" value="#f2f3f5">Alpha</label>
+          <label class="custom-chip"><input type="color" id="pickAccent" value="#484c52">Aksen</label>
+        </div>
+      </div>
+      <div>
         <p class="pop-label">Warna Case / Satuan</p>
         <div class="swatch-row" id="swatches"></div>
       </div>
@@ -496,6 +528,8 @@
   ];
 
   const PALETTES = [
+    { id: "silvermono", name: "Silver Mono", case: "#c8cdd3", alpha: "#f2f3f5", accent: "#484c52" },
+    { id: "darkchrome", name: "Dark Chrome", case: "#25272b", alpha: "#454952", accent: "#6e2639" },
     { id: "studio", name: "Studio", case: "#2a2b2e", alpha: "#f0ece3", accent: "#e85d1a" },
     { id: "titanium", name: "Titanium", case: "#8b95a5", alpha: "#f0ece3", accent: "#e85d1a" },
     { id: "monobone", name: "Mono Bone", case: "#d6ccb8", alpha: "#f0ece3", accent: "#2a2b2e" },
@@ -566,10 +600,10 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
   let splitTilt = "L2";         // "L2" | "flat"
   let keycapPartIdx = 0;
   let refPartKey = REF_PARTS[0].key;
-  let activePaletteId = "studio";
-  let activeColor = "#2a2b2e";
-  let activeAlphaColor = "#f0ece3";
-  let activeAccentColor = "#e85d1a";
+  let activePaletteId = "silvermono";
+  let activeColor = "#c8cdd3";
+  let activeAlphaColor = "#f2f3f5";
+  let activeAccentColor = "#484c52";
   let activeFinish = "satin";
   let theme = "dark";
 
@@ -828,6 +862,7 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
         activeAlphaColor = p.alpha;
         activeAccentColor = p.accent;
         document.getElementById("matDot").style.background = p.case;
+        syncColorPickers();
         renderPalettes();
         renderSwatches();
         applyPaletteToScene();
@@ -835,6 +870,12 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
       });
       w.appendChild(b);
     });
+  }
+
+  function syncColorPickers() {
+    document.getElementById("pickCase").value = activeColor;
+    document.getElementById("pickAlpha").value = activeAlphaColor;
+    document.getElementById("pickAccent").value = activeAccentColor;
   }
 
   function applyPaletteToScene() {
@@ -845,6 +886,17 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
     });
   }
 
+  [["pickCase", (v) => { activeColor = v; document.getElementById("matDot").style.background = v; }],
+   ["pickAlpha", (v) => { activeAlphaColor = v; }],
+   ["pickAccent", (v) => { activeAccentColor = v; }]
+  ].forEach(([id, applyFn]) => {
+    document.getElementById(id).addEventListener("input", (e) => {
+      activePaletteId = "";
+      applyFn(e.target.value);
+      renderPalettes(); renderSwatches(); applyPaletteToScene(); draw();
+    });
+  });
+
   function renderSwatches() {
     const w = document.getElementById("swatches"); w.innerHTML = "";
     SWATCHES.forEach((s) => {
@@ -854,6 +906,7 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
         activePaletteId = "";
         activeColor = s.hex;
         document.getElementById("matDot").style.background = s.hex;
+        syncColorPickers();
         renderPalettes(); renderSwatches(); draw();
       });
       w.appendChild(b);
