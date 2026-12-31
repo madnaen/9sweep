@@ -479,15 +479,15 @@ def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
     return edited
 
 
-def build_mcu_cover(is_right: bool) -> cq.Shape:
+def build_mcu_cover(is_right: bool, include_trrs: bool = True) -> cq.Shape:
     """UNIFIED factory-matched curved visor covering BOTH MCU bay AND TRRS jack + ResetSW!
 
     One continuous seamless sweep from rear (Y=-53.8, USB-C Z=11.90) down to front
     (Y=-104.8, TRRS end Z=8.80, ceiling Z=7.55 > MJ-4PP-9 Z=6.40):
       - Rear (+Y=-53.8): precision Type-C pill cutout (9.80 x 4.00 mm, center Z=9.00)
-      - Right flank (+X=188.95, Y=-99.83): precision Ø6.8 mm TRRS 3.5 mm barrel arch
-      - Roof: true through-hole stencil "9 / bar / SWEEP" with bridges (solids=1!)
-      - Snap-off access to SuperMini, PowerPro 401230, ResetSW, AND MJ-4PP-9 jack!
+      - Right flank (+X=188.95, Y=-99.83): precision TRRS arch when include_trrs=True,
+        or sealed seamless flank when include_trrs=False (pure wireless ZMK build).
+      - Snap-off access to SuperMini, PowerPro 401230, ResetSW, AND optional MJ-4PP-9 jack!
     """
     cx = 178.15
     y_front = -104.8
@@ -627,17 +627,18 @@ def build_mcu_cover(is_right: bool) -> cq.Shape:
     )
     cover = cover.cut(usbc_cut).cut(usbc_flare)
 
-    # 5b. Precision TRRS 3.5 mm jack side cutout on +X right flank (clears full 6.0x5.0 mm MJ-4PP-9 body!)
-    trrs_side_cut = (
-        cq.Workplane("YZ")
-        .workplane(offset=185.0)
-        .center(-99.83, 4.30)
-        .rect(6.8, 5.4)
-        .extrude(6.0)
-        .edges("|X and >Z")
-        .fillet(1.4)
-    )
-    cover = cover.cut(trrs_side_cut)
+    # 5b. Optional TRRS 3.5 mm jack side cutout on +X right flank (clears full 6.0x5.0 mm MJ-4PP-9 body!)
+    if include_trrs:
+        trrs_side_cut = (
+            cq.Workplane("YZ")
+            .workplane(offset=185.0)
+            .center(-99.83, 4.30)
+            .rect(6.8, 5.4)
+            .extrude(6.0)
+            .edges("|X and >Z")
+            .fillet(1.4)
+        )
+        cover = cover.cut(trrs_side_cut)
 
     cover_shape = cover.val()
     txt_cx = cx + 4.4  # top-right corner of the visor (+X, near +Y rear)
@@ -739,12 +740,15 @@ def main() -> None:
     top_r = build_top(orig_top, is_right=True)
     foot_l1 = make_foot_l1()
     foot_l2 = make_foot_l2()
-    mcu_l = build_mcu_cover(is_right=False)
-    mcu_r = build_mcu_cover(is_right=True)
+    mcu_l = build_mcu_cover(is_right=False, include_trrs=True)
+    mcu_r = build_mcu_cover(is_right=True, include_trrs=True)
+    mcu_wl = build_mcu_cover(is_right=False, include_trrs=False)
+    mcu_wr = build_mcu_cover(is_right=True, include_trrs=False)
 
     verify_upstream_preserved(orig_bot, bot_l, orig_top, top_l)
     check_sweep_interference(bot_l, foot_l1, foot_l2)
     print(f"  MCU cover vs top.step overlap    : {mcu_l.intersect(top_l).Volume():.4f} mm3")
+    print(f"  MCU wireless vs top.step overlap : {mcu_wl.intersect(top_l).Volume():.4f} mm3")
 
     print("\n=== Exporting STEP + High-Res STL to cad/9sweep-case-v2/ ===")
     total_g = 0.0
@@ -759,6 +763,14 @@ def main() -> None:
         ("9sweep_mcu_cover_RIGHT", mcu_r, 1),
     ):
         total_g += report_solid(name, shp, print_qty=qty)
+        export_pair(name, shp)
+
+    print("\n=== Exporting Optional Wireless Visor Variant (no TRRS port) ===")
+    for name, shp in (
+        ("9sweep_mcu_cover_wireless_LEFT", mcu_wl),
+        ("9sweep_mcu_cover_wireless_RIGHT", mcu_wr),
+    ):
+        report_solid(name, shp, print_qty=1)
         export_pair(name, shp)
 
     print("\n=== Exporting Preview Assemblies (STL only) ===")
