@@ -448,6 +448,26 @@ def build_bottom(base_left: cq.Shape, is_right: bool) -> cq.Shape:
         edited = edited.cut(sym)
         cursor += w + gap
 
+    # Hidden L / R & "9" marks recessed 0.30 mm inside the rear kickstand pocket ceilings (Z=-3.20 -> -2.90,
+    # leaves 0.90 mm solid floor to PCB cavity Z=-2.00; only visible when the folding feet are deployed!)
+    hx_outer = -HINGE_XS[0] if is_right else HINGE_XS[0]
+    hx_inner = -HINGE_XS[1] if is_right else HINGE_XS[1]
+    pocket_mark_y = -62.5
+    side_lbl = "R" if is_right else "L"
+    mark_side = (
+        cq.Workplane("XY")
+        .workplane(offset=-3.25)
+        .center(hx_outer, pocket_mark_y)
+        .text(side_lbl, fontsize=4.2, distance=0.35, font="Arial", kind="bold", halign="center", valign="center")
+    ).mirror("YZ", basePointVector=(hx_outer, pocket_mark_y, 0.0)).val()
+    mark_num = (
+        cq.Workplane("XY")
+        .workplane(offset=-3.25)
+        .center(hx_inner, pocket_mark_y)
+        .text("9", fontsize=4.2, distance=0.35, font="Arial", kind="bold", halign="center", valign="center")
+    ).mirror("YZ", basePointVector=(hx_inner, pocket_mark_y, 0.0)).val()
+    edited = edited.cut(mark_side).cut(mark_num)
+
     return edited
 
 
@@ -695,7 +715,28 @@ def build_mcu_cover(is_right: bool, include_trrs: bool = True, include_oled: boo
             .edges("|Z")
             .fillet(2.0)
         )
-        cover = cover.cut(oled_cut).cut(oled_flare)
+        # Subtle recessed camera-style bezel ring around the OLED window (0.28 mm deep, leaves >=0.97 mm wall)
+        oled_bezel = (
+            cq.Workplane("XY")
+            .workplane(offset=13.72)
+            .center(cx, oled_cy)
+            .rect(11.4, 27.2)
+            .extrude(2.0)
+            .edges("|Z")
+            .fillet(2.4)
+        )
+        cover = cover.cut(oled_cut).cut(oled_flare).cut(oled_bezel)
+
+    # 5b2. Three blind industrial micro-grooves on outer +X visor flank (0.35 mm deep, leaves 0.90 mm solid wall)
+    for gy in (-62.0, -64.4, -66.8):
+        groove = (
+            cq.Workplane("YZ")
+            .workplane(offset=cx + outer_w * 0.5 - 0.35)
+            .center(gy, 7.60)
+            .slot2D(3.2, 0.85, angle=90.0)
+            .extrude(1.0)
+        )
+        cover = cover.cut(groove)
 
     # 5c. Optional TRRS 3.5 mm jack side cutout on +X right flank (clears full 6.0x5.0 mm MJ-4PP-9 body!)
     if include_trrs:
@@ -723,8 +764,8 @@ def build_mcu_cover(is_right: bool, include_trrs: bool = True, include_oled: boo
         mark_9 = (
             cq.Workplane("XY")
             .workplane(offset=14.00 - 0.25)
-            .center(oled_txt_cx, -57.6)
-            .text("9", fontsize=3.6, distance=0.63, font="Arial", kind="bold", halign="center", valign="center")
+            .center(oled_txt_cx, -57.45)
+            .text("9", fontsize=3.5, distance=0.63, font="Arial", kind="bold", halign="center", valign="center")
         ).val()
         cover_shape = cq.Workplane(obj=cover_shape).union(cq.Workplane(obj=mark_9)).val()
     else:
