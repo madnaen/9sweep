@@ -12,12 +12,12 @@ Repo ini dirancang agar siapa pun yang mereproduksi `9sweep` bisa memilih jalur 
 
 ## Cara Build & Flash ZMK Wireless (`firmware/zmk-config/`)
 
-Konfigurasi di `firmware/zmk-config/` memakai **ZMK `v0.3.0`** dengan shield `corne_left` / `corne_right` dan `zmk,physical-layout = &foostan_corne_5col_layout` (36 tombol, identik dengan matriks [Chocofi](https://github.com/pashutk/chocofi)).
+Konfigurasi di `firmware/zmk-config/` memakai **ZMK `main` (Zephyr 4.1 / HWMv2, board `nice_nano//zmk`)** dengan shield `corne_left` / `corne_right` dan `zmk,physical-layout = &foostan_corne_5col_layout` (36 tombol, identik dengan matriks [Chocofi](https://github.com/pashutk/chocofi)).
 
 ### 1. Ambil file `.uf2`
 1. Buka tab **Actions** di repository GitHub (`madnaen/9sweep`).
 2. Pilih workflow **Build 9sweep ZMK Firmware** yang hijau (atau klik **Run workflow** secara manual).
-3. Unduh artifact `9sweep-zmk-firmware.zip`, lalu ekstrak. Di dalamnya ada 3 file:
+3. Unduh 3 artifact `.uf2`:
    - `9sweep_left.uf2` (Central / USB-C ke MacBook)
    - `9sweep_right.uf2` (Peripheral / selalu BLE ke kiri)
    - `settings_reset.uf2` (hapus pairing Bluetooth bila perlu reset)

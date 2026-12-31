@@ -14,8 +14,69 @@ on:
 
 jobs:
   build:
-    uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@v0.3.0
-    with:
-      build_matrix_path: firmware/zmk-config/build.yaml
-      config_path: firmware/zmk-config/config
-      archive_name: 9sweep-zmk-firmware
+    name: Build (${{ matrix.artifact }})
+    runs-on: ubuntu-latest
+    container:
+      image: zmkfirmware/zmk-build-arm:stable
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - board: nice_nano//zmk
+            shield: corne_left
+            artifact: 9sweep_left
+          - board: nice_nano//zmk
+            shield: corne_right
+            artifact: 9sweep_right
+          - board: nice_nano//zmk
+            shield: settings_reset
+            artifact: settings_reset
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare isolated west workspace
+        run: |
+          ws="${TMPDIR:-/tmp}/zmk-ws"
+          mkdir -p "${ws}/config"
+          cp -R firmware/zmk-config/config/* "${ws}/config/"
+          echo "WS=${ws}" >> "${GITHUB_ENV}"
+          echo "BUILD_DIR=${TMPDIR:-/tmp}/zmk-build" >> "${GITHUB_ENV}"
+
+      - name: Cache west modules
+        uses: actions/cache@v4
+        continue-on-error: true
+        with:
+          path: |
+            /tmp/zmk-ws/modules/
+            /tmp/zmk-ws/tools/
+            /tmp/zmk-ws/zephyr/
+            /tmp/zmk-ws/bootloader/
+            /tmp/zmk-ws/zmk/
+          key: zmk-4.1-${{ hashFiles('firmware/zmk-config/config/west.yml') }}
+          restore-keys: |
+            zmk-4.1-
+
+      - name: West Init & Update
+        working-directory: ${{ env.WS }}
+        run: |
+          if [ ! -d .west ]; then
+            west init -l config
+          fi
+          west update --fetch-opt=--filter=tree:0
+          west zephyr-export
+
+      - name: West Build
+        working-directory: ${{ env.WS }}
+        run: |
+          west build -s zmk/app -d "${BUILD_DIR}" -b "${{ matrix.board }}" -- \
+            -DSHIELD="${{ matrix.shield }}" \
+            -DZMK_CONFIG="${WS}/config"
+          mkdir -p "${GITHUB_WORKSPACE}/artifacts"
+          cp "${BUILD_DIR}/zephyr/zmk.uf2" "${GITHUB_WORKSPACE}/artifacts/${{ matrix.artifact }}.uf2"
+
+      - name: Upload firmware artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: artifacts/${{ matrix.artifact }}.uf2
