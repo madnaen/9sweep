@@ -22,7 +22,9 @@
 #include "split_proto.h"
 #include "config_blob.h"
 #include "nvm_ring.h"
+#include "nvm_nrf52840.h"
 #include "live_proto.h"
+#include "live_handler.h"
 #include "9sweep_core_f32.h"
 
 static KaraBareState g_kara_state;
@@ -32,7 +34,9 @@ static HidKeyboardReport g_last_report;
 static PowerIdleState g_idle_state;
 static SplitRxState g_split_rx;
 static SweepConfigBlob g_config;
+static NvmRing g_nvm;
 static LiveParser g_live_parser;
+static LiveContext g_live_ctx;
 
 int main(void) {
     board_init();
@@ -43,8 +47,17 @@ int main(void) {
     keymap_init(&g_keymap);
     kara_init(&g_kara_state);
     split_rx_init(&g_split_rx);
-    config_blob_defaults(&g_config);
+    nvm_ring_init(&g_nvm, nvm_nrf52840_ops());
+    (void)nvm_ring_load_latest(&g_nvm, &g_config);
+    g_keymap.base_colemak = (g_config.default_layer == 1U);
     live_parser_init(&g_live_parser);
+    g_live_ctx.nvm = &g_nvm;
+    g_live_ctx.cfg = &g_config;
+    g_live_ctx.keymap = &g_keymap;
+    g_live_ctx.kara = &g_kara_state;
+    g_live_ctx.batt_pct = 100U;
+    g_live_ctx.vbus_connected = false;
+    g_live_ctx.reboot_to_uf2 = false;
     power_idle_init(&g_idle_state, g_config.idle_sleep_ms, board_millis());
 
     uint32_t last_blink_ms = 0U;
@@ -84,8 +97,8 @@ int main(void) {
         /* 2. Tick keymap engine & produce 6KRO USB HID report */
         keymap_tick(&g_keymap, now_ms, &g_last_report);
 
-        /* Soft UF2 bootloader jump triggered by FN + Y */
-        if (g_keymap.bootloader_requested) {
+        /* Soft UF2 bootloader jump triggered by FN + Y or live GUI command */
+        if (g_keymap.bootloader_requested || g_live_ctx.reboot_to_uf2) {
             board_reboot_to_uf2();
         }
 
@@ -104,6 +117,9 @@ int main(void) {
                 batt_ok = false;
             }
         }
+
+        g_live_ctx.batt_pct = (uint8_t)batt_pct;
+        g_live_ctx.vbus_connected = board_vbus_detected();
 
         /* 4. Step Kara float32 supervision core */
         KaraBareInputs in = {

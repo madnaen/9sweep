@@ -23,6 +23,7 @@
 #include "../src/config_blob.h"
 #include "../src/nvm_ring.h"
 #include "../src/live_proto.h"
+#include "../src/live_handler.h"
 #include "../../../kara/out/9sweep_core_f32.h"
 
 static bool report_has_key(const HidKeyboardReport *r, uint8_t key) {
@@ -417,6 +418,74 @@ static void test_nvm_consumer_and_live_proto(void) {
         }
     }
     assert(!got);
+
+    /* 4. End-to-end live command dispatcher against simulated NOR flash */
+    KaraBareState ks;
+    kara_init(&ks);
+    ks.ble_power_save = true;
+    SweepKeymapState km;
+    keymap_init(&km);
+    config_blob_defaults(&cfg);
+    LiveContext ctx = {
+        .nvm = &ring,
+        .cfg = &cfg,
+        .keymap = &km,
+        .kara = &ks,
+        .batt_pct = 18U,
+        .vbus_connected = true,
+        .reboot_to_uf2 = false,
+    };
+
+    uint8_t reply[LIVE_MAX_FRAME];
+    LiveFrame req, resp;
+    LiveParser rlp;
+    uint32_t rlen;
+
+    /* PING -> ACK "9SWP" */
+    req.cmd = LIVE_CMD_PING; req.len = 0U;
+    rlen = live_handle_frame(&ctx, &req, reply);
+    live_parser_init(&rlp); got = false;
+    for (uint32_t i = 0U; i < rlen; i++) if (live_parser_feed(&rlp, reply[i], &resp)) got = true;
+    assert(got && resp.cmd == LIVE_CMD_ACK && resp.len == 4U && resp.payload[0] == '9');
+
+    /* GET_STATUS -> batt 18%, VBUS=1, ble_power_save=1 */
+    req.cmd = LIVE_CMD_GET_STATUS; req.len = 0U;
+    rlen = live_handle_frame(&ctx, &req, reply);
+    live_parser_init(&rlp); got = false;
+    for (uint32_t i = 0U; i < rlen; i++) if (live_parser_feed(&rlp, reply[i], &resp)) got = true;
+    assert(got && resp.cmd == LIVE_CMD_ACK && resp.payload[1] == 18U && (resp.payload[3] & 0x03U) == 0x03U);
+
+    /* SET_CONFIG persists Colemak-DH to NOR flash & survives simulated reboot */
+    SweepConfigBlob new_cfg;
+    config_blob_defaults(&new_cfg);
+    new_cfg.default_layer = 1U;
+    new_cfg.tapping_term_ms = 210U;
+    req.cmd = LIVE_CMD_SET_CONFIG; req.len = SWEEP_CFG_SIZE;
+    assert(config_blob_encode(&new_cfg, req.payload));
+    rlen = live_handle_frame(&ctx, &req, reply);
+    live_parser_init(&rlp); got = false;
+    for (uint32_t i = 0U; i < rlen; i++) if (live_parser_feed(&rlp, reply[i], &resp)) got = true;
+    assert(got && resp.cmd == LIVE_CMD_ACK && km.base_colemak);
+
+    nvm_ring_init(&ring, &ops);
+    assert(nvm_ring_load_latest(&ring, &loaded) && loaded.default_layer == 1U && loaded.tapping_term_ms == 210U);
+
+    /* Corrupt SET_CONFIG -> ERR */
+    req.payload[6] ^= 0xFFU;
+    rlen = live_handle_frame(&ctx, &req, reply);
+    live_parser_init(&rlp); got = false;
+    for (uint32_t i = 0U; i < rlen; i++) if (live_parser_feed(&rlp, reply[i], &resp)) got = true;
+    assert(got && resp.cmd == LIVE_CMD_ERR);
+
+    /* FACTORY_RESET restores defaults */
+    req.cmd = LIVE_CMD_FACTORY_RESET; req.len = 0U;
+    rlen = live_handle_frame(&ctx, &req, reply);
+    assert(rlen > 0U && !km.base_colemak && cfg.tapping_term_ms == 185U);
+
+    /* ENTER_BOOTLOAD flips soft DFU flag */
+    req.cmd = LIVE_CMD_ENTER_BOOTLOAD; req.len = 0U;
+    rlen = live_handle_frame(&ctx, &req, reply);
+    assert(rlen > 0U && ctx.reboot_to_uf2);
 }
 
 int main(void) {
