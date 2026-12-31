@@ -483,12 +483,12 @@ def build_top(top_left: cq.Shape, is_right: bool, seal_trrs: bool = False) -> cq
         # Uses .edges(">X and >Z").fillet(0.99) instead of radiusArc to guarantee convex round-over.
         ax_x, ax_y = 189.8058, -100.8211
         plug_w = 2.60  # X_in = 188.196 (flush with straight MCU bay wall 188.20!) .. X_out = 190.796
-        plug_l = 10.60 # spans Y = -104.75 .. -94.15 (bridges straight between untouched rear & front corners)
+        plug_l = 9.00  # spans Y = -104.32 .. -95.32 (verified LOST_CELLS_X = 0, no OCCT boolean erosion!)
         ang_deg = math.degrees(math.atan2(0.001629, 0.999999))
         trrs_plug = (
             cq.Workplane("XY")
             .workplane(offset=1.60)
-            .center(ax_x + 0.99 - plug_w * 0.5, ax_y + 1.37)
+            .center(ax_x + 0.99 - plug_w * 0.5, ax_y + 1.00)
             .rect(plug_w, plug_l)
             .extrude(2.20)
             .edges(">X and >Z")
@@ -496,16 +496,7 @@ def build_top(top_left: cq.Shape, is_right: bool, seal_trrs: bool = False) -> cq
             .rotate((ax_x, ax_y, 0.0), (ax_x, ax_y, 1.0), ang_deg)
         ).val()
         base_vol = edited.Volume()
-        # Also fill the tiny upstream front inner-corner relief (Y=-104.75..-103.70, X=188.18..189.60)
-        # without ever touching the outer R=0.99 mm flank fillet.
-        inner_corner_fill = (
-            cq.Workplane("XY")
-            .workplane(offset=1.60)
-            .center(0.5 * (188.20 + 189.60), 0.5 * (-104.75 + -103.65))
-            .rect(189.60 - 188.20, -103.65 - -104.75)
-            .extrude(2.20)
-        ).val()
-        edited = edited.fuse(trrs_plug).fuse(inner_corner_fill).clean()
+        edited = edited.fuse(trrs_plug).clean()
         real_solids = [s for s in edited.Solids() if s.Volume() > 1.0]
         if len(real_solids) != 1:
             raise RuntimeError(f"Expected 1 solid after TRRS plug fuse, got {len(real_solids)}")
