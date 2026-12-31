@@ -69,7 +69,7 @@ Pemisahan ini memastikan **logika keyboard (`kara/9sweep.kr`) tidak perlu dituli
 
 ### B. Driver Hardware `nRF52840`
 - [x] **`GPIO`**: scan matriks baris/kolom `4x5` + debounce `5 ms` (*rollover-safe*) di `firmware/standalone-nrf52840/src/matrix_scan.{h,c}`. *(Konfigurasi `GPIO SENSE` wake-up masih menunggu tahap deep-sleep `T5`.)*
-- [ ] **`RTC` (32.768 kHz)**: timer berdaya sangat rendah (tick `1 ms`) untuk menggantikan `SysTick` `64 MHz` saat tidur hemat daya.
+- [x] **`RTC` (32.768 kHz)**: `LFCLK` RC + `RTC1` (`PRESCALER=31`, `1024 Hz`, menghindari `RTC0` SoftDevice) di `src/power_nrf52840.{h,c}`.
 - [x] **`SAADC`**: pembacaan tegangan baterai LiPo `PowerPro 401230` via `VDDHDIV5` + kurva discharge `3000..4200 mV -> 0..100%` di `src/saadc_nrf52840.{h,c}`.
 - [x] **`VBUS` detect**: membaca `NRF_POWER->USBREGSTATUS` (`board_vbus_detected()`) di `src/board_nrf52840.c`.
 
@@ -89,10 +89,10 @@ Pemisahan ini memastikan **logika keyboard (`kara/9sweep.kr`) tidak perlu dituli
 
 ### E. Protokol Wireless Split Kiri <-> Kanan
 - [ ] Transport berlatensi rendah antar dua sisi via **BLE** atau **Nordic ESB (`2.4 GHz`)**.
-- [ ] CRC/enkripsi + sequence number agar paket tombol tidak duplikat atau hilang.
-- [ ] **Anti-*stuck-key***: mekanisme *keepalive* + *timeout* yang otomatis mengirim `release-all` jika koneksi antar sisi terputus mendadak.
-- [ ] **Peluang fitur unggul (tidak ada di ZMK standar):**
-  - *Dynamic Central Swap*: sisi kiri atau kanan yang lebih dulu terhubung / dicolok USB-C otomatis menjadi *Central* tanpa re-flash firmware.
+- [x] CRC/enkripsi + sequence number agar paket tombol tidak duplikat atau hilang (`src/split_proto.{h,c}`: paket 8-byte, `CRC-8/SMBUS`, dedup `seq`). *(Enkripsi radio tetap mengikuti transport BLE/ESB.)*
+- [x] **Anti-*stuck-key***: `split_rx_check_stall()` otomatis mengosongkan `peer_key_mask` & memanggil `keymap_release_all()` jika tautan diam `> 5000 ms`.
+- [x] **Peluang fitur unggul (tidak ada di ZMK standar):**
+  - *Dynamic Central Swap*: helper `split_decide_role(local_vbus, peer_vbus, is_left)` (sisi yang tercolok USB-C otomatis menjadi *Central*).
   - *Hybrid USB Lock*: ketika `VBUS` terdeteksi, kunci output ke `USB` secara deterministik (bisa dioverride manual via shortcut).
 
 ### F. Flash Storage Non-Volatile (NVM)
@@ -103,8 +103,8 @@ Pemisahan ini memastikan **logika keyboard (`kara/9sweep.kr`) tidak perlu dituli
   - Mekanisme *factory reset* (`settings_reset`) bila data korup.
 
 ### G. Power Management (Target Baterai `110 mAh` Tahan Mingguan)
-- [ ] **`System ON` (`WFI`)**: CPU tidur di antara tick `RTC` saat keyboard aktif digunakan.
-- [ ] **`System OFF` (deep sleep)**: otomatis aktif setelah idle lama (mis. `15-30` menit), hanya bangun lewat *interrupt* `GPIO SENSE` dari tombol.
+- [x] **`System ON` (`WFI`)**: CPU tidur di antara tick via `board_sleep_wfi()`.
+- [x] **`System OFF` (deep sleep)**: otomatis aktif setelah idle `15 menit` saat kabel USB-C tidak tercolok (`power_enter_system_off()` + `GPIO SENSE_High`).
 - [ ] Kebijakan *advertising timeout* agar keyboard tidak terus memancarkan sinyal saat perangkat induk mati.
 
 *(Tanpa manajemen daya yang benar, `nRF52840` bisa menguras `PowerPro 401230` `110 mAh` dalam `8-12` jam alih-alih mingguan.)*
