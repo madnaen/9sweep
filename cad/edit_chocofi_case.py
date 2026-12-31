@@ -716,8 +716,18 @@ def build_mcu_cover(is_right: bool, include_trrs: bool = True, include_oled: boo
         cover_shape = cq.Workplane(obj=cover_shape).mirror("YZ", basePointVector=(0.0, 0.0, 0.0)).val()
         txt_cx = -cx + 4.4  # top-right corner on RIGHT half as well, non-mirrored readable "9"
 
-    # Skip embossed top-right "9" on OLED visor (would collide with OLED window bezel).
-    if not include_oled:
+    if include_oled:
+        # Crisp centered embossed "9" on the dead-flat Z=14.00 rear strip above the OLED window
+        # (Y=-59.0..-56.0; fontsize=3.6 -> glyph height ~2.55 mm fits cleanly inside flat plateau).
+        oled_txt_cx = -cx if is_right else cx
+        mark_9 = (
+            cq.Workplane("XY")
+            .workplane(offset=14.00 - 0.25)
+            .center(oled_txt_cx, -57.6)
+            .text("9", fontsize=3.6, distance=0.63, font="Arial", kind="bold", halign="center", valign="center")
+        ).val()
+        cover_shape = cq.Workplane(obj=cover_shape).union(cq.Workplane(obj=mark_9)).val()
+    else:
         mark_9 = (
             cq.Workplane("XY")
             .workplane(offset=11.84 - 0.25)
