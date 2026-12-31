@@ -29,6 +29,14 @@ jobs:
             shield: corne_right
             artifact: 9sweep_right
           - board: nice_nano//zmk
+            shield: corne_left
+            extra_conf: config/oled.conf
+            artifact: 9sweep_oled_left
+          - board: nice_nano//zmk
+            shield: corne_right
+            extra_conf: config/oled.conf
+            artifact: 9sweep_oled_right
+          - board: nice_nano//zmk
             shield: settings_reset
             artifact: settings_reset
     steps:
@@ -69,9 +77,14 @@ jobs:
       - name: West Build
         working-directory: ${{ env.WS }}
         run: |
+          EXTRA_ARGS=""
+          if [ -n "${{ matrix.extra_conf }}" ]; then
+            EXTRA_ARGS="-DEXTRA_CONF_FILE=${WS}/${{ matrix.extra_conf }}"
+          fi
           west build -s zmk/app -d "${BUILD_DIR}" -b "${{ matrix.board }}" -- \
             -DSHIELD="${{ matrix.shield }}" \
-            -DZMK_CONFIG="${WS}/config"
+            -DZMK_CONFIG="${WS}/config" \
+            ${EXTRA_ARGS}
           mkdir -p "${GITHUB_WORKSPACE}/artifacts"
           cp "${BUILD_DIR}/zephyr/zmk.uf2" "${GITHUB_WORKSPACE}/artifacts/${{ matrix.artifact }}.uf2"
 

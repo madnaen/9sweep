@@ -479,7 +479,7 @@ def build_top(top_left: cq.Shape, is_right: bool) -> cq.Shape:
     return edited
 
 
-def build_mcu_cover(is_right: bool, include_trrs: bool = True) -> cq.Shape:
+def build_mcu_cover(is_right: bool, include_trrs: bool = True, include_oled: bool = False) -> cq.Shape:
     """UNIFIED factory-matched curved visor covering BOTH MCU bay AND TRRS jack + ResetSW!
 
     One continuous seamless sweep from rear (Y=-53.8, USB-C Z=11.90) down to front
@@ -487,6 +487,9 @@ def build_mcu_cover(is_right: bool, include_trrs: bool = True) -> cq.Shape:
       - Rear (+Y=-53.8): precision Type-C pill cutout (9.80 x 4.00 mm, center Z=9.00)
       - Right flank (+X=188.95, Y=-99.83): precision TRRS arch when include_trrs=True,
         or sealed seamless flank when include_trrs=False (pure wireless ZMK build).
+      - When include_oled=True: raised crown plateau (Z=13.80..14.10 mm) with a
+        9.0 x 25.0 mm rounded viewing window for a 0.91" I2C OLED (SSD1306, 128x32)
+        mounted on the Chocofi 4-pin header at Y=-90.61 mm facing +Y.
       - Snap-off access to SuperMini, PowerPro 401230, ResetSW, AND optional MJ-4PP-9 jack!
     """
     cx = 178.15
@@ -504,24 +507,37 @@ def build_mcu_cover(is_right: bool, include_trrs: bool = True) -> cq.Shape:
         .workplane(offset=z_base)
         .center(cx, cy)
         .rect(outer_w, outer_l)
-        .extrude(9.0)
+        .extrude(11.5 if include_oled else 9.0)
         .edges("|Z")
         .fillet(3.8)
     )
 
     # 2. One continuous sweeping side profile in YZ:
     #    Rear USB-C (Y=-53.8, Z=11.90) -> mid (Y=-74.5, Z=11.45) -> MCU front (-93.5, Z=10.35) -> TRRS nose (-104.8, Z=8.70)
-    roof_pts = [
-        (y_front - 0.5, z_base - 0.5),
-        (y_front - 0.5, 8.20),
-        (y_front + 0.8, 8.85),
-        (-95.0, 10.20),
-        (-84.5, 10.95),
-        (-74.5, 11.45),
-        (-63.0, 11.82),
-        (y_rear + 0.5, 11.90),
-        (y_rear + 0.5, z_base - 0.5),
-    ]
+    if include_oled:
+        roof_pts = [
+            (y_front - 0.5, z_base - 0.5),
+            (y_front - 0.5, 8.20),
+            (y_front + 0.8, 8.95),
+            (-95.0, 11.10),
+            (-87.5, 13.75),
+            (-73.0, 13.90),
+            (-59.0, 14.00),
+            (y_rear + 0.5, 14.10),
+            (y_rear + 0.5, z_base - 0.5),
+        ]
+    else:
+        roof_pts = [
+            (y_front - 0.5, z_base - 0.5),
+            (y_front - 0.5, 8.20),
+            (y_front + 0.8, 8.85),
+            (-95.0, 10.20),
+            (-84.5, 10.95),
+            (-74.5, 11.45),
+            (-63.0, 11.82),
+            (y_rear + 0.5, 11.90),
+            (y_rear + 0.5, z_base - 0.5),
+        ]
     profile_solid = (
         cq.Workplane("YZ")
         .workplane(offset=cx - outer_w)
@@ -543,7 +559,7 @@ def build_mcu_cover(is_right: bool, include_trrs: bool = True) -> cq.Shape:
         .workplane(offset=z_base - 0.5)
         .center(cx, cy)
         .rect(outer_w - 2.0 * wall, outer_l - 2.0 * wall)
-        .extrude(9.5)
+        .extrude(12.0 if include_oled else 9.5)
         .edges("|Z")
         .fillet(1.2)
     )
@@ -627,7 +643,32 @@ def build_mcu_cover(is_right: bool, include_trrs: bool = True) -> cq.Shape:
     )
     cover = cover.cut(usbc_cut).cut(usbc_flare)
 
-    # 5b. Optional TRRS 3.5 mm jack side cutout on +X right flank (clears full 6.0x5.0 mm MJ-4PP-9 body!)
+    # 5b. Optional OLED 0.91" (SSD1306 128x32) viewing window on roof plateau
+    # Active pixels: 22.38 x 5.58 mm | Glass: 30.0 x 11.5 mm | PCB: 38.0 x 12.0 mm (pins at Y=-90.61 -> +Y)
+    # 9.0 x 25.0 mm rounded cutout shows 100% of active pixels while hiding raw PCB edges & pin header.
+    if include_oled:
+        oled_cy = -72.8
+        oled_cut = (
+            cq.Workplane("XY")
+            .workplane(offset=10.0)
+            .center(cx, oled_cy)
+            .rect(9.0, 25.0)
+            .extrude(6.0)
+            .edges("|Z")
+            .fillet(1.6)
+        )
+        oled_flare = (
+            cq.Workplane("XY")
+            .workplane(offset=13.25)
+            .center(cx, oled_cy)
+            .rect(10.4, 26.4)
+            .extrude(2.0)
+            .edges("|Z")
+            .fillet(2.0)
+        )
+        cover = cover.cut(oled_cut).cut(oled_flare)
+
+    # 5c. Optional TRRS 3.5 mm jack side cutout on +X right flank (clears full 6.0x5.0 mm MJ-4PP-9 body!)
     if include_trrs:
         trrs_side_cut = (
             cq.Workplane("YZ")
@@ -646,15 +687,15 @@ def build_mcu_cover(is_right: bool, include_trrs: bool = True) -> cq.Shape:
         cover_shape = cq.Workplane(obj=cover_shape).mirror("YZ", basePointVector=(0.0, 0.0, 0.0)).val()
         txt_cx = -cx + 4.4  # top-right corner on RIGHT half as well, non-mirrored readable "9"
 
-    # Tiny refined Apple-discreet raised (embossed) "9" badge in top-right corner of the unbroken visor.
-    # Starts 0.25 mm inside the roof (Z=11.84 at Y=-60.2) and rises +0.38 mm proud, fused into solids=1.
-    mark_9 = (
-        cq.Workplane("XY")
-        .workplane(offset=11.84 - 0.25)
-        .center(txt_cx, -60.2)
-        .text("9", fontsize=4.6, distance=0.63, font="Arial", kind="bold", halign="center", valign="center")
-    ).val()
-    cover_shape = cq.Workplane(obj=cover_shape).union(cq.Workplane(obj=mark_9)).val()
+    # Skip embossed top-right "9" on OLED visor (would collide with OLED window bezel).
+    if not include_oled:
+        mark_9 = (
+            cq.Workplane("XY")
+            .workplane(offset=11.84 - 0.25)
+            .center(txt_cx, -60.2)
+            .text("9", fontsize=4.6, distance=0.63, font="Arial", kind="bold", halign="center", valign="center")
+        ).val()
+        cover_shape = cq.Workplane(obj=cover_shape).union(cq.Workplane(obj=mark_9)).val()
     return cover_shape
 
 
@@ -744,11 +785,14 @@ def main() -> None:
     mcu_r = build_mcu_cover(is_right=True, include_trrs=True)
     mcu_wl = build_mcu_cover(is_right=False, include_trrs=False)
     mcu_wr = build_mcu_cover(is_right=True, include_trrs=False)
+    mcu_ol = build_mcu_cover(is_right=False, include_trrs=False, include_oled=True)
+    mcu_or = build_mcu_cover(is_right=True, include_trrs=False, include_oled=True)
 
     verify_upstream_preserved(orig_bot, bot_l, orig_top, top_l)
     check_sweep_interference(bot_l, foot_l1, foot_l2)
     print(f"  MCU cover vs top.step overlap    : {mcu_l.intersect(top_l).Volume():.4f} mm3")
     print(f"  MCU wireless vs top.step overlap : {mcu_wl.intersect(top_l).Volume():.4f} mm3")
+    print(f"  MCU OLED vs top.step overlap     : {mcu_ol.intersect(top_l).Volume():.4f} mm3")
 
     print("\n=== Exporting STEP + High-Res STL to cad/9sweep-case-v2/ ===")
     total_g = 0.0
@@ -769,6 +813,14 @@ def main() -> None:
     for name, shp in (
         ("9sweep_mcu_cover_wireless_LEFT", mcu_wl),
         ("9sweep_mcu_cover_wireless_RIGHT", mcu_wr),
+    ):
+        report_solid(name, shp, print_qty=1)
+        export_pair(name, shp)
+
+    print("\n=== Exporting Optional OLED Wireless Visor Variant (0.91\" SSD1306, no TRRS) ===")
+    for name, shp in (
+        ("9sweep_mcu_cover_oled_LEFT", mcu_ol),
+        ("9sweep_mcu_cover_oled_RIGHT", mcu_or),
     ):
         report_solid(name, shp, print_qty=1)
         export_pair(name, shp)

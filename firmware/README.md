@@ -17,10 +17,10 @@ Konfigurasi di `firmware/zmk-config/` memakai **ZMK `main` (Zephyr 4.1 / HWMv2, 
 ### 1. Ambil file `.uf2`
 1. Buka tab **Actions** di repository GitHub (`madnaen/9sweep`).
 2. Pilih workflow **Build 9sweep ZMK Firmware** yang hijau (atau klik **Run workflow** secara manual).
-3. Unduh 3 artifact `.uf2`:
-   - `9sweep_left.uf2` (Central / USB-C ke MacBook)
-   - `9sweep_right.uf2` (Peripheral / selalu BLE ke kiri)
-   - `settings_reset.uf2` (hapus pairing Bluetooth bila perlu reset)
+3. Unduh artifact `.uf2` sesuai varian visor yang kamu cetak:
+   - **Standar (hemat baterai, visor polos wireless):** `9sweep_left.uf2` & `9sweep_right.uf2`
+   - **Opsional OLED `0.91"` (`SSD1306`, visor OLED):** `9sweep_oled_left.uf2` & `9sweep_oled_right.uf2` *(catatan: OLED standar menguras baterai `110 mAh` lebih cepat)*
+   - **Reset pairing Bluetooth:** `settings_reset.uf2`
 
 ### 2. Flash ke `nRF52840 SuperMini` / `nice!nano v2`
 1. Sambungkan **setengah kiri** ke komputer via kabel **data** USB-C.
