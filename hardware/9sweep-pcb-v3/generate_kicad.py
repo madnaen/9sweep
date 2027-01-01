@@ -869,43 +869,100 @@ def rounded_rect_edge_cuts(w: float, h: float, r: float) -> List[str]:
 
 
 def board_silkscreen_art() -> List[str]:
-    """Signature 9sweep v3 silkscreen on BOTH F.SilkS and B.SilkS (no emoji, no em dash)."""
+    """Signature 9sweep v3 white silkscreen on BOTH F.SilkS and B.SilkS:
+       - Official Luna-9 crescent emblem (hollow upper bowl + razor tail + 4-pt star)
+       - github.com/madnaen/9sweep repo URL
+       - Bold 9sweep wordmark, split Morse (...-- / -....), 36K BLE, L/R badges, /// visor grooves
+    """
     out = []
-    # Crescent moon + twin stars helper (approximated cleanly as gr_poly / gr_line)
-    def crescent_poly(cx: float, cy: float, r_out: float, r_in: float, off_x: float, layer: str):
-        pts = []
-        n = 20
-        for i in range(n + 1):
-            a = math.radians(-115 + 230 * i / n)
-            pts.append((cx + r_out * math.cos(a), cy + r_out * math.sin(a)))
-        for i in range(n, -1, -1):
-            a = math.radians(-105 + 210 * i / n)
-            pts.append((cx + off_x + r_in * math.cos(a), cy + r_in * math.sin(a)))
-        pstr = " ".join(f"(xy {x:.3f} {y:.3f})" for x, y in pts)
-        out.append(f'  (gr_poly (pts {pstr}) (stroke (width 0.05) (type solid)) (fill solid) (layer "{layer}") (uuid "{u()}"))')
 
-    def txt(s: str, x: float, y: float, sz: float, layer: str, thick: float = 0.20, mirror: bool = False):
+    def bez(p0, p1, p2, p3, n=28):
+        return [
+            ((1-t)**3*p0[0] + 3*(1-t)**2*t*p1[0] + 3*(1-t)*t**2*p2[0] + t**3*p3[0],
+             (1-t)**3*p0[1] + 3*(1-t)**2*t*p1[1] + 3*(1-t)*t**2*p2[1] + t**3*p3[1])
+            for t in (i / n for i in range(n + 1))
+        ]
+
+    def arc(cx, cy, r, a0, a1, n=24):
+        return [
+            (cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
+             cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / n)))
+            for i in range(n + 1)
+        ]
+
+    def luna9_logo(cx: float, cy: float, scale: float, layer: str, mirror_x: bool = False):
+        sx = -scale if mirror_x else scale
+        # Build G1-smooth Luna-9 crescent (outer CW, inner hole CCW) bridged via invisible hairline at 180 deg
+        lcx, lcy, ro, ri = -0.06, 0.34, 0.49, 0.255
+        at = math.radians(55)
+        tx, ty = lcx + ro * math.cos(at), lcy + ro * math.sin(at)
+        ab = math.radians(-50)
+        bx, by = lcx + ro * math.cos(ab), lcy + ro * math.sin(ab)
+        outer = (
+            arc(lcx, lcy, ro, 180, 55, 22)
+            + bez((tx, ty), (tx + 0.44 * math.sin(at), ty - 0.44 * math.cos(at)),
+                  (0.76, -0.56), (-0.48, -0.90), 28)[1:]
+            + bez((-0.48, -0.90), (0.28, -0.68), (0.44, -0.22), (bx, by), 22)[1:]
+            + arc(lcx, lcy, ro, -50, -180, 18)[1:]
+        )
+        # Inner void ring starting/ending at 180 deg, CCW winding -> crisp hollow top bowl in KiCad & Gerber!
+        hole = arc(lcx, lcy, ri, 180, 540, 28)
+        # Tiny 0.004-unit hairline slit at 180 deg joins outer <-> hole cleanly into 1 valid KiCad gr_poly
+        ring = outer + hole + [outer[0]]
+        pstr = " ".join(f"(xy {cx + x*sx:.3f} {cy - y*scale:.3f})" for x, y in ring)
+        out.append(f'  (gr_poly (pts {pstr}) (stroke (width 0.01) (type solid)) (fill solid) (layer "{layer}") (uuid "{u()}"))')
+        # Orbiting 4-point star
+        stx, sty = -0.54, -0.30
+        spts = []
+        for i in range(8):
+            r = 0.135 if i % 2 == 0 else 0.038
+            a = math.radians(i * 45)
+            spts.append((cx + (stx + r * math.cos(a)) * sx, cy - (sty + r * math.sin(a)) * scale))
+        spstr = " ".join(f"(xy {x:.3f} {y:.3f})" for x, y in spts)
+        out.append(f'  (gr_poly (pts {spstr}) (stroke (width 0.01) (type solid)) (fill solid) (layer "{layer}") (uuid "{u()}"))')
+
+    def txt(s: str, x: float, y: float, sz: float, layer: str, thick: float = 0.18, mirror: bool = False):
         just = "(justify mirror)" if mirror else ""
         out.append(f'  (gr_text "{s}" (at {x:.3f} {y:.3f} 0) (layer "{layer}") (uuid "{u()}") (effects (font (size {sz:.2f} {sz:.2f}) (thickness {thick:.2f})) {just}))')
 
-    # Bottom palm decorative strip (generous spacing around crescent moon — zero overlap on BOTH sides!)
-    crescent_poly(51.5, 95.3, 2.2, 1.75, -0.82, "F.SilkS")
-    crescent_poly(51.5, 95.3, 2.2, 1.75, -0.82, "B.SilkS")
+    def rule(x1: float, y1: float, x2: float, y2: float, layer: str, w: float = 0.18):
+        out.append(f'  (gr_line (start {x1:.3f} {y1:.3f}) (end {x2:.3f} {y2:.3f}) (stroke (width {w:.2f}) (type solid)) (layer "{layer}") (uuid "{u()}"))')
 
-    txt("9sweep v3  LEFT  36K  BLE  ...--", 28.5, 95.3, 1.25, "F.SilkS", 0.22, mirror=False)
-    txt("9sweep v3  RIGHT  36K  BLE  -....", 28.5, 95.3, 1.25, "B.SilkS", 0.22, mirror=True)
-    txt("madnaen", 61.5, 95.3, 1.15, "F.SilkS", 0.18, mirror=False)
-    txt("madnaen", 61.5, 95.3, 1.15, "B.SilkS", 0.18, mirror=True)
+    # --- Hero Bottom Palm Branding Strip ---
+    # Official Luna-9 emblem centered between PWR_SW and github URL
+    luna9_logo(49.2, 94.3, 2.75, "F.SilkS", mirror_x=False)
+    luna9_logo(49.2, 94.3, 2.75, "B.SilkS", mirror_x=True)
 
-    # Side badges tucked neatly inside the stealth top-right bevel
+    # Clean hairline divider bars framing the wordmark strip
+    for layer in ("F.SilkS", "B.SilkS"):
+        rule(39.0, 91.6, 44.5, 91.6, layer, 0.22)
+        rule(53.8, 91.6, 59.3, 91.6, layer, 0.22)
+
+    # Left block: bold 9sweep + side/Morse tag (generous gap from Luna-9!)
+    txt("9sweep v3", 40.0, 93.7, 1.35, "F.SilkS", 0.24, mirror=False)
+    txt("LEFT  36K  BLE  ...--", 35.8, 96.3, 0.85, "F.SilkS", 0.14, mirror=False)
+
+    txt("9sweep v3", 40.0, 93.7, 1.35, "B.SilkS", 0.24, mirror=True)
+    txt("RIGHT  36K  BLE  -....", 35.8, 96.3, 0.85, "B.SilkS", 0.14, mirror=True)
+
+    # Right block: full GitHub repo URL (crisp & centered cleanly under T1)
+    txt("github.com/madnaen/9sweep", 63.6, 95.3, 0.86, "F.SilkS", 0.15, mirror=False)
+    txt("github.com/madnaen/9sweep", 63.6, 95.3, 0.86, "B.SilkS", 0.15, mirror=True)
+
+    # Top-right collector badge tucked neatly inside stealth bevel
     txt("L", 83.2, 3.2, 2.6, "F.SilkS", 0.42, mirror=False)
     txt("R", 83.2, 3.2, 2.6, "B.SilkS", 0.42, mirror=True)
 
-    # 3 slanted visor grooves motif /// parallel to top-right stealth chamfer!
+    # 3 slanted visor grooves motif /// parallel to top-right stealth chamfer
     for i in range(3):
         x = 89.8 + i * 1.3
         for layer in ("F.SilkS", "B.SilkS"):
-            out.append(f'  (gr_line (start {x:.2f} 13.8) (end {x+1.1:.2f} 11.2) (stroke (width 0.35) (type solid)) (layer "{layer}") (uuid "{u()}"))')
+            rule(x, 13.8, x + 1.1, 11.2, layer, 0.35)
+
+    # Subtle outer corner accent ticks (clean technical drafting feel!)
+    for layer in ("F.SilkS", "B.SilkS"):
+        rule(1.8, 94.0, 5.2, 97.4, layer, 0.28)
+        rule(94.8, 88.0, 91.5, 97.6, layer, 0.28)
 
     return out
 
