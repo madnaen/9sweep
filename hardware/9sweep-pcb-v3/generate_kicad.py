@@ -954,15 +954,18 @@ def board_silkscreen_art() -> List[str]:
         rule(40.2, 95.3, 43.0, 95.3, layer, 0.20)
         rule(65.0, 95.3, 67.8, 95.3, layer, 0.20)
 
-    # 4. Top-right collector badge tucked neatly inside stealth bevel
-    txt("L", 83.2, 3.2, 2.6, "F.SilkS", 0.42, mirror=False)
-    txt("R", 83.2, 3.2, 2.6, "B.SilkS", 0.42, mirror=True)
+    # 4. Crisp L / R collector stamp in the open top bay between EXP 2x4 and EC11 (above IRQ, never covered!)
+    txt("L", 72.5, 3.8, 2.35, "F.SilkS", 0.40, mirror=False)
+    txt("R", 72.5, 3.8, 2.35, "B.SilkS", 0.40, mirror=True)
+    for layer in ("F.SilkS", "B.SilkS"):
+        rule(70.5, 1.8, 74.5, 1.8, layer, 0.20)
+        rule(70.5, 5.8, 74.5, 5.8, layer, 0.20)
 
-    # 3 slanted visor grooves motif /// parallel to top-right stealth chamfer
+    # 3 slanted visor grooves motif /// parallel to top-right stealth chamfer (clean inset)
     for i in range(3):
-        x = 89.8 + i * 1.3
+        x = 89.2 + i * 1.25
         for layer in ("F.SilkS", "B.SilkS"):
-            rule(x, 13.8, x + 1.1, 11.2, layer, 0.35)
+            rule(x, 13.6, x + 1.0, 11.2, layer, 0.34)
 
     # Subtle outer corner accent ticks
     for layer in ("F.SilkS", "B.SilkS"):
