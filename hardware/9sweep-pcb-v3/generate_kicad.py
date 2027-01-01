@@ -208,7 +208,7 @@ def build_footprints() -> List[Footprint]:
     )
     fps.append(resolve_fp(ufp))
 
-    # 4. OLED 0.91" I2C SSD1306 (1x4 P2.54mm header: GND, SW_3V3, SCL, SDA)
+    # 4. OLED 0.91" I2C SSD1306 (1x4 P2.54mm header: P1/P2 via JP2/JP3 polarity jumpers, SCL, SDA)
     oled_pads = [
         Pad(str(pnum), round(-3.81 + (pnum - 1) * 2.54, 3), 0.0, 1.65, 1.65, net,
             "thru_hole", "rect" if pnum == 1 else "circle", 1.00, ("*.Cu", "*.Mask"))
@@ -219,8 +219,8 @@ def build_footprints() -> List[Footprint]:
         ref="J1", val="OLED_0.91_I2C",
         x=spec.OLED_CX, y=spec.OLED_CY, pads=oled_pads,
         silk_texts=[
-            ("F.SilkS", "OLED G V C D", 0.0, -2.0, 0.75, 0.0),
-            ("B.SilkS", "OLED G V C D", 0.0, -2.0, 0.75, 0.0),
+            ("F.SilkS", "OLED G/V C D", 0.0, -2.0, 0.80, 0.0),
+            ("B.SilkS", "OLED G/V C D", 0.0, -2.0, 0.80, 0.0),
         ],
     )))
 
@@ -241,8 +241,8 @@ def build_footprints() -> List[Footprint]:
         ref="J2", val="EXP_SPI_I2C",
         x=spec.EXP_CX, y=spec.EXP_CY, pads=exp_pads,
         silk_texts=[
-            ("F.SilkS", "EXP 2x4", 0.0, -3.5, 0.75, 0.0),
-            ("B.SilkS", "EXP 2x4", 0.0, -3.5, 0.75, 0.0),
+            ("F.SilkS", "EXP 2x4", 0.0, -3.5, 0.80, 0.0),
+            ("B.SilkS", "EXP 2x4", 0.0, -3.5, 0.80, 0.0),
         ],
     )))
 
@@ -259,10 +259,10 @@ def build_footprints() -> List[Footprint]:
         ref="ENC1", val="EC11",
         x=spec.ENC_CX, y=spec.ENC_CY, pads=enc_pads,
         silk_lines=[
-            ("F.SilkS", -6.0, -5.8, 6.0, -5.8, 0.14),
-            ("F.SilkS", -6.0,  4.0, 6.0,  4.0, 0.14),
-            ("B.SilkS", -6.0, -5.8, 6.0, -5.8, 0.14),
-            ("B.SilkS", -6.0,  4.0, 6.0,  4.0, 0.14),
+            ("F.SilkS", -4.8, -5.8, 1.8, -5.8, 0.14),
+            ("F.SilkS", -5.8,  4.0, 5.8,  4.0, 0.14),
+            ("B.SilkS", -4.8, -5.8, 1.8, -5.8, 0.14),
+            ("B.SilkS", -5.8,  4.0, 5.8,  4.0, 0.14),
         ],
         silk_texts=[
             ("F.SilkS", "EC11", 0.0, -1.0, 0.90, 0.0),
@@ -310,31 +310,31 @@ def build_footprints() -> List[Footprint]:
         ],
     )))
 
-    # 9. Power Slide Switch MSK12C02-HB2.0 (inline B+ -> TO_MCU_B+)
+    # 9. Power Slide Switch MSK12C02-HB2.0 (flush to bottom edge! pins face UP -Y, actuator pokes OUT +Y!)
     fps.append(resolve_fp(Footprint(
         lib="9sweep:SW_SPDT_MSK12C02",
         ref="SW_PWR", val="MSK12C02",
         x=spec.PWR_CX, y=spec.PWR_CY,
         pads=[
-            # 3 electrical gull-wing pins (pitch 2.0mm) on F.Cu & B.Cu + tiny tie vias
-            Pad("1", -2.0, 1.45, 0.90, 1.40, "BAT_MCU_POS", "smd", "rect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
-            Pad("2",  0.0, 1.45, 0.90, 1.40, "BAT_IN_POS",  "smd", "rect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
-            Pad("3",  2.0, 1.45, 0.90, 1.40, "",            "smd", "rect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
-            Pad("1", -2.0, 1.45, 0.90, 1.40, "BAT_MCU_POS", "smd", "rect", 0.0, ("B.Cu", "B.Paste", "B.Mask")),
-            Pad("2",  0.0, 1.45, 0.90, 1.40, "BAT_IN_POS",  "smd", "rect", 0.0, ("B.Cu", "B.Paste", "B.Mask")),
-            Pad("3",  2.0, 1.45, 0.90, 1.40, "",            "smd", "rect", 0.0, ("B.Cu", "B.Paste", "B.Mask")),
-            Pad("1", -2.0, 2.55, 0.60, 0.60, "BAT_MCU_POS", "thru_hole", "circle", 0.30, ("*.Cu", "*.Mask")),
-            Pad("2",  0.0, 2.55, 0.60, 0.60, "BAT_IN_POS",  "thru_hole", "circle", 0.30, ("*.Cu", "*.Mask")),
+            # 3 electrical gull-wing pins (pitch 2.0mm) facing INWARD (-Y), duplicated on F.Cu & B.Cu + tie vias
+            Pad("1", -2.0, -1.45, 0.90, 1.40, "BAT_MCU_POS", "smd", "rect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+            Pad("2",  0.0, -1.45, 0.90, 1.40, "BAT_IN_POS",  "smd", "rect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+            Pad("3",  2.0, -1.45, 0.90, 1.40, "",            "smd", "rect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+            Pad("1", -2.0, -1.45, 0.90, 1.40, "BAT_MCU_POS", "smd", "rect", 0.0, ("B.Cu", "B.Paste", "B.Mask")),
+            Pad("2",  0.0, -1.45, 0.90, 1.40, "BAT_IN_POS",  "smd", "rect", 0.0, ("B.Cu", "B.Paste", "B.Mask")),
+            Pad("3",  2.0, -1.45, 0.90, 1.40, "",            "smd", "rect", 0.0, ("B.Cu", "B.Paste", "B.Mask")),
+            Pad("1", -2.0, -2.55, 0.60, 0.60, "BAT_MCU_POS", "thru_hole", "circle", 0.30, ("*.Cu", "*.Mask")),
+            Pad("2",  0.0, -2.55, 0.60, 0.60, "BAT_IN_POS",  "thru_hole", "circle", 0.30, ("*.Cu", "*.Mask")),
             # 2 mechanical locating NPTH pegs
-            Pad("", -1.5, -0.30, 0.90, 0.90, "", "np_thru_hole", "circle", 0.90, ("*.Cu", "*.Mask")),
-            Pad("",  1.5, -0.30, 0.90, 0.90, "", "np_thru_hole", "circle", 0.90, ("*.Cu", "*.Mask")),
+            Pad("", -1.5,  0.20, 0.90, 0.90, "", "np_thru_hole", "circle", 0.90, ("*.Cu", "*.Mask")),
+            Pad("",  1.5,  0.20, 0.90, 0.90, "", "np_thru_hole", "circle", 0.90, ("*.Cu", "*.Mask")),
             # Side anchor pads
-            Pad("MP", -3.4, -0.30, 1.0, 1.2, "GND", "smd", "rect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
-            Pad("MP",  3.4, -0.30, 1.0, 1.2, "GND", "smd", "rect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+            Pad("MP", -3.4,  0.20, 1.0, 1.2, "GND", "smd", "rect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+            Pad("MP",  3.4,  0.20, 1.0, 1.2, "GND", "smd", "rect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
         ],
         silk_texts=[
-            ("F.SilkS", "PWR", 0.0, -2.2, 0.85, 0.0),
-            ("B.SilkS", "PWR", 0.0, -2.2, 0.85, 0.0),
+            ("F.SilkS", "PWR", 0.0, -4.0, 0.85, 0.0),
+            ("B.SilkS", "PWR", 0.0, -4.0, 0.85, 0.0),
         ],
     )))
 
@@ -349,7 +349,7 @@ def build_footprints() -> List[Footprint]:
             Pad("2",  0.95,  1.10, 0.70, 1.00, "VCC",      "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
             Pad("3",  0.00, -1.10, 0.70, 1.00, "SW_3V3",   "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
         ],
-        silk_texts=[("F.SilkS", "Q1", 0.0, -2.3, 0.65, 0.0)],
+        silk_texts=[("F.SilkS", "Q1", 0.0, -2.2, 0.80, 0.0)],
     )))
 
     # 11. JP1: Solder Jumper Bypass across Q1 (VCC <-> SW_3V3)
@@ -361,14 +361,32 @@ def build_footprints() -> List[Footprint]:
             Pad("1", -0.75, 0.0, 1.15, 1.35, "VCC",    "smd", "rect", 0.0, ("F.Cu", "F.Mask")),
             Pad("2",  0.75, 0.0, 1.15, 1.35, "SW_3V3", "smd", "rect", 0.0, ("F.Cu", "F.Mask")),
         ],
-        silk_texts=[("F.SilkS", "BYP", 0.0, -1.5, 0.65, 0.0)],
+        silk_texts=[("F.SilkS", "BYP", 0.0, -1.65, 0.80, 0.0)],
     )))
 
-    # 12. R1 (100k gate pull-up), R2 (4.7k SDA), R3 (4.7k SCL) — 0805 SMD
+    # 11b. JP2 & JP3: 3-pad OLED pin 1/2 polarity-swap jumpers (default: P1=GND, P2=SW_3V3)
+    #      If your 0.91" OLED is VCC-GND-SCL-SDA instead, bridge the opposite half of each jumper!
+    for ref, val, cx, cy, mid_net, left_net, right_net, lbl in [
+        ("JP2", "OLED_P1_SEL", spec.JP_O1_CX, spec.JP_O1_CY, "OLED_P1", "GND",    "SW_3V3", "P1"),
+        ("JP3", "OLED_P2_SEL", spec.JP_O2_CX, spec.JP_O2_CY, "OLED_P2", "SW_3V3", "GND",    "P2"),
+    ]:
+        fps.append(resolve_fp(Footprint(
+            lib="9sweep:SolderJumper_3_Open",
+            ref=ref, val=val, x=cx, y=cy,
+            pads=[
+                Pad("1", -1.25, 0.0, 0.85, 1.25, left_net,  "smd", "rect", 0.0, ("F.Cu", "F.Mask")),
+                Pad("2",  0.00, 0.0, 0.85, 1.25, mid_net,   "smd", "rect", 0.0, ("F.Cu", "F.Mask")),
+                Pad("3",  1.25, 0.0, 0.85, 1.25, right_net, "smd", "rect", 0.0, ("F.Cu", "F.Mask")),
+            ],
+            silk_texts=[("F.SilkS", lbl, 0.0, -1.55, 0.80, 0.0)],
+        )))
+
+    # 12. R1 (100k gate pull-up), R2 (4.7k SDA), R3 (4.7k SCL), C1 (100nF SW_3V3 decoupling) — 0805 SMD
     for ref, val, cx, cy, n1, n2 in [
-        ("R1", "100k", spec.RPU_CX, spec.RPU_CY, "FET_GATE", "VCC"),
-        ("R2", "4.7k", spec.RSDA_CX, spec.RSDA_CY, "I2C_SDA", "SW_3V3"),
-        ("R3", "4.7k", spec.RSCL_CX, spec.RSCL_CY, "I2C_SCL", "SW_3V3"),
+        ("R1", "100k",  spec.RPU_CX,  spec.RPU_CY,  "FET_GATE", "VCC"),
+        ("R2", "4.7k",  spec.RSDA_CX, spec.RSDA_CY, "I2C_SDA",  "SW_3V3"),
+        ("R3", "4.7k",  spec.RSCL_CX, spec.RSCL_CY, "I2C_SCL",  "SW_3V3"),
+        ("C1", "100nF", spec.CAP_CX,  spec.CAP_CY,  "SW_3V3",   "GND"),
     ]:
         fps.append(resolve_fp(Footprint(
             lib="9sweep:R_0805",
@@ -377,22 +395,22 @@ def build_footprints() -> List[Footprint]:
                 Pad("1", -0.95, 0.0, 1.00, 1.35, n1, "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
                 Pad("2",  0.95, 0.0, 1.00, 1.35, n2, "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
             ],
-            silk_texts=[("F.SilkS", f"{ref}", 0.0, -1.35, 0.60, 0.0)],
+            silk_texts=[("F.SilkS", f"{ref}", 0.0, -1.50, 0.80, 0.0)],
         )))
 
     # 13. Wire/Test pads: TO_MCU_B+, EXP_IRQ, GATE_CTRL
-    for ref, lbl, cx, cy, net in [
-        ("TP1", "TO_B+", spec.TP_BPLUS_CX, spec.TP_BPLUS_CY, "BAT_MCU_POS"),
-        ("TP2", "IRQ",   spec.TP_IRQ_CX,   spec.TP_IRQ_CY,   "EXP_IRQ"),
-        ("TP3", "GATE",  spec.TP_GATE_CX,  spec.TP_GATE_CY,  "FET_GATE"),
+    for ref, lbl, cx, cy, net, loff in [
+        ("TP1", "TO_B+", spec.TP_BPLUS_CX, spec.TP_BPLUS_CY, "BAT_MCU_POS", -1.85),
+        ("TP2", "IRQ",   spec.TP_IRQ_CX,   spec.TP_IRQ_CY,   "EXP_IRQ",      1.95),
+        ("TP3", "GATE",  spec.TP_GATE_CX,  spec.TP_GATE_CY,  "FET_GATE",    -1.85),
     ]:
         fps.append(resolve_fp(Footprint(
             lib="9sweep:SolderPad_1.8mm",
             ref=ref, val=lbl, x=cx, y=cy,
             pads=[Pad("1", 0.0, 0.0, 1.8, 1.8, net, "thru_hole", "circle", 0.90, ("*.Cu", "*.Mask"))],
             silk_texts=[
-                ("F.SilkS", lbl, 0.0, -1.7, 0.65, 0.0),
-                ("B.SilkS", lbl, 0.0, -1.7, 0.65, 0.0),
+                ("F.SilkS", lbl, 0.0, loff, 0.80, 0.0),
+                ("B.SilkS", lbl, 0.0, loff, 0.80, 0.0),
             ],
         )))
 
@@ -756,10 +774,20 @@ def route_all(fps: List[Footprint], priority_fn=None):
         else:
             routed_ok += 1
 
-    # Add tidy GND stitching vias across safe open space (skip U1 dense interior & antenna keepout!)
+    # Add tidy GND stitching vias across safe open space + right beside new SMD GND pads (JP2, JP3, C1)
     gnd_nid = NET_ID["GND"]
-    for gy_mm in range(28, int(spec.BOARD_H) - 8, 14):
-        for gx_mm in range(8, int(spec.BOARD_W) - 8, 14):
+    for vx, vy in [
+        (round(spec.JP_O1_CX - 1.25, 2), round(spec.JP_O1_CY + 1.55, 2)),
+        (round(spec.JP_O2_CX + 1.25, 2), round(spec.JP_O2_CY + 1.55, 2)),
+        (round(spec.CAP_CX + 0.95, 2),   round(spec.CAP_CY + 1.55, 2)),
+    ]:
+        gx, gy = mm_to_g(vx, vy)
+        if can_via(gx, gy, gnd_nid):
+            net_grid[0, gy, gx] = gnd_nid
+            net_grid[1, gy, gx] = gnd_nid
+            vias.append(("GND", vx, vy))
+    for gy_mm in range(18, int(spec.BOARD_H) - 6, 10):
+        for gx_mm in range(6, int(spec.BOARD_W) - 6, 10):
             gx, gy = mm_to_g(gx_mm, gy_mm)
             if ANT_X1 - 2.0 <= gx_mm <= ANT_X2 + 2.0 and ANT_Y1 - 2.0 <= gy_mm <= ANT_Y2 + 2.0:
                 continue
@@ -947,7 +975,7 @@ def board_silkscreen_art() -> List[str]:
     txt("9sweep v3", 47.0, 68.2, 1.45, "B.SilkS", 0.26, mirror=True)
     txt("RIGHT  36K  BLE  -....", 47.0, 70.8, 0.80, "B.SilkS", 0.14, mirror=True)
 
-    # 3. Minimal standalone repo URL in the clean bottom palm strip (generous negative space all around!)
+    # Right block: full GitHub repo URL (crisp & centered cleanly under T1)
     txt("github.com/madnaen/9sweep", 54.0, 95.3, 0.95, "F.SilkS", 0.16, mirror=False)
     txt("github.com/madnaen/9sweep", 54.0, 95.3, 0.95, "B.SilkS", 0.16, mirror=True)
     for layer in ("F.SilkS", "B.SilkS"):
@@ -967,10 +995,10 @@ def board_silkscreen_art() -> List[str]:
         for layer in ("F.SilkS", "B.SilkS"):
             rule(x, 13.6, x + 1.0, 11.2, layer, 0.34)
 
-    # Subtle outer corner accent ticks
+    # Subtle outer corner accent ticks (cleanly inset >= 0.8 mm from Edge.Cuts)
     for layer in ("F.SilkS", "B.SilkS"):
-        rule(1.8, 94.0, 5.2, 97.4, layer, 0.28)
-        rule(94.8, 88.0, 91.5, 97.6, layer, 0.28)
+        rule(2.2, 93.4, 5.4, 96.6, layer, 0.26)
+        rule(93.8, 89.2, 91.0, 96.8, layer, 0.26)
 
     return out
 
@@ -1054,7 +1082,7 @@ def write_kicad_pcb(fps: List[Footprint], tracks, vias):
         lines.append('    (hatch edge 0.5)')
         lines.append('    (connect_pads yes (clearance 0.20))')
         lines.append('    (min_thickness 0.18)')
-        lines.append('    (fill yes (thermal_gap 0.25) (thermal_bridge_width 0.30))')
+        lines.append('    (fill yes (thermal_gap 0.25) (thermal_bridge_width 0.30) (island_removal_mode 0))')
         lines.append('    (polygon (pts '
                      f'(xy 0.50 0.50) (xy {spec.BOARD_W-0.50:.3f} 0.50) '
                      f'(xy {spec.BOARD_W-0.50:.3f} {spec.BOARD_H-0.50:.3f}) (xy 0.50 {spec.BOARD_H-0.50:.3f})'
@@ -1079,9 +1107,9 @@ def write_kicad_sch():
         f'  (text "MCU: nRF52840 Pro Micro SuperMini / nice!nano v2 (Reversible Horizontal)" (at 25 36 0) (effects (font (size 2.0 2.0))) (uuid "{u()}"))',
         f'  (text "Matrix: 4x5 col2row (18x Choc v1 CPG135001S30 + 18x 1N4148W SOD-123)" (at 25 44 0) (effects (font (size 2.0 2.0))) (uuid "{u()}"))',
         f'  (text "Power: PowerPro 401230 LiPo -> B+/B- -> SW_PWR (MSK12C02) -> TO_MCU_B+ (never RAW!)" (at 25 52 0) (effects (font (size 2.0 2.0))) (uuid "{u()}"))',
-        f'  (text "Power-Gate: Q1 (AO3401A SOT-23) + R1 (100k) + JP1 (BYP) -> SW_3V3 for OLED & EXP" (at 25 60 0) (effects (font (size 2.0 2.0))) (uuid "{u()}"))',
-        f'  (text "Reset: SW_RST SMD 3x6x2.5mm (RST <-> GND)" (at 25 68 0) (effects (font (size 2.0 2.0))) (uuid "{u()}"))',
-        f'  (text "OLED: J1 1x4 (GND, SW_3V3, I2C_SCL=P0.20, I2C_SDA=P0.17)" (at 25 76 0) (effects (font (size 2.0 2.0))) (uuid "{u()}"))',
+        f'  (text "Power-Gate: Q1 (AO3401A SOT-23) + R1 (100k) + JP1 (BYP) + C1 (100nF) -> SW_3V3 for OLED & EXP" (at 25 60 0) (effects (font (size 2.0 2.0))) (uuid "{u()}"))',
+        f'  (text "Reset: SW_RST SMD 3x6x2.5mm (RST <-> GND) | Power: SW_PWR MSK12C02 flush bottom edge" (at 25 68 0) (effects (font (size 2.0 2.0))) (uuid "{u()}"))',
+        f'  (text "OLED: J1 1x4 (P1/P2 via JP2/JP3 G/V swap jumpers, SCL=P0.20, SDA=P0.17)" (at 25 76 0) (effects (font (size 2.0 2.0))) (uuid "{u()}"))',
         f'  (text "Encoder: ENC1 EC11 (A=P0.06, C=GND, B=P0.08)" (at 25 84 0) (effects (font (size 2.0 2.0))) (uuid "{u()}"))',
         f'  (text "Expansion 2x4: J2 (SW_3V3, GND, SDA, SCL, SCK=P1.15, MOSI=P1.13, MISO=P1.11, CS=P0.10) + TP2 IRQ=P0.09" (at 25 92 0) (effects (font (size 2.0 2.0))) (uuid "{u()}"))',
     ]

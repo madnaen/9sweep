@@ -1,24 +1,24 @@
 # 9sweep v3 — Standalone Reversible Wireless 36-Key PCB
 
-Desain PCB asli **`9sweep v3`** (berdiri sendiri, lepas dari Chocofi) dengan ukuran target **`<= 100.0 x 100.0 mm`** (`97.00 x 99.00 mm`), **reversible** (1 PCB untuk Kiri dan Kanan, modul `nRF52840` tetap menghadap ke atas di kedua sisi).
+Desain PCB asli **`9sweep v3`** (berdiri sendiri, lepas dari Chocofi) dengan ukuran sculpted **`96.60 x 99.60 mm`** (`<= 100.0 x 100.0 mm`), **reversible** (1 PCB untuk Kiri dan Kanan, modul `nRF52840` tetap menghadap ke atas di kedua sisi).
 
 ## Ringkasan Desain
-- **Ukuran PCB:** `97.00 x 99.00 mm`, 2 layer FR-4 `1.6 mm`, corner radius `4.0 mm`
+- **Ukuran PCB:** `96.60 x 99.60 mm` (`Edge.Cuts` sculpted), 2 layer FR-4 `1.6 mm`
 - **Jumlah Tombol:** `36-key` (`3x5 + 3 thumb` per sisi), pitch Kailh Choc v1 `18.0 x 17.0 mm` (celah antar keycap `17.5 x 16.5 mm` minimal `0.50 mm`)
 - **Stagger & Thumb Arc:** Pinky `-15.5 mm`, Ring `-7.5 mm`, Middle `0.0 mm`, Index `-4.0 mm`, Inner `-7.5 mm`; Thumb `-2 / -9 / -18 deg`
-- **Wireless-only:** Tanpa TRRS, area antena `nRF52840` bebas copper di `F.Cu` dan `B.Cu`
+- **Wireless-only:** Tanpa TRRS, area antena `nRF52840` bebas copper di `F.Cu` dan `B.Cu`, dead floating GND islands dibuang otomatis
 - **Kompatibel dengan part rencana `9sweep`:**
   - `nRF52840 Pro Micro SuperMini` / `nice!nano v2` (double-row reversible footprint)
   - `Kailh Choc v1` + hotswap socket `CPG135001S30` (koordinat diambil terverifikasi dari PCB referensi)
   - Dioda SMD `1N4148W` (`SOD-123`)
-  - Layar `OLED 0.91" I2C SSD1306` (`1x4`: `GND`, `SW_3V3`, `SCL`, `SDA`)
-  - Saklar power geser SMD `MSK12C02-HB2.0` (inline `B+` baterai ke pad `TO_MCU_B+`, aman tidak menyentuh `RAW`)
+  - Layar `OLED 0.91" I2C SSD1306` (`1x4`: `P1/P2` via solder jumper **`JP2/JP3`** pembalik `GND <-> SW_3V3`, `SCL`, `SDA`)
+  - Saklar power geser SMD `MSK12C02-HB2.0` **mepet tepi bawah PCB** (tuas menghadap keluar `+Y`, memutus `B+` ke pad `TO_B+`, aman terpisah dari `RAW`)
   - Tombol reset SMD `3x6x2.5 mm` `2-pin` (langsung pas, tanpa trik jembatan)
-  - Baterai LiPo `PowerPro 401230` (pad besar `B+ / B-`)
+  - Baterai LiPo `503048` (`~700-800 mAh` ber-PCM, rekomendasi case v3) atau `401230` (pad besar `B+ / B-`)
 - **Fitur Ekspansi Stage-2 (pengganti mouse/trackpad):**
   - Header ekspansi `2x4` (`SW_3V3`, `GND`, `I2C_SDA`, `I2C_SCL`, `EXP_SCK`, `EXP_MOSI`, `EXP_MISO`, `EXP_CS`) + pad `EXP_IRQ` (`P0.09`)
-  - Slot rotary encoder `EC11` (3-pin A/C/B + 2-pin push opsional) di sisi dalam atas
-  - Rangkaian **P-channel MOSFET power-gate** (`Q1: AO3401A / SI2301 SOT-23` + `R1: 100k 0805` + jumper bypass `JP1`) untuk memutus daya OLED dan modul pointer saat *deep sleep*
+  - Slot rotary encoder `EC11` (3-pin A/C/B + 2-pin anchor GND) di sisi dalam atas
+  - Rangkaian **P-channel MOSFET power-gate** (`Q1: AO3401A / SI2301 SOT-23` + `R1: 100k 0805` + jumper bypass `JP1`) + kapasitor decoupling **`C1: 100 nF 0805`** di rel `SW_3V3`
 
 ## Pin Mapping (`nRF52840 Pro Micro SuperMini` / `nice!nano v2`)
 
@@ -53,7 +53,7 @@ Desain PCB asli **`9sweep v3`** (berdiri sendiri, lepas dari Chocofi) dengan uku
 1. **Pastikan sisi:** solder komponen di sisi yang tertulis **`LEFT`** (Front) atau **`RIGHT`** (Back). Modul `nRF52840` selalu menghadap **ke atas** di kedua sisi.
 2. **Daya baterai:** solder kabel `B-` ke `B-`, `B+` ke `B+` (melewati saklar `PWR_SW`). Hubungkan 1 kawat pendek dari pad `TO_MCU_B+` ke pad `B+` pada modul `nRF52840` (**jangan** ke `RAW` atau `VCC`).
 3. **Power-gate:** jika belum memasang MOSFET `Q1` (`AO3401A`), tutup solder jumper `JP1` (`BYP`) agar OLED tetap menyala dari `VCC` `nice!nano`.
-4. **OLED:** cek ulang urutan pin fisik layar (`GND / VCC / SCL / SDA`) terhadap silkscreen PCB sebelum disolder.
+4. **OLED:** jumper **`JP2` (`P1`)** default jembatan kiri-tengah = **`GND`**, **`JP3` (`P2`)** default jembatan kiri-tengah = **`SW_3V3`** (`GND-VCC-SCL-SDA`). Jika layar `0.91"` fisikmu bertuliskan `VCC-GND-SCL-SDA`, cukup jembatan sisi kanan-tengah pada `JP2` dan `JP3`.
 
 ## Struktur File
 - `spec.py`: sumber kebenaran tunggal untuk dimensi, koordinat, dan netlist

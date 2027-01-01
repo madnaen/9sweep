@@ -105,13 +105,16 @@ EXP_CX, EXP_CY   = to_kicad(53.5, 31.8)    # 2x4 Stage-2 expansion header (I2C +
 ENC_CX, ENC_CY   = to_kicad(72.5, 29.0)    # EC11 / universal 3-pin rotary encoder + 2-pin push
 BAT_CX, BAT_CY   = to_kicad(1.0, -50.5)    # B+ / B- LiPo solder pads
 RST_CX, RST_CY   = to_kicad(12.2, -50.5)   # SMD 3x6x2.5mm 2-pin reset switch
-PWR_CX, PWR_CY   = to_kicad(21.2, -50.5)   # MSK12C02-HB2.0 right-angle SPDT slide power switch
+PWR_CX, PWR_CY   = to_kicad(21.2, -56.4)   # MSK12C02-HB2.0 flush to bottom edge (actuator sticks OUT +Y!)
 # Support SMD parts tucked cleanly in top margin (verified >= 0.50 mm clearance!)
-FET_CX, FET_CY   = to_kicad(35.5, 29.2)    # Q1: AO3401A SOT-23 P-MOSFET power gate
-JP_BYP_CX, JP_BYP_CY = to_kicad(41.5, 29.2)# JP1: bypass solder jumper across Q1 S-D
-RPU_CX, RPU_CY   = to_kicad(48.0, 25.0)    # R1: 100k gate pull-up (0805)
+FET_CX, FET_CY   = to_kicad(35.5, 28.4)    # Q1: AO3401A SOT-23 P-MOSFET power gate
+JP_BYP_CX, JP_BYP_CY = to_kicad(41.5, 28.4)# JP1: bypass solder jumper across Q1 S-D
+RPU_CX, RPU_CY   = to_kicad(48.0, 24.4)    # R1: 100k gate pull-up (0805)
 RSDA_CX, RSDA_CY = to_kicad(30.4, 31.2)    # R2: 4.7k I2C SDA pull-up (0805, clear of OLED & antenna!)
 RSCL_CX, RSCL_CY = to_kicad(30.4, 28.4)    # R3: 4.7k I2C SCL pull-up (0805, clear of OLED & antenna!)
+CAP_CX, CAP_CY   = to_kicad(48.0, 27.1)    # C1: 100nF 0805 decoupling cap on SW_3V3 (optional, helps Stage-2!)
+JP_O1_CX, JP_O1_CY = to_kicad(35.8, 32.0)  # JP2: OLED pin 1 select (GND <-> SW_3V3)
+JP_O2_CX, JP_O2_CY = to_kicad(41.5, 32.0)  # JP3: OLED pin 2 select (SW_3V3 <-> GND)
 TP_IRQ_CX, TP_IRQ_CY = to_kicad(62.0, 32.0)# Pad for EXP_IRQ (P0.09)
 TP_GATE_CX, TP_GATE_CY = to_kicad(42.5, 34.5) # GATE_CTRL pad (tie to GND or P1.01)
 TP_BPLUS_CX, TP_BPLUS_CY = to_kicad(-0.8, 13.5) # TO_MCU_B+ solder pad right next to MCU bay
@@ -175,10 +178,10 @@ EXP_PINS: List[Tuple[int, str]] = [
 ]
 
 # OLED 0.91" I2C SSD1306 1x4 header (verify physical OLED order before soldering!)
-# Standard order on common 0.91" modules: GND, VCC, SCL, SDA
+# Standard order: GND, VCC, SCL, SDA. (Pads 1 & 2 connect via JP2/JP3 solder jumpers if reversed!)
 OLED_PINS: List[Tuple[int, str]] = [
-    (1, "GND"),
-    (2, "SW_3V3"),
+    (1, "OLED_P1"),
+    (2, "OLED_P2"),
     (3, "I2C_SCL"),
     (4, "I2C_SDA"),
 ]
@@ -194,6 +197,8 @@ ALL_NETS: List[str] = [
     "BAT_IN_POS",
     "BAT_MCU_POS",
     "FET_GATE",
+    "OLED_P1",
+    "OLED_P2",
     "I2C_SDA",
     "I2C_SCL",
     "ENC_A",

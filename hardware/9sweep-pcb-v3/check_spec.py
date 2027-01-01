@@ -54,6 +54,9 @@ extras = [
     ("R1_100K",  rect(spec.RPU_CX, spec.RPU_CY, 3.4, 2.0)),
     ("R2_SDA",   rect(spec.RSDA_CX, spec.RSDA_CY, 3.4, 2.0)),
     ("R3_SCL",   rect(spec.RSCL_CX, spec.RSCL_CY, 3.4, 2.0)),
+    ("C1_100N",  rect(spec.CAP_CX, spec.CAP_CY, 3.4, 2.0)),
+    ("JP2_O1",   rect(spec.JP_O1_CX, spec.JP_O1_CY, 4.0, 2.0)),
+    ("JP3_O2",   rect(spec.JP_O2_CX, spec.JP_O2_CY, 4.0, 2.0)),
     ("TP_IRQ",   rect(spec.TP_IRQ_CX, spec.TP_IRQ_CY, 2.6, 2.6)),
     ("TP_BPLUS", rect(spec.TP_BPLUS_CX, spec.TP_BPLUS_CY, 2.6, 2.6)),
 ]
