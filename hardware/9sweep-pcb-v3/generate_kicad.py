@@ -928,28 +928,33 @@ def board_silkscreen_art() -> List[str]:
     def rule(x1: float, y1: float, x2: float, y2: float, layer: str, w: float = 0.18):
         out.append(f'  (gr_line (start {x1:.3f} {y1:.3f}) (end {x2:.3f} {y2:.3f}) (stroke (width {w:.2f}) (type solid)) (layer "{layer}") (uuid "{u()}"))')
 
-    # --- Hero Bottom Palm Branding Strip ---
-    # Official Luna-9 emblem centered between PWR_SW and github URL
-    luna9_logo(49.2, 94.3, 2.75, "F.SilkS", mirror_x=False)
-    luna9_logo(49.2, 94.3, 2.75, "B.SilkS", mirror_x=True)
+    # --- Balanced Gallery Silkscreen Composition (zero crowding!) ---
+    # 1. BIG Hero Luna-9 emblem in the 14x13 mm open pocket beside thumb T0 (x=22..36, y=74..87)
+    luna9_logo(29.0, 79.8, 5.20, "F.SilkS", mirror_x=False)
+    luna9_logo(29.0, 79.8, 5.20, "B.SilkS", mirror_x=True)
 
-    # Clean hairline divider bars framing the wordmark strip
+    # Subtle framing brackets around the Luna-9 gallery pocket
     for layer in ("F.SilkS", "B.SilkS"):
-        rule(39.0, 91.6, 44.5, 91.6, layer, 0.22)
-        rule(53.8, 91.6, 59.3, 91.6, layer, 0.22)
+        rule(22.5, 74.6, 25.0, 74.6, layer, 0.20)
+        rule(22.5, 74.6, 22.5, 77.1, layer, 0.20)
+        rule(35.5, 85.4, 33.0, 85.4, layer, 0.20)
+        rule(35.5, 85.4, 35.5, 82.9, layer, 0.20)
 
-    # Left block: bold 9sweep + side/Morse tag (generous gap from Luna-9!)
-    txt("9sweep v3", 40.0, 93.7, 1.35, "F.SilkS", 0.24, mirror=False)
-    txt("LEFT  36K  BLE  ...--", 35.8, 96.3, 0.85, "F.SilkS", 0.14, mirror=False)
+    # 2. Clean 9sweep v3 + side/Morse stack centered in the open strip between M2 & T0 (x=40..54, y=66..73)
+    txt("9sweep v3", 47.0, 68.2, 1.45, "F.SilkS", 0.26, mirror=False)
+    txt("LEFT  36K  BLE  ...--", 47.0, 70.8, 0.80, "F.SilkS", 0.14, mirror=False)
 
-    txt("9sweep v3", 40.0, 93.7, 1.35, "B.SilkS", 0.24, mirror=True)
-    txt("RIGHT  36K  BLE  -....", 35.8, 96.3, 0.85, "B.SilkS", 0.14, mirror=True)
+    txt("9sweep v3", 47.0, 68.2, 1.45, "B.SilkS", 0.26, mirror=True)
+    txt("RIGHT  36K  BLE  -....", 47.0, 70.8, 0.80, "B.SilkS", 0.14, mirror=True)
 
-    # Right block: full GitHub repo URL (crisp & centered cleanly under T1)
-    txt("github.com/madnaen/9sweep", 63.6, 95.3, 0.86, "F.SilkS", 0.15, mirror=False)
-    txt("github.com/madnaen/9sweep", 63.6, 95.3, 0.86, "B.SilkS", 0.15, mirror=True)
+    # 3. Minimal standalone repo URL in the clean bottom palm strip (generous negative space all around!)
+    txt("github.com/madnaen/9sweep", 54.0, 95.3, 0.95, "F.SilkS", 0.16, mirror=False)
+    txt("github.com/madnaen/9sweep", 54.0, 95.3, 0.95, "B.SilkS", 0.16, mirror=True)
+    for layer in ("F.SilkS", "B.SilkS"):
+        rule(40.2, 95.3, 43.0, 95.3, layer, 0.20)
+        rule(65.0, 95.3, 67.8, 95.3, layer, 0.20)
 
-    # Top-right collector badge tucked neatly inside stealth bevel
+    # 4. Top-right collector badge tucked neatly inside stealth bevel
     txt("L", 83.2, 3.2, 2.6, "F.SilkS", 0.42, mirror=False)
     txt("R", 83.2, 3.2, 2.6, "B.SilkS", 0.42, mirror=True)
 
@@ -959,7 +964,7 @@ def board_silkscreen_art() -> List[str]:
         for layer in ("F.SilkS", "B.SilkS"):
             rule(x, 13.8, x + 1.1, 11.2, layer, 0.35)
 
-    # Subtle outer corner accent ticks (clean technical drafting feel!)
+    # Subtle outer corner accent ticks
     for layer in ("F.SilkS", "B.SilkS"):
         rule(1.8, 94.0, 5.2, 97.4, layer, 0.28)
         rule(94.8, 88.0, 91.5, 97.6, layer, 0.28)
