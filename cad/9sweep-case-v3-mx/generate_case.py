@@ -1,16 +1,16 @@
 """9sweep v3 MX — Parametric Case Generator (CadQuery 2.x).
 
-Builds a sleek, FDM-friendly, 100% original Silver Mono case directly from
+Builds a sleek, slim, flat, FDM-friendly Silver Mono case directly from
 `hardware/9sweep-pcb-v3-mx/spec.py` (single source of truth):
   1. Bottom tray (`LEFT` & `RIGHT` mirrored pairs, readable non-mirrored deboss)
-     - 503048 LiPo battery chamber (51.0 x 33.0 x 5.4 mm) under PCB
-     - Drop-in 1.0 mm protective divider shield (blocks sharp hotswap sockets/diodes)
-     - TWO 100% FLUSH recessed 2-level kickstand pockets (0.0 mm protrusion closed!)
+     - Slimmed flat underside (no kickstand feet; Ø8 mm silicone bumpon recesses)
+     - 503048 LiPo battery chamber (51.0 x 33.0 x 5.1 mm) under PCB
+     - Drop-in 0.6 mm protective divider shield (blocks sharp hotswap sockets/diodes)
      - Front-edge MSK12C02-HB2.0 power switch slot + fingertip chamfer
-     - Outer-edge USB-C arch + 4x M2.5 self-tapping bosses + 4x bumpon recesses
+     - Outer-edge USB-C arch + 4x M2.5 self-tapping bosses
      - Official Luna-9 crescent logo + 9sweep wordmark debossed on underside
   2. Switch plate (`LEFT` & `RIGHT`, 1.5 mm standard MX spec for Outemu LP 3-pin)
-     - 18x 14.1 x 14.1 mm cutouts (+ 0.25 mm corner dogbone relief for crisp FDM fit)
+     - 18x 14.1 x 14.1 mm cutouts (+ 0.30 mm corner dogbone relief for crisp FDM fit)
      - 4x integral 3.5 mm PCB-to-plate standoff tubes (exact 5.0 mm PCB-to-plate-top)
      - Countersunk M2.5 FHCS seats (flush with plate top, clears P0 keycap)
      - Open top bay for nRF52840, OLED 0.91", JP1..JP3, EXP 2x4, and EC11
@@ -18,8 +18,6 @@ Builds a sleek, FDM-friendly, 100% original Silver Mono case directly from
   3. Snap-on protective MCU cover (`LEFT` & `RIGHT`)
      - Arched USB-C opening + 3x slanted visor vent slits (///)
      - Leaves OLED, EXP 2x4, and EC11 completely accessible
-  4. Nested 2-level flush kickstand legs (`L1` ~4.3 deg, `L2` ~8.0 deg)
-     - Ø1.75 mm filament scrap / wire hinge pin slid from outer edge pinhole
 
 Coordinate convention (right-handed Z-up, matching slicers & CadQuery):
   - X_cad = x_kicad (0..99.2, LEFT half left-to-right)
@@ -49,7 +47,7 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 PREV_DIR.mkdir(parents=True, exist_ok=True)
 
 # ---------------------------------------------------------------------------
-# Vertical stackup (Z_cad, mm; PCB bottom face = 0.00)
+# Vertical stackup (Z_cad, mm; PCB bottom face = 0.00) — slimmed flat 503048 build
 # ---------------------------------------------------------------------------
 PCB_T = 1.60
 PCB_TOP = PCB_T                          # +1.60
@@ -58,15 +56,15 @@ PLATE_T = 1.50                           # Standard MX plate thickness
 PLATE_BOT = PCB_TOP + PLATE_GAP          # +5.10
 PLATE_TOP = PLATE_BOT + PLATE_T          # +6.60 (exact 5.0 mm above PCB top)
 
-UNDER_PCB_CLEAR = 2.80                   # Clears hotswap sockets (~2.0) & trimmed pins
-SHIELD_T = 1.00                          # Drop-in protective divider above 503048 LiPo
-BAT_CAVITY_H = 5.40                      # 5.0 mm 503048 LiPo + 0.4 mm foam/tolerance
-BOT_FLOOR_T = 1.60                       # Solid bottom shell floor
+UNDER_PCB_CLEAR = 2.00                   # Clears Outemu/Kailh MX hotswap sockets (~1.85) & trimmed pins
+SHIELD_T = 0.60                          # Drop-in protective divider (3x 0.20 mm PETG layers)
+BAT_CAVITY_H = 5.10                      # 5.0 mm 503048 LiPo + 0.10 mm clearance
+BOT_FLOOR_T = 1.20                       # Solid bottom shell floor
 
-Z_UNDER_BOT = -UNDER_PCB_CLEAR           # -2.80
-Z_SHIELD_BOT = Z_UNDER_BOT - SHIELD_T    # -3.80
-Z_BAT_FLOOR = Z_SHIELD_BOT - BAT_CAVITY_H  # -9.20
-Z_DESK = Z_BAT_FLOOR - BOT_FLOOR_T       # -10.80 (total bottom below PCB = 10.80 mm)
+Z_UNDER_BOT = -UNDER_PCB_CLEAR           # -2.00
+Z_SHIELD_BOT = Z_UNDER_BOT - SHIELD_T    # -2.60
+Z_BAT_FLOOR = Z_SHIELD_BOT - BAT_CAVITY_H  # -7.70
+Z_DESK = Z_BAT_FLOOR - BOT_FLOOR_T       # -8.90 (total bottom below PCB = 8.90 mm; total = 15.50 mm!)
 
 # Horizontal tolerances & wall thickness
 PCB_FIT = 0.35                           # Radial clearance around PCB Edge.Cuts
@@ -83,37 +81,14 @@ SHIELD_W = BAT_W + 2 * SHIELD_LIP        # 56.0
 SHIELD_H = BAT_H + 2 * SHIELD_LIP        # 38.0
 SHIELD_FIT = 0.25                        # Loose drop-in fit per side
 
-# Flush recessed 2-level kickstand pockets (0.0 mm protrusion when closed!)
-POCKET_DEPTH = 3.00                      # Z = -10.80 .. -7.80 (4.0 mm solid deck above)
-Z_POCKET_TOP = Z_DESK + POCKET_DEPTH     # -7.80
-KICK_XS = (24.0, 72.0)                   # 48.0 mm stance, clear of H1/H3/503048
-POCKET_W = 10.80                         # Inner pocket width (X)
-POCKET_Y_MIN = 72.50                     # Includes 3.5 mm fingernail pull notch at front
-POCKET_Y_MAX = 91.50
-PIN_Y = 88.50                            # Clears H3 counterbore (82.5+2.6=85.1) by 2.35 mm
-PIN_Z = Z_DESK + 1.40                    # -9.40
-PIN_BORE_HOUSING = 2.10                  # Fits 1.75 mm PETG filament scrap / wire
-PIN_BORE_LEG = 1.94
-
-LEG_THICK = 2.60                         # Z = -10.70 .. -8.10 (0.10 mm recessed above desk)
-LEG_HUB_R = 1.30
-OPEN_ANGLE_DEG = 98.0                    # 8 deg past vertical for self-locking
-
-L1_LEN = 6.00                            # ~4.3 deg low tilt (~5.8 mm lift)
-L1_W = 4.60
-L2_LEN = 11.20                           # ~8.0 deg high tilt (~11.0 mm lift)
-L2_OUTER_W = 10.20                       # 0.30 mm clearance/side inside 10.80 mm pocket
-L2_INNER_W = 5.40                        # 0.40 mm clearance/side around L1 (2.4 mm arms)
-L2_BAR_LEN = 2.80
-
-# Silicone bumpon recesses (Ø8 mm standard stick-on feet)
+# Silicone bumpon recesses (Ø8 mm standard stick-on feet, no kickstand feet!)
 BUMPON_RECESS_R = 4.00
-BUMPON_RECESS_D = 0.50
+BUMPON_RECESS_D = 0.45
 BUMPON_PTS = [
     (11.5, 9.5),    # Front-left
     (84.5, 9.5),    # Front-right
-    (8.5, 65.0),    # Rear-left (clear of H1 & pocket)
-    (89.5, 66.0),   # Rear-right (clear of H3, H4 & pocket)
+    (12.0, 88.0),   # Rear-left
+    (84.0, 86.0),   # Rear-right
 ]
 
 # M2.5 mounting holes (H1..H4 from spec.py)
@@ -332,16 +307,14 @@ def build_bottom_left() -> cq.Shape:
     )
     shell = shell.cut(wire_trench).cut(bat_riser)
 
-    # Carve open-top lightweight weight-relief pockets in unused bottom deck (Z = -9.00 .. -2.60)
-    # Zero trapped overhangs/bridges during FDM printing! Keeps 1.8 mm solid floor + sturdy ribs
-    # around 503048 bay, H1..H4 bosses, wire trench, and flush kickstand pockets.
+    # Carve open-top lightweight weight-relief pockets in unused bottom deck (Z = -7.50 .. -1.80)
+    # Zero trapped overhangs/bridges during FDM printing! Keeps 1.4 mm solid floor + sturdy ribs
+    # around 503048 bay, H1..H4 bosses, wire trench, and bumpon recesses.
     relief_rects = [
-        # (cx, cy, w, h) — all verified clear of H1..H4, 503048 bay, wire trench, kickstand pins & bumpons
-        (11.5, 42.0, 12.0, 32.0),   # Left flank between H2/bumpon and H1
+        (11.5, 42.0, 12.0, 32.0),   # Left flank between H2 and H1
         (82.5, 42.0, 16.0, 32.0),   # Right flank between H4 and H3
-        (48.0, 63.5, 44.0, 11.0),   # Strip between 503048 bay (Y<=55) and kickstands (Y>=72.5)
         (48.0, 12.5, 36.0, 10.0),   # Front palm strip under T0/T1/T2 (above SW_PWR Y=1.75)
-        (48.0, 88.5, 22.0, 13.0),   # Top center under OLED/EXP between the two kickstand pockets
+        (48.0, 74.5, 66.0, 26.0),   # Huge open rear bay (no kickstands!) under U1/OLED/EXP/EC11
     ]
     for rcx, rcy, rw, rh in relief_rects:
         rp = (
@@ -351,7 +324,7 @@ def build_bottom_left() -> cq.Shape:
             .rect(rw, rh)
             .extrude((Z_UNDER_BOT - (Z_BAT_FLOOR + 0.20)) + 0.30)
             .edges("|Z")
-            .fillet(2.0)
+            .fillet(2.5)
         )
         shell = shell.cut(rp)
 
@@ -377,76 +350,18 @@ def build_bottom_left() -> cq.Shape:
         shell = shell.union(boss)
 
     # Subtle reinforcement rib connecting H1/H2/H3/H4 bosses smoothly into inner wall (already close)
-    # Now drill 4x M2.5 self-tapping pilot holes (Z = -8.0 .. +0.2)
+    # Now drill 4x M2.5 self-tapping pilot holes (Z = -6.8 .. +0.2 -> 6.8 mm thread depth!)
     for _, hx, hy in MOUNT_PTS:
         pilot = (
             cq.Workplane("XY")
-            .workplane(offset=-8.00)
+            .workplane(offset=-6.80)
             .center(hx, hy)
             .circle(M25_PILOT_D / 2.0)
-            .extrude(8.4)
+            .extrude(7.2)
         )
         shell = shell.cut(pilot)
 
-    # Cut TWO 100% FLUSH recessed kickstand pockets at back edge (Z = -10.80 .. -7.80)
-    for kx in KICK_XS:
-        plen = POCKET_Y_MAX - POCKET_Y_MIN
-        pcy = 0.5 * (POCKET_Y_MIN + POCKET_Y_MAX)
-        pocket = (
-            cq.Workplane("XY")
-            .workplane(offset=Z_DESK - 0.1)
-            .center(kx, pcy)
-            .rect(POCKET_W, plen)
-            .extrude(POCKET_DEPTH + 0.1)
-            .edges("|Z")
-            .fillet(0.80)
-        )
-        shell = shell.cut(pocket)
-
-        # Semicircular fingernail pull recess at front end of pocket
-        pull = (
-            cq.Workplane("XY")
-            .workplane(offset=Z_DESK - 0.1)
-            .center(kx, POCKET_Y_MIN + 0.4)
-            .circle(3.4)
-            .extrude(POCKET_DEPTH + 0.1)
-        )
-        shell = shell.cut(pull)
-
-        # Subtle 8 deg angled back stop bevel at Y_MAX edge so deployed legs lock solidly
-        stop_wedge = (
-            cq.Workplane("YZ")
-            .workplane(offset=kx - POCKET_W / 2.0)
-            .moveTo(POCKET_Y_MAX, Z_DESK - 0.1)
-            .lineTo(POCKET_Y_MAX + 1.0, Z_DESK - 0.1)
-            .lineTo(POCKET_Y_MAX + 1.0, Z_POCKET_TOP)
-            .lineTo(POCKET_Y_MAX - 0.25, Z_POCKET_TOP)
-            .close()
-            .extrude(POCKET_W)
-        )
-        shell = shell.cut(stop_wedge)
-
-    # Straight Ø2.10 mm hinge pin insertion bores from nearest outer X wall (filament scrap axle!)
-    # Left pocket pin enters from LEFT outer edge X = -3.2 .. 31.2
-    pin_l = (
-        cq.Workplane("YZ")
-        .workplane(offset=-3.5)
-        .center(PIN_Y, PIN_Z)
-        .circle(PIN_BORE_HOUSING / 2.0)
-        .extrude(KICK_XS[0] + POCKET_W / 2.0 + 1.6 + 3.5)
-    )
-    # Right pocket pin enters from RIGHT outer edge X = 102.5 -> 64.8
-    pin_r_x0 = KICK_XS[1] - POCKET_W / 2.0 - 1.6
-    pin_r = (
-        cq.Workplane("YZ")
-        .workplane(offset=pin_r_x0)
-        .center(PIN_Y, PIN_Z)
-        .circle(PIN_BORE_HOUSING / 2.0)
-        .extrude((spec.BOARD_W + 3.5) - pin_r_x0)
-    )
-    shell = shell.cut(pin_l).cut(pin_r)
-
-    # 4x circular silicone bumpon recesses (Ø8.0 x 0.50 mm)
+    # 4x circular silicone bumpon recesses (Ø8.0 x 0.45 mm)
     for bx, by in BUMPON_PTS:
         rec = (
             cq.Workplane("XY")
@@ -498,7 +413,7 @@ def build_bottom_left() -> cq.Shape:
 def add_bottom_branding(shape: cq.Shape, is_right: bool) -> cq.Shape:
     """Deboss readable non-mirrored Luna-9 crescent + 9sweep wordmark on underside."""
     cx, cy = 48.0, 38.5
-    depth = 0.45
+    depth = 0.35
     # Flip text X across YZ so it reads left-to-right when keyboard is flipped over like a page
     # (Y=100 back/MCU stays UP, X=0 shifts to RIGHT). Logo sits to the LEFT when viewed from below (+X side).
     logo_cut = luna9_shapes(cx + 12.5, cy, 4.6, Z_DESK - 0.1, depth + 0.1, mirror_x=True)
@@ -768,72 +683,8 @@ def build_mcu_cover_left() -> cq.Shape:
 
 
 # ---------------------------------------------------------------------------
-# 5. Nested 2-Level Flush Kickstand Legs (print flat on bed!)
+# Helpers: Export & Assembly Preview
 # ---------------------------------------------------------------------------
-def build_leg_L1() -> cq.Shape:
-    """Short blade leg (~4.3 deg low tilt, ~5.8 mm lift). Local origin = hinge pin center."""
-    bar = (
-        cq.Workplane("YZ")
-        .workplane(offset=-L1_W / 2.0)
-        .center(-L1_LEN / 2.0, 0)
-        .slot2D(L1_LEN + 2 * LEG_HUB_R, LEG_THICK, angle=0)
-        .extrude(L1_W)
-    )
-    bore = (
-        cq.Workplane("YZ")
-        .workplane(offset=-L1_W / 2.0 - 0.5)
-        .center(0, 0)
-        .circle(PIN_BORE_LEG / 2.0)
-        .extrude(L1_W + 1.0)
-    )
-    return bar.cut(bore).val()
-
-
-def build_leg_L2() -> cq.Shape:
-    """Outer U-frame leg (~8.0 deg high tilt, ~11.0 mm lift), wraps L1 flush!"""
-    arm_w = (L2_OUTER_W - L2_INNER_W) / 2.0  # 2.4 mm sturdy arms
-    left_arm = (
-        cq.Workplane("YZ")
-        .workplane(offset=-L2_OUTER_W / 2.0)
-        .center(-L2_LEN / 2.0, 0)
-        .slot2D(L2_LEN + 2 * LEG_HUB_R, LEG_THICK, angle=0)
-        .extrude(arm_w)
-    )
-    right_arm = (
-        cq.Workplane("YZ")
-        .workplane(offset=L2_OUTER_W / 2.0 - arm_w)
-        .center(-L2_LEN / 2.0, 0)
-        .slot2D(L2_LEN + 2 * LEG_HUB_R, LEG_THICK, angle=0)
-        .extrude(arm_w)
-    )
-    end_bar = (
-        cq.Workplane("XY")
-        .workplane(offset=-LEG_THICK / 2.0)
-        .center(0, -L2_LEN + L2_BAR_LEN / 2.0 - LEG_HUB_R * 0.4)
-        .rect(L2_OUTER_W, L2_BAR_LEN)
-        .extrude(LEG_THICK)
-        .edges("|X")
-        .fillet(0.60)
-    )
-    leg = left_arm.union(right_arm).union(end_bar)
-    bore = (
-        cq.Workplane("YZ")
-        .workplane(offset=-L2_OUTER_W / 2.0 - 0.5)
-        .center(0, 0)
-        .circle(PIN_BORE_LEG / 2.0)
-        .extrude(L2_OUTER_W + 1.0)
-    )
-    return leg.cut(bore).val()
-
-
-# ---------------------------------------------------------------------------
-# Helpers: Placement, Export & Assembly Previews
-# ---------------------------------------------------------------------------
-def place_leg(leg: cq.Shape, kx: float, open_deg: float) -> cq.Shape:
-    """Place leg into kickstand pocket (open_deg=0 folded flush, 98 deployed down/back)."""
-    return leg.rotate((0, 0, 0), (1, 0, 0), open_deg).translate((kx, PIN_Y, PIN_Z))
-
-
 def export_pair(name: str, shape: cq.Shape):
     step_p = OUT_DIR / f"{name}.step"
     stl_p = OUT_DIR / f"{name}.stl"
@@ -845,16 +696,10 @@ def export_pair(name: str, shape: cq.Shape):
 
 
 def main():
-    print("=== Building 9sweep v3 MX Case ===")
+    print("=== Building 9sweep v3 MX Case (Slim Flat, No Kickstands) ===")
     print(f"Stackup Z: desk={Z_DESK:.2f}, bat_floor={Z_BAT_FLOOR:.2f}, shield={Z_SHIELD_BOT:.2f}..{Z_UNDER_BOT:.2f}, "
           f"PCB=0.00..{PCB_TOP:.2f}, plate={PLATE_BOT:.2f}..{PLATE_TOP:.2f}")
-    # Tilt calculations
-    arm = PIN_Y - 9.50
-    for lbl, length in [("L1", L1_LEN), ("L2", L2_LEN)]:
-        drop = length * math.sin(math.radians(180 - OPEN_ANGLE_DEG)) + LEG_HUB_R
-        lift = drop - (PIN_Z - Z_DESK)
-        deg = math.degrees(math.atan2(lift, arm))
-        print(f"Kickstand {lbl}: len={length:.1f} mm -> lift={lift:.2f} mm, tilt={deg:.2f} deg (flush when closed!)")
+    print(f"Total height (desk -> plate top): {PLATE_TOP - Z_DESK:.2f} mm")
 
     # Build base LEFT geometry (before non-mirrored branding!)
     bot_l_raw = build_bottom_left()
@@ -872,9 +717,6 @@ def main():
     cov_l = build_mcu_cover_left()
     cov_r = mirror_left_to_right(cov_l)
 
-    leg_l1 = build_leg_L1()
-    leg_l2 = build_leg_L2()
-
     # Export all production parts
     parts = [
         ("9sweep_v3_mx_bottom_LEFT",      bot_l,   1),
@@ -884,8 +726,6 @@ def main():
         ("9sweep_v3_mx_plate_RIGHT",      plate_r, 1),
         ("9sweep_v3_mx_mcu_cover_LEFT",   cov_l,   1),
         ("9sweep_v3_mx_mcu_cover_RIGHT",  cov_r,   1),
-        ("9sweep_v3_mx_foot_L1_short",    leg_l1,  4),
-        ("9sweep_v3_mx_foot_L2_tall",     leg_l2,  4),
     ]
     total_g = 0.0
     print("\n--- Exported Parts ---")
@@ -896,33 +736,13 @@ def main():
         print(f"  {name:34s} x{qty} | {bb.xlen:5.1f}x{bb.ylen:5.1f}x{bb.zlen:4.1f} mm | {vol:5.1f} cm3 | ~{g:4.1f} g/pcs")
     print(f"\nEstimated full pair (qty shown): ~{total_g:.1f} g PETG (~Rp{int(round(total_g * PETG_RATE_IDR, -3)):,} @ Rp{PETG_RATE_IDR}/g)")
 
-    # Export assembly preview STLs (closed flush & open L2 deployed!)
-    def assemble(open_deg: float) -> cq.Shape:
-        comp = cq.Compound.makeCompound([
-            bot_l,
-            shield,
-            plate_l,
-            cov_l,
-            place_leg(leg_l1, KICK_XS[0], open_deg),
-            place_leg(leg_l2, KICK_XS[0], open_deg),
-            place_leg(leg_l1, KICK_XS[1], open_deg),
-            place_leg(leg_l2, KICK_XS[1], open_deg),
-        ])
-        return comp
+    # Export closed assembly preview STL
+    asm_closed = cq.Compound.makeCompound([bot_l, shield, plate_l, cov_l])
+    cq.exporters.export(asm_closed, str(OUT_DIR / "9sweep_v3_mx_assembly_closed_LEFT.stl"), tolerance=0.08, angularTolerance=0.22)
 
-    cq.exporters.export(assemble(0.0), str(OUT_DIR / "9sweep_v3_mx_assembly_closed_LEFT.stl"), tolerance=0.08, angularTolerance=0.22)
-    cq.exporters.export(assemble(OPEN_ANGLE_DEG), str(OUT_DIR / "9sweep_v3_mx_assembly_open_L2_LEFT.stl"), tolerance=0.08, angularTolerance=0.22)
-
-    # Verify zero protrusion when legs folded closed!
-    asm_closed = assemble(0.0)
-    bb_c = asm_closed.BoundingBox()
-    print(f"\nFlush check (closed assembly): Z_min = {bb_c.zmin:.3f} (desk = {Z_DESK:.3f}, delta = {bb_c.zmin - Z_DESK:+.3f} mm)")
-    print(f"Bottom Z bounds: [{bot_l.BoundingBox().zmin:.2f}, {bot_l.BoundingBox().zmax:.2f}] (expected [{Z_DESK:.2f}, {PLATE_BOT:.2f}])")
+    print(f"\nBottom Z bounds: [{bot_l.BoundingBox().zmin:.2f}, {bot_l.BoundingBox().zmax:.2f}] (expected [{Z_DESK:.2f}, {PLATE_BOT:.2f}])")
     print(f"Plate  Z bounds: [{plate_l.BoundingBox().zmin:.2f}, {plate_l.BoundingBox().zmax:.2f}] (expected [{PCB_TOP:.2f}, {PLATE_TOP:.2f}])")
     print(f"Cover  Z bounds: [{cov_l.BoundingBox().zmin:.2f}, {cov_l.BoundingBox().zmax:.2f}] (expected [{PLATE_BOT-1.8:.2f}, 11.40])")
-    asm_open = assemble(OPEN_ANGLE_DEG)
-    bb_o = asm_open.BoundingBox()
-    print(f"Open L2 check (deployed 98 deg): Z_min = {bb_o.zmin:.3f} (lift = {Z_DESK - bb_o.zmin:.2f} mm)")
     print("DONE.")
 
 

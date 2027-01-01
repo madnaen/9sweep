@@ -113,11 +113,10 @@ def main():
     plate_l = load_stl(OUT_DIR / "9sweep_v3_mx_plate_LEFT.stl")
     cov_l = load_stl(OUT_DIR / "9sweep_v3_mx_mcu_cover_LEFT.stl")
     closed_l = load_stl(OUT_DIR / "9sweep_v3_mx_assembly_closed_LEFT.stl")
-    open_l = load_stl(OUT_DIR / "9sweep_v3_mx_assembly_open_L2_LEFT.stl")
 
     print("Loaded STL tris:",
           f"bot={len(bot_l)}, shield={len(shield)}, plate={len(plate_l)}, cov={len(cov_l)}, "
-          f"closed={len(closed_l)}, open={len(open_l)}")
+          f"closed={len(closed_l)}")
 
     # Silver Mono palette
     c_bot = (0.68, 0.70, 0.73)     # Matte silver anodized tray
@@ -127,7 +126,7 @@ def main():
 
     # Figure 1: Top / Isometric / Exploded / Side Profile
     fig = plt.figure(figsize=(15, 11), facecolor="#F2F3F5")
-    fig.suptitle("9sweep v3 MX Case  |  Silver Mono (503048 Bay + 1.5 mm MX Plate + Flush Kickstands)",
+    fig.suptitle("9sweep v3 MX Case  |  Silver Mono Slim Flat (15.5 mm Total, 503048 Bay, No Kickstands)",
                  fontsize=13, fontweight="bold", color="#141619", y=0.97)
 
     # 1. Isometric Assembled
@@ -158,11 +157,11 @@ def main():
         (cv_off, c_cov, (0.45, -0.5, 0.75)),
     ], elev=26, azim=-50, title="Exploded: Tray / 503048 Shield / 1.5 mm Plate / MCU Cover")
 
-    # 4. Side Elevation (L2 deployed!)
+    # 4. Side Elevation (Flat slim 15.5 mm profile!)
     ax4 = fig.add_subplot(2, 2, 4, projection="3d")
     plot_meshes(ax4, [
-        (open_l, (0.72, 0.74, 0.77), (0.8, -0.2, 0.5)),
-    ], elev=6, azim=-4, title="Side Profile (L2 ~8 deg Kickstand Deployed)")
+        (closed_l, (0.72, 0.74, 0.77), (0.8, -0.2, 0.5)),
+    ], elev=6, azim=-4, title="Side Profile (Flat Slim 15.5 mm)")
 
     plt.tight_layout(rect=[0, 0, 1, 0.94])
     p1 = PREV_DIR / "9sweep_v3_mx_case_overview.png"
@@ -170,15 +169,15 @@ def main():
     plt.close(fig)
     print("Saved:", p1)
 
-    # Figure 2: Underside (Closed Flush vs Open L2 Deployed) + Inside Bottom Tray
-    fig2 = plt.figure(figsize=(18, 6.8), facecolor="#F2F3F5")
-    fig2.suptitle("9sweep v3 MX Tray & Underside  |  503048 Bay + Flush Recessed Kickstands + Luna-9",
+    # Figure 2: Inside Tray + Flat Clean Underside
+    fig2 = plt.figure(figsize=(15, 7.2), facecolor="#F2F3F5")
+    fig2.suptitle("9sweep v3 MX Tray & Underside  |  503048 Bay + Clean Flat Bottom + Luna-9",
                   fontsize=13, fontweight="bold", color="#141619", y=0.96)
 
-    axb0 = fig2.add_subplot(1, 3, 1, projection="3d")
+    axb0 = fig2.add_subplot(1, 2, 1, projection="3d")
     plot_meshes(axb0, [
         (bot_l, (0.72, 0.74, 0.77), (0.35, -0.45, 0.85)),
-    ], elev=66, azim=-90, title="Inside Tray (503048 Bay + Relief Pockets)")
+    ], elev=68, azim=-90, title="Inside Tray (503048 Bay + Open Relief Pockets)")
 
     # Flip bottom mesh around Y axis (like flipping a keyboard over on desk!) so +Z looks straight at underside!
     def flip_y_view(t: np.ndarray) -> np.ndarray:
@@ -187,15 +186,10 @@ def main():
         out[:, :, 2] = -out[:, :, 2]
         return out
 
-    axb1 = fig2.add_subplot(1, 3, 2, projection="3d")
+    axb1 = fig2.add_subplot(1, 2, 2, projection="3d")
     plot_meshes(axb1, [
         (flip_y_view(closed_l), (0.68, 0.70, 0.74), (0.2, -0.2, 0.95)),
-    ], elev=85, azim=-90, title="Underside CLOSED (Flipped Like Real Keyboard)")
-
-    axb2 = fig2.add_subplot(1, 3, 3, projection="3d")
-    plot_meshes(axb2, [
-        (flip_y_view(open_l), (0.68, 0.70, 0.74), (0.4, -0.5, 0.8)),
-    ], elev=38, azim=-52, title="Underside OPEN (L2 Deployed 98 deg)")
+    ], elev=85, azim=-90, title="Underside FLAT (No Kickstands, 4x Ø8 mm Bumpons)")
 
     plt.tight_layout(rect=[0, 0, 1, 0.92])
     p2 = PREV_DIR / "9sweep_v3_mx_case_bottom_and_kickstand.png"
