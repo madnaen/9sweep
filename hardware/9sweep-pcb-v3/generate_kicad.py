@@ -123,14 +123,18 @@ def build_footprints() -> List[Footprint]:
                 Pad("2",  3.275, 6.40, 2.10, 1.80, sw_d_net, "smd", "roundrect", 0.0, ("B.Cu", "B.Paste", "B.Mask")),
             ],
         )
-        # Subtle keycap outline on silkscreen (helps hand assembly!)
-        hw, hh = 6.9, 6.9
+        # Sleek corner reticle brackets (never cross diode D1..D18 or hotswap Pad 2 -> cleaner look & ~0 silk_over_copper!)
+        hw, hh, bl = 6.9, 6.9, 2.1
         for sl in ("F.SilkS", "B.SilkS"):
             fp.silk_lines.extend([
-                (sl, -hw, -hh, hw, -hh, 0.12),
-                (sl,  hw, -hh, hw,  hh, 0.12),
-                (sl,  hw,  hh, -hw, hh, 0.12),
-                (sl, -hw,  hh, -hw,-hh, 0.12),
+                # top-left
+                (sl, -hw, -hh, -hw + bl, -hh, 0.14), (sl, -hw, -hh, -hw, -hh + bl, 0.14),
+                # top-right
+                (sl,  hw, -hh,  hw - bl, -hh, 0.14), (sl,  hw, -hh,  hw, -hh + bl, 0.14),
+                # bottom-left
+                (sl, -hw,  hh, -hw + bl,  hh, 0.14), (sl, -hw,  hh, -hw,  hh - bl, 0.14),
+                # bottom-right
+                (sl,  hw,  hh,  hw - bl,  hh, 0.14), (sl,  hw,  hh,  hw,  hh - bl, 0.14),
             ])
         fps.append(resolve_fp(fp))
 
@@ -154,13 +158,13 @@ def build_footprints() -> List[Footprint]:
                 Pad("1",  2.90, 0.0, 0.65, 0.65, row_net,  "thru_hole", "circle", 0.30, ("*.Cu", "*.Mask")),
             ],
         )
-        # Clear cathode polarity bar (right side) on BOTH silkscreens
+        # Clear cathode polarity bar (right side) on BOTH silkscreens, inset inside SMD pads
         for sl in ("F.SilkS", "B.SilkS"):
             dfp.silk_lines.extend([
-                (sl, -0.85, -0.85,  0.85, -0.85, 0.14),
-                (sl, -0.85,  0.85,  0.85,  0.85, 0.14),
-                (sl,  0.90, -0.95,  0.90,  0.95, 0.32),  # bold cathode bar
-                (sl,  1.25, -0.95,  1.25,  0.95, 0.18),
+                (sl, -0.78, -0.78,  0.78, -0.78, 0.14),
+                (sl, -0.78,  0.78,  0.78,  0.78, 0.14),
+                (sl,  0.52, -0.78,  0.52,  0.78, 0.28),  # bold cathode bar clear of pad copper
+                (sl,  0.78, -0.78,  0.78,  0.78, 0.16),
             ])
         fps.append(resolve_fp(dfp))
 
@@ -299,10 +303,10 @@ def build_footprints() -> List[Footprint]:
         pads=[
             Pad("1", -3.4, 0.0, 2.0, 1.8, "RST", "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
             Pad("1", -3.4, 0.0, 2.0, 1.8, "RST", "smd", "roundrect", 0.0, ("B.Cu", "B.Paste", "B.Mask")),
-            Pad("1", -2.5, 0.0, 0.7, 0.7, "RST", "thru_hole", "circle", 0.35, ("*.Cu", "*.Mask")),
+            Pad("1", -2.5, 0.0, 0.65, 0.65, "RST", "thru_hole", "circle", 0.30, ("*.Cu", "*.Mask")),
             Pad("2",  3.4, 0.0, 2.0, 1.8, "GND", "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
             Pad("2",  3.4, 0.0, 2.0, 1.8, "GND", "smd", "roundrect", 0.0, ("B.Cu", "B.Paste", "B.Mask")),
-            Pad("2",  2.5, 0.0, 0.7, 0.7, "GND", "thru_hole", "circle", 0.35, ("*.Cu", "*.Mask")),
+            Pad("2",  2.5, 0.0, 0.65, 0.65, "GND", "thru_hole", "circle", 0.30, ("*.Cu", "*.Mask")),
         ],
         silk_texts=[
             ("F.SilkS", "RST", 0.0, -2.2, 0.85, 0.0),
@@ -333,8 +337,8 @@ def build_footprints() -> List[Footprint]:
             Pad("MP",  3.4,  0.20, 1.0, 1.2, "GND", "smd", "rect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
         ],
         silk_texts=[
-            ("F.SilkS", "PWR", 0.0, -4.0, 0.85, 0.0),
-            ("B.SilkS", "PWR", 0.0, -4.0, 0.85, 0.0),
+            ("F.SilkS", "<ON PWR", 0.0, -4.0, 0.80, 0.0),
+            ("B.SilkS", "PWR ON>", 0.0, -4.0, 0.80, 0.0),
         ],
     )))
 
@@ -349,7 +353,7 @@ def build_footprints() -> List[Footprint]:
             Pad("2",  0.95,  1.10, 0.70, 1.00, "VCC",      "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
             Pad("3",  0.00, -1.10, 0.70, 1.00, "SW_3V3",   "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
         ],
-        silk_texts=[("F.SilkS", "Q1", 0.0, -2.2, 0.80, 0.0)],
+        silk_texts=[("F.SilkS", "Q1", 0.0, 2.65, 0.80, 0.0)],
     )))
 
     # 11. JP1: Solder Jumper Bypass across Q1 (VCC <-> SW_3V3)
@@ -361,7 +365,7 @@ def build_footprints() -> List[Footprint]:
             Pad("1", -0.75, 0.0, 1.15, 1.35, "VCC",    "smd", "rect", 0.0, ("F.Cu", "F.Mask")),
             Pad("2",  0.75, 0.0, 1.15, 1.35, "SW_3V3", "smd", "rect", 0.0, ("F.Cu", "F.Mask")),
         ],
-        silk_texts=[("F.SilkS", "BYP", 0.0, -1.65, 0.80, 0.0)],
+        silk_texts=[("F.SilkS", "BYP", 0.0, 1.65, 0.80, 0.0)],
     )))
 
     # 11b. JP2 & JP3: 3-pad OLED pin 1/2 polarity-swap jumpers (default: P1=GND, P2=SW_3V3)
@@ -378,7 +382,7 @@ def build_footprints() -> List[Footprint]:
                 Pad("2",  0.00, 0.0, 0.85, 1.25, mid_net,   "smd", "rect", 0.0, ("F.Cu", "F.Mask")),
                 Pad("3",  1.25, 0.0, 0.85, 1.25, right_net, "smd", "rect", 0.0, ("F.Cu", "F.Mask")),
             ],
-            silk_texts=[("F.SilkS", lbl, 0.0, -1.55, 0.80, 0.0)],
+            silk_texts=[("F.SilkS", lbl, 0.0, 1.55, 0.80, 0.0)],
         )))
 
     # 12. R1 (100k gate pull-up), R2 (4.7k SDA), R3 (4.7k SCL), C1 (100nF SW_3V3 decoupling) — 0805 SMD
@@ -550,6 +554,11 @@ def route_all(fps: List[Footprint], priority_fn=None):
                             if 0 <= nx < GW and 0 <= ny < GH and net_grid[ly, ny, nx] == 0:
                                 net_grid[ly, ny, nx] = nid
 
+    # Pre-collect existing thru_hole pad coords so router never drops a redundant via on top of a PTH drill!
+    pth_centers: List[Tuple[str, float, float]] = [
+        (p.net, p.wx, p.wy) for fp in fps for p in fp.pads if p.kind == "thru_hole" and p.net
+    ]
+
     def path_to_segments(path: List[Tuple[int, int, int]], net: str, tw: float):
         if not path:
             return
@@ -559,7 +568,13 @@ def route_all(fps: List[Footprint], priority_fn=None):
             ly1, x1, y1 = path[i+1]
             if ly0 != ly1:
                 vx, vy = g_to_mm(x0, y0)
-                vias.append((net, vx, vy))
+                # Skip redundant via if a same-net thru_hole pad already bridges F.Cu <-> B.Cu here!
+                already_pth = any(
+                    pn == net and math.hypot(vx - px, vy - py) < 0.55
+                    for pn, px, py in pth_centers
+                )
+                if not already_pth:
+                    vias.append((net, vx, vy))
                 i += 1
                 continue
             dx, dy = x1 - x0, y1 - y0
@@ -995,10 +1010,12 @@ def board_silkscreen_art() -> List[str]:
         for layer in ("F.SilkS", "B.SilkS"):
             rule(x, 13.6, x + 1.0, 11.2, layer, 0.34)
 
-    # Subtle outer corner accent ticks (cleanly inset >= 0.8 mm from Edge.Cuts)
+    # Clean legend inside U1 & beside bottom battery/jumper zones for effortless assembly without opening docs
+    txt("LI-PO 3.7V", 11.49, 95.3, 0.80, "F.SilkS", 0.14, mirror=False)
+    txt("LI-PO 3.7V", 11.49, 95.3, 0.80, "B.SilkS", 0.14, mirror=True)
+    txt("BYP=NO Q1",  51.99, 15.6, 0.80, "F.SilkS", 0.14, mirror=False)
     for layer in ("F.SilkS", "B.SilkS"):
         rule(2.2, 93.4, 5.4, 96.6, layer, 0.26)
-        rule(93.8, 89.2, 91.0, 96.8, layer, 0.26)
 
     return out
 
