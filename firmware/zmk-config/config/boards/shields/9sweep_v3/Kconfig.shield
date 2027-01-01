@@ -1,0 +1,5 @@
+config SHIELD_9SWEEP_V3_LEFT
+    def_bool $(shields_list_contains,9sweep_v3_left)
+
+config SHIELD_9SWEEP_V3_RIGHT
+    def_bool $(shields_list_contains,9sweep_v3_right)

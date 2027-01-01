@@ -1,0 +1,23 @@
+/*
+ * 9sweep v3 RIGHT half overlay
+ */
+
+#include "9sweep_v3.dtsi"
+
+&default_transform {
+    col-offset = <5>;
+};
+
+&kscan0 {
+    col-gpios
+        = <&pro_micro 19 GPIO_ACTIVE_HIGH>  /* COL4 Inner  = P0.02 */
+        , <&pro_micro 20 GPIO_ACTIVE_HIGH>  /* COL3 Index  = P0.29 */
+        , <&pro_micro 21 GPIO_ACTIVE_HIGH>  /* COL2 Middle = P0.31 */
+        , <&pro_micro 9  GPIO_ACTIVE_HIGH>  /* COL1 Ring   = P1.06 */
+        , <&pro_micro 8  GPIO_ACTIVE_HIGH>  /* COL0 Pinky  = P1.04 */
+        ;
+};
+
+&encoder_right {
+    status = "okay";
+};

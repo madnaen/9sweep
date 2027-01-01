@@ -1,17 +1,26 @@
+<p align="center">
+  <img src="docs/assets/9sweep-luna9-logo.svg" alt="9sweep Luna-9 logo" width="112" />
+</p>
+
 # 9sweep
 
-Custom 36-key split ergonomic keyboard build built on top of the open-source **[Chocofi](https://github.com/pashutk/chocofi)** PCB (reversible, Kailh Choc v1 hotswap, hybrid USB-C / BLE via `nRF52840`), featuring a B-Rep edited case with integrated 2-level foldable kickstand feet (`cad/9sweep-case-v2/`), custom parametrically sculpted **`9sweep-lame v1`** keycaps, a local BOM & CAD web planner (`planner/`), and future **Kara (`.kr`)** hardware-in-the-loop verification.
+Custom 36-key wireless split ergonomic keyboard (`nRF52840` BLE, Kailh Choc v1 hotswap) dengan desain PCB standalone asli **[`9sweep v3`](hardware/9sweep-pcb-v3/README.md)** (`96.6 x 99.6 mm`, reversible, header OLED ganda `J1L`/`J1R`, encoder `EC11`, power-gate MOSFET, ekspansi `EXP 2x4`, logo **`Luna-9`**), keycaps parametrik **`9sweep-v2 Tactile`**, firmware **ZMK** terotomasi via GitHub Actions, local BOM & CAD web planner (`planner/`), dan arsip desain **v2 / Chocofi** (`cad/9sweep-case-v2/`, `hardware-refs/chocofi/`).
 
 ## Isi Repositori
 
 ```text
 9sweep/
-|-- docs/                          # Blueprint & spesifikasi teknis (C.L.E.A.R.)
-|-- hardware-refs/chocofi/         # Gerber resmi Chocofi (PCB & plate) + LICENSE CERN-OHL-P v2
+|-- docs/                          # Blueprint & spesifikasi teknis (C.L.E.A.R.) + aset logo Luna-9
+|-- hardware/
+|   `-- 9sweep-pcb-v3/             # PCB standalone 9sweep v3 (spec, KiCad, Gerber, 3D render, ZMK shield)
+|-- firmware/
+|   `-- zmk-config/                # Konfigurasi ZMK (9sweep_v3 & legacy corne) + build.yaml
+|-- orders/                        # Panduan order JLCPCB, keycaps 12K, dan daftar part v3
+|-- hardware-refs/chocofi/         # Referensi Gerber Chocofi (LICENSE CERN-OHL-P v2)
 |-- cad/
-|   |-- chocofi/                   # STL & STEP case Chocofi v1 asli (13.9x13.9 mm cutout)
-|   |-- edit_chocofi_case.py       # Skrip CadQuery B-Rep editor langsung dari bottom.step & top.step
-|   |-- 9sweep-case-v2/            # Case v2 (LEFT/RIGHT terpisah, deboss 9sweep, kaki lipat, cover MCU)
+|   |-- chocofi/                   # STL & STEP case Chocofi v1 asli (legacy)
+|   |-- edit_chocofi_case.py       # Skrip CadQuery B-Rep editor untuk case v2 (Chocofi)
+|   |-- 9sweep-case-v2/            # Case v2 khusus Chocofi (tidak kompatibel dengan PCB v3)
 |   `-- keycaps/
 |       |-- klp-lame/              # STL basis KLP Lame (Choc Stem + Choc Size)
 |       |-- generate_9sweep_v2.py  # Generator spherical bowl kontinu + thumb fan + ripple 12K + 9

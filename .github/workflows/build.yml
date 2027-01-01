@@ -27,6 +27,20 @@ jobs:
       matrix:
         include:
           - board: nice_nano//zmk
+            shield: 9sweep_v3_left
+            artifact: 9sweep_v3_left
+          - board: nice_nano//zmk
+            shield: 9sweep_v3_right
+            artifact: 9sweep_v3_right
+          - board: nice_nano//zmk
+            shield: 9sweep_v3_left
+            extra_conf: config/9sweep_v3_oled.conf
+            artifact: 9sweep_v3_oled_left
+          - board: nice_nano//zmk
+            shield: 9sweep_v3_right
+            extra_conf: config/9sweep_v3_oled.conf
+            artifact: 9sweep_v3_oled_right
+          - board: nice_nano//zmk
             shield: corne_left
             artifact: 9sweep_left
           - board: nice_nano//zmk

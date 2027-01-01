@@ -1,89 +1,62 @@
-# Panduan Order 9sweep (`Silver Mono` + `Tactile` + `Bluetooth + OLED`)
+# Panduan Order 9sweep v3 (`Silver Mono` + `Tactile` + `Bluetooth + OLED`)
 
-Paket file ini dibuat persis sesuai konfigurasi pilihan terakhir:
+Paket aktif saat ini menggunakan **PCB standalone `9sweep v3`** (menggantikan Chocofi untuk order PCB baru):
 - **Tema warna:** `Silver Mono` (Case Silver/Abu terang, Alpha Putih tulang/Abu terang, Aksen Hitam/Abu tua)
-- **Koneksi:** `Bluetooth` (tanpa lubang TRRS samping!)
-- **Layar:** `OLED 0.91" Putih` (SSD1306)
-- **Keycaps:** `Tactile` (Alpha ripple `0.055 mm` + Jempol `- / 9 / ^` cekung)
+- **PCB:** `9sweep v3` (`96.6 x 99.6 mm`, reversible, wireless-only, logo `Luna-9`)
+- **Baterai:** LiPo `503048` (`~700-800 mAh`, ber-PCM/protected) untuk case `v3` nanti
+- **Layar:** `OLED 0.91" Putih` (`SSD1306`, 4-pin I2C, langsung tancap di `J1L` / `J1R`)
+- **Keycaps:** `9sweep-v2 Tactile` (Alpha ripple `0.055 mm` + Jempol `- / 9 / ^` cekung, tetap kompatibel dengan `9sweep v3`)
 
-## File ZIP Lokal Siap Kirim (Google Drive / WA / Email Seller)
-Tersimpan lokal di `orders/local/` (tidak di-push ke git agar repo tetap ringan):
-1. `01_PCB_Chocofi.zip` -> kirim ke seller **Jasa Cetak PCB JLCPCB**
-2. `02_Case_PETG_Silver_OLED.zip` -> kirim ke seller **3D Print Case PETG** (`WNG`)
-3. `03_Keycaps_12K_Tactile.zip` -> kirim ke seller **3D Print Resin ABS 12K**
-
----
-
-## 1. Seller PCB (`JLCPCB`)
-
-**Draft chat siap copy-paste:**
-```text
-Halo kak, mau cetak PCB custom (file Gerber sudah siap produksi).
-
-Link file gerber.zip:
-https://github.com/madnaen/9sweep/raw/main/hardware-refs/chocofi/gerber.zip
-
-Detail pesanan:
-- Nama project : Chocofi 36-key split keyboard (reversible)
-- Ukuran       : 111.3 x 90.0 mm
-- Layer        : 2 Layer
-- Qty          : 5 pcs
-- Bahan        : FR-4, ketebalan 1.6 mm
-- Copper       : 1 oz
-- Solder mask  : Hitam
-- Silkscreen   : Putih
-- Surface finish : HASL (with lead)
-
-Boleh bantu cek file, estimasi harga total, dan estimasi waktu sampai ya kak? Terima kasih.
-```
+## File ZIP Lokal Siap Kirim (tidak di-push ke git)
+Tersimpan lokal di `orders/local/`:
+1. `9sweep_v3_PCB_JLCPCB.zip` -> upload langsung ke **JLCPCB** (`14` file Gerber/Drill)
+2. `03_Keycaps_12K_Tactile.zip` -> kirim ke seller **3D Print Resin ABS 12K**
+3. `02_Case_PETG_Silver_OLED.zip` -> **hanya untuk referensi v2/Chocofi** (jangan dicetak untuk `9sweep v3`; case `9sweep-case-v3` akan dibuat menyusul)
 
 ---
 
-## 2. Seller Case (`3D Print PETG`)
+## 1. PCB `9sweep v3` (Upload Langsung ke JLCPCB)
 
-**Draft chat siap copy-paste:**
-```text
-Halo kak, mau cetak case split keyboard 9sweep v2 versi Bluetooth + OLED 0.91".
-Kiri dan kanan sudah terpisah, tidak perlu di-mirror manual.
+Upload file lokal: `orders/local/9sweep_v3_PCB_JLCPCB.zip`
 
-File yang dicetak (8 part utama + 2 visor polos cadangan):
-- 9sweep_bottom_LEFT.stl : 1 pcs
-- 9sweep_bottom_RIGHT.stl : 1 pcs
-- 9sweep_top_wireless_LEFT.stl : 1 pcs
-- 9sweep_top_wireless_RIGHT.stl : 1 pcs
-- 9sweep_foot_L1_short.stl : 4 pcs
-- 9sweep_foot_L2_tall.stl : 4 pcs
-- 9sweep_mcu_cover_oled_LEFT.stl : 1 pcs
-- 9sweep_mcu_cover_oled_RIGHT.stl : 1 pcs
-- 9sweep_mcu_cover_wireless_LEFT.stl : 1 pcs (cadangan polos)
-- 9sweep_mcu_cover_wireless_RIGHT.stl : 1 pcs (cadangan polos)
+Sumber Gerber di repo:
+`https://github.com/madnaen/9sweep/tree/main/hardware/9sweep-pcb-v3/gerber`
 
-Spesifikasi:
-- Bahan : PETG
-- Warna : Silver / Abu-abu (Grey)
-- Layer height : 0.16 mm
-- Walls : 3-4 walls
-- Infill : 20%
-- Skala : jangan diubah
+**Setting wajib di JLCPCB:**
+- **Dimensions:** otomatis terbaca `~96.6 x 99.6 mm` (`<= 100 x 100 mm`)
+- **Layers:** **`2 Layers`** (jangan pilih `1 Layer`)
+- **PCB Qty:** `5` (disarankan untuk prototipe `rev1.0` pertama)
+- **Base Material / Thickness:** `FR-4`, `1.6 mm`
+- **Outer Copper Weight:** `1 oz`
+- **PCB Color:** `Black`
+- **Silkscreen:** `White`
+- **Surface Finish:** `HASL (with lead)`
+- **Mark on PCB:** `Remove Mark`
 
-Boleh minta screenshot estimasi total berat di slicer dan total harganya ya kak? Terima kasih.
-```
-
-**Link download langsung per file (kalau seller tidak terima ZIP):**
-- `https://github.com/madnaen/9sweep/raw/main/cad/9sweep-case-v2/9sweep_bottom_LEFT.stl`
-- `https://github.com/madnaen/9sweep/raw/main/cad/9sweep-case-v2/9sweep_bottom_RIGHT.stl`
-- `https://github.com/madnaen/9sweep/raw/main/cad/9sweep-case-v2/9sweep_top_wireless_LEFT.stl`
-- `https://github.com/madnaen/9sweep/raw/main/cad/9sweep-case-v2/9sweep_top_wireless_RIGHT.stl`
-- `https://github.com/madnaen/9sweep/raw/main/cad/9sweep-case-v2/9sweep_foot_L1_short.stl`
-- `https://github.com/madnaen/9sweep/raw/main/cad/9sweep-case-v2/9sweep_foot_L2_tall.stl`
-- `https://github.com/madnaen/9sweep/raw/main/cad/9sweep-case-v2/9sweep_mcu_cover_oled_LEFT.stl`
-- `https://github.com/madnaen/9sweep/raw/main/cad/9sweep-case-v2/9sweep_mcu_cover_oled_RIGHT.stl`
-- `https://github.com/madnaen/9sweep/raw/main/cad/9sweep-case-v2/9sweep_mcu_cover_wireless_LEFT.stl`
-- `https://github.com/madnaen/9sweep/raw/main/cad/9sweep-case-v2/9sweep_mcu_cover_wireless_RIGHT.stl`
+Sebelum bayar, buka **JLCPCB Gerber Viewer** dan pastikan kedua sisi tampil rapi (`Luna-9`, `9sweep v3`, `github.com/madnaen/9sweep`, `L` / `R`, `OLED L` / `OLED R`, `ANT`, `PWR`).
 
 ---
 
-## 3. Seller Keycaps (`Resin ABS 12K`, `Tactile`)
+## 2. Daftar Part Tambahan Khusus `9sweep v3`
+
+Di luar switch Kailh Choc v1 (`36 pcs`), hotswap socket `CPG135001S30` (`36 pcs`), dioda `1N4148W SOD-123` (`36 pcs`), dan `nRF52840 Pro Micro SuperMini` / `nice!nano v2` (`2 pcs`):
+- **Baterai:** LiPo `503048` `3.7V` (`~700-800 mAh`, protected PCM) `2 pcs`
+- **OLED 0.91" I2C SSD1306 (Putih, 4-pin):** `2 pcs` (opsi pasang kiri saja atau kiri + kanan di `J1L` / `J1R`)
+- **Saklar power geser SMD:** `MSK12C02-HB2.0` `2 pcs` (mepet tepi bawah PCB)
+- **Tombol reset SMD:** `3x6x2.5 mm` 2-pin `2 pcs`
+- **Rotary encoder (opsional):** `EC11` compact + knob `2 pcs`
+- **Power-gate Stage-2 (opsional di Stage-1):** `Q1` (`AO3401A` / `SI2301` `SOT-23`), `R1` (`100k` `0805`), `C1` (`100nF` `0805`). Jika belum dipasang, cukup tutup solder jumper `JP1` (`BYP`).
+- **Pull-up I2C (untuk OLED/EXP):** `R2`, `R3` (`4.7k` `0805`) `4 pcs` total (2 per sisi)
+
+Catatan rakit `rev1.0`:
+- Papan `LEFT`: tancap OLED di baris **`J1L`**. Papan `RIGHT`: tancap OLED di baris **`J1R`**.
+- Cek urutan pin OLED fisik sebelum menjembatani `JP2`/`JP3`.
+- Part SMD kecil (`Q1`, `JP1`, `JP2`, `JP3`, `R1`, `R2`, `R3`, `C1`) disolder **1x di sisi `F.Cu` (`LEFT`)** untuk papan kiri maupun kanan.
+- Kawat pendek dari pad `TO_B+` disambung ke pad `B+` modul `nRF52840` (bukan ke `RAW` atau `VCC`).
+
+---
+
+## 3. Seller Keycaps (`Resin ABS 12K`, `Tactile`, Kompatibel `9sweep v3`)
 
 **Draft chat siap copy-paste:**
 ```text
@@ -104,8 +77,14 @@ Spesifikasi:
 Boleh minta screenshot estimasi total ml di Chitubox dan total harganya ya kak? Terima kasih.
 ```
 
-**Link download langsung per file (sudah persis varian `Tactile`):**
+**Link download langsung per file (varian `Tactile`):**
 - Alpha L (14 pcs): `https://github.com/madnaen/9sweep/raw/main/cad/keycaps/9sweep-v2/01_Alpha_Bowl_14_LEFT.stl`
 - Alpha R (14 pcs): `https://github.com/madnaen/9sweep/raw/main/cad/keycaps/9sweep-v2/02_Alpha_Bowl_14_RIGHT.stl`
 - Accent L (4 pcs, `- / 9 / ^` cekung): `https://github.com/madnaen/9sweep/raw/main/cad/keycaps/9sweep-v2/variants/tactile/03_Accent_FJ_Thumb_4_LEFT.stl`
 - Accent R (4 pcs, `- / 9 / ^` cekung): `https://github.com/madnaen/9sweep/raw/main/cad/keycaps/9sweep-v2/variants/tactile/04_Accent_FJ_Thumb_4_RIGHT.stl`
+
+---
+
+## 4. Case `9sweep-case-v3` (Belum Dibuat)
+
+Case `cad/9sweep-case-v2/` dibuat khusus untuk PCB **Chocofi** (`111.3 x 90.0 mm`) dan **tidak kompatibel** dengan PCB `9sweep v3` (`96.6 x 99.6 mm`). Tunggu `cad/9sweep-case-v3/` sebelum mencetak case PETG baru.
