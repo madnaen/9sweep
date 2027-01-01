@@ -1,29 +1,30 @@
 # Panduan Order 9sweep v3 (`Silver Mono` + `Tactile` + `Bluetooth + OLED`)
 
-Paket aktif saat ini menggunakan **PCB standalone `9sweep v3`** (menggantikan Chocofi untuk order PCB baru):
-- **Tema warna:** `Silver Mono` (Case Silver/Abu terang, Alpha Putih tulang/Abu terang, Aksen Hitam/Abu tua)
-- **PCB:** `9sweep v3` (`96.6 x 99.6 mm`, reversible, wireless-only, logo `Luna-9`)
-- **Baterai:** LiPo `503048` (`~700-800 mAh`, ber-PCM/protected) untuk case `v3` nanti
-- **Layar:** `OLED 0.91" Putih` (`SSD1306`, 4-pin I2C, langsung tancap di `J1L` / `J1R`)
-- **Keycaps:** `9sweep-v2 Tactile` (Alpha ripple `0.055 mm` + Jempol `- / 9 / ^` cekung, tetap kompatibel dengan `9sweep v3`)
+Paket aktif saat ini memiliki **2 varian PCB standalone `9sweep v3`** (keduanya `<= 100 x 100 mm`, reversible, wireless-only, logo `Luna-9`, dan memakai **firmware ZMK yang sama persis** `9sweep_v3_left` / `9sweep_v3_right`):
+- **Opsi Hemat (direkomendasikan): `9sweep v3 MX`** (`98.9 x 99.6 mm`, pitch MX standar `19.05 x 19.05 mm`) untuk **`Outemu Low-Profile` (`Rp3.600/pcs`) + socket `Outemu MX Black` (`Rp1.200/pcs`) = `Rp172.800`**, atau **semua switch MX 3-pin/5-pin**.
+- **Opsi Ultra-Tipis: `9sweep v3` (`Choc v1`)** (`96.6 x 99.6 mm`, pitch Choc `18.0 x 17.0 mm`) untuk `Kailh Choc v1` (`CPG135001S30`) + keycaps `9sweep-v2 Tactile`.
 
 ## File ZIP Lokal Siap Kirim (tidak di-push ke git)
 Tersimpan lokal di `orders/local/`:
-1. `9sweep_v3_PCB_JLCPCB.zip` -> upload langsung ke **JLCPCB** (`14` file Gerber/Drill)
-2. `03_Keycaps_12K_Tactile.zip` -> kirim ke seller **3D Print Resin ABS 12K**
-3. `02_Case_PETG_Silver_OLED.zip` -> **hanya untuk referensi v2/Chocofi** (jangan dicetak untuk `9sweep v3`; case `9sweep-case-v3` akan dibuat menyusul)
+1. `9sweep_v3_MX_PCB_JLCPCB.zip` -> upload langsung ke **JLCPCB** (**varian `Outemu Low-Profile / MX`**, `14` file Gerber/Drill)
+2. `9sweep_v3_PCB_JLCPCB.zip` -> upload langsung ke **JLCPCB** (**varian `Kailh Choc v1`**, `14` file Gerber/Drill)
+3. `03_Keycaps_12K_Tactile.zip` -> khusus varian **`Choc v1`** (`9sweep-v2 Tactile`); untuk varian `MX` bisa pakai keycap MX low-profile / XDA / Cherry komersial murah
+4. `02_Case_PETG_Silver_OLED.zip` -> **hanya untuk referensi v2/Chocofi** (jangan dicetak untuk PCB v3; case `v3` akan dibuat menyusul sesuai varian yang dipilih)
 
 ---
 
-## 1. PCB `9sweep v3` (Upload Langsung ke JLCPCB)
+## 1. PCB `9sweep v3` / `9sweep v3 MX` (Upload Langsung ke JLCPCB)
 
-Upload file lokal: `orders/local/9sweep_v3_PCB_JLCPCB.zip`
+Upload salah satu file lokal:
+- **`Outemu Low-Profile / MX`:** `orders/local/9sweep_v3_MX_PCB_JLCPCB.zip` (`~98.9 x 99.6 mm`)
+- **`Kailh Choc v1`:** `orders/local/9sweep_v3_PCB_JLCPCB.zip` (`~96.6 x 99.6 mm`)
 
 Sumber Gerber di repo:
-`https://github.com/madnaen/9sweep/tree/main/hardware/9sweep-pcb-v3/gerber`
+- `https://github.com/madnaen/9sweep/tree/main/hardware/9sweep-pcb-v3-mx/gerber`
+- `https://github.com/madnaen/9sweep/tree/main/hardware/9sweep-pcb-v3/gerber`
 
 **Setting wajib di JLCPCB:**
-- **Dimensions:** otomatis terbaca `~96.6 x 99.6 mm` (`<= 100 x 100 mm`)
+- **Dimensions:** otomatis terbaca `<= 100 x 100 mm`
 - **Layers:** **`2 Layers`** (jangan pilih `1 Layer`)
 - **PCB Qty:** `5` (disarankan untuk prototipe `rev1.0` pertama)
 - **Base Material / Thickness:** `FR-4`, `1.6 mm`

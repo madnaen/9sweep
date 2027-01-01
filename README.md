@@ -12,7 +12,8 @@ Custom 36-key wireless split ergonomic keyboard (`nRF52840` BLE, Kailh Choc v1 h
 9sweep/
 |-- docs/                          # Blueprint & spesifikasi teknis (C.L.E.A.R.) + aset logo Luna-9
 |-- hardware/
-|   `-- 9sweep-pcb-v3/             # PCB standalone 9sweep v3 (spec, KiCad, Gerber, 3D render, ZMK shield)
+|   |-- 9sweep-pcb-v3/             # PCB standalone 9sweep v3 (Kailh Choc v1, 96.6x99.6 mm)
+|   `-- 9sweep-pcb-v3-mx/          # PCB standalone 9sweep v3 MX (Outemu LP / MX 5-pin, 98.9x99.6 mm)
 |-- firmware/
 |   `-- zmk-config/                # Konfigurasi ZMK (9sweep_v3 & legacy corne) + build.yaml
 |-- orders/                        # Panduan order JLCPCB, keycaps 12K, dan daftar part v3
