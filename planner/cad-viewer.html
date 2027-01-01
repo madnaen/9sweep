@@ -1063,7 +1063,7 @@ Boleh minta screenshot estimasi total berat di slicer dan total harganya ya kak?
         document.getElementById("stSize").textContent = "104.3 x 105.0 x 15.5 mm";
         document.getElementById("stVol").textContent = "~128.6 g max";
         document.getElementById("stCost").textContent = "~Rp62.000";
-        document.getElementById("hudStatus").textContent = "Pasang kiri + kanan | 503048 bay + plate 1.5 mm | tanpa kaki lipat";
+        document.getElementById("hudStatus").textContent = "Pasang kiri + kanan | 503048 bay + undercut 2.5 mm | tanpa kaki lipat";
       } else if (v3mxPart === "full" || v3mxPart === "exploded") {
         const [bot, shd, plt, cov] = await Promise.all([
           getGpuMesh(`v3mx_bottom_${caseSide}.stl`, false),

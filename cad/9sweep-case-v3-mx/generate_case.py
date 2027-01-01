@@ -30,6 +30,7 @@ Run with:
 
 from __future__ import annotations
 
+import argparse
 import math
 import sys
 from pathlib import Path
@@ -47,7 +48,7 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 PREV_DIR.mkdir(parents=True, exist_ok=True)
 
 # ---------------------------------------------------------------------------
-# Vertical stackup (Z_cad, mm; PCB bottom face = 0.00) — slimmed flat 503048 build
+# Vertical stackup (Z_cad, mm; PCB bottom face = 0.00)
 # ---------------------------------------------------------------------------
 PCB_T = 1.60
 PCB_TOP = PCB_T                          # +1.60
@@ -58,13 +59,73 @@ PLATE_TOP = PLATE_BOT + PLATE_T          # +6.60 (exact 5.0 mm above PCB top)
 
 UNDER_PCB_CLEAR = 2.00                   # Clears Outemu/Kailh MX hotswap sockets (~1.85) & trimmed pins
 SHIELD_T = 0.60                          # Drop-in protective divider (3x 0.20 mm PETG layers)
-BAT_CAVITY_H = 5.10                      # 5.0 mm 503048 LiPo + 0.10 mm clearance
-BOT_FLOOR_T = 1.20                       # Solid bottom shell floor
+
+BATTERY_PRESETS = {
+    "503048": {
+        "has_under_bay": True,
+        "bat_cavity_h": 5.10,            # 5.0 mm 503048 LiPo + 0.10 mm clearance
+        "bot_floor_t": 1.20,
+        "undercut_mm": 2.50,             # 45 deg sleek bottom taper (<= OUTER_OFF - 0.25, support-free FDM)
+        "cover_z1": 11.40,
+        "label": "503048 (5 mm under PCB)",
+        "sub_tag": "v3 MX",
+    },
+    "303048": {
+        "has_under_bay": True,
+        "bat_cavity_h": 3.15,            # 3.0 mm 303040/303048 LiPo + 0.15 mm clearance
+        "bot_floor_t": 1.20,
+        "undercut_mm": 2.40,
+        "cover_z1": 11.40,
+        "label": "303048 (3 mm under PCB)",
+        "sub_tag": "v3 MX SLIM",
+    },
+    "401230": {
+        "has_under_bay": False,          # 301230/401230 fits under socketed nRF52840 SuperMini
+        "bat_cavity_h": 0.00,
+        "bot_floor_t": 1.80,             # Sturdy floor for M2.5 blind pilot + 0.35 mm deboss
+        "undercut_mm": 1.80,
+        "cover_z1": 12.60,               # Extra ceiling headroom for under-MCU LiPo
+        "label": "401230 (under MCU)",
+        "sub_tag": "v3 MX AIR",
+    },
+}
+
+# Active preset globals (updated by configure_preset())
+ACTIVE_PRESET = "503048"
+HAS_UNDER_BAY = True
+BAT_CAVITY_H = 5.10
+BOT_FLOOR_T = 1.20
+UNDERCUT_MM = 3.20
+COVER_Z1 = 11.40
+SUB_TAG = "v3 MX"
 
 Z_UNDER_BOT = -UNDER_PCB_CLEAR           # -2.00
 Z_SHIELD_BOT = Z_UNDER_BOT - SHIELD_T    # -2.60
 Z_BAT_FLOOR = Z_SHIELD_BOT - BAT_CAVITY_H  # -7.70
-Z_DESK = Z_BAT_FLOOR - BOT_FLOOR_T       # -8.90 (total bottom below PCB = 8.90 mm; total = 15.50 mm!)
+Z_DESK = Z_BAT_FLOOR - BOT_FLOOR_T       # -8.90 (total bottom below PCB = 8.90 mm; total = 15.50 mm)
+
+
+def configure_preset(name: str) -> dict:
+    global ACTIVE_PRESET, HAS_UNDER_BAY, BAT_CAVITY_H, BOT_FLOOR_T
+    global UNDERCUT_MM, COVER_Z1, SUB_TAG
+    global Z_UNDER_BOT, Z_SHIELD_BOT, Z_BAT_FLOOR, Z_DESK
+    p = BATTERY_PRESETS[name]
+    ACTIVE_PRESET = name
+    HAS_UNDER_BAY = p["has_under_bay"]
+    BAT_CAVITY_H = p["bat_cavity_h"]
+    BOT_FLOOR_T = p["bot_floor_t"]
+    UNDERCUT_MM = p["undercut_mm"]
+    COVER_Z1 = p["cover_z1"]
+    SUB_TAG = p["sub_tag"]
+    Z_UNDER_BOT = -UNDER_PCB_CLEAR
+    if HAS_UNDER_BAY:
+        Z_SHIELD_BOT = Z_UNDER_BOT - SHIELD_T
+        Z_BAT_FLOOR = Z_SHIELD_BOT - BAT_CAVITY_H
+    else:
+        Z_SHIELD_BOT = Z_UNDER_BOT
+        Z_BAT_FLOOR = Z_UNDER_BOT
+    Z_DESK = Z_BAT_FLOOR - BOT_FLOOR_T
+    return p
 
 # Horizontal tolerances & wall thickness
 PCB_FIT = 0.35                           # Radial clearance around PCB Edge.Cuts
@@ -242,103 +303,107 @@ def mirror_left_to_right(shape: cq.Shape) -> cq.Shape:
 # 1. Bottom Tray (LEFT)
 # ---------------------------------------------------------------------------
 def build_bottom_left() -> cq.Shape:
-    # Outer shell from desk (-10.80) up to plate bottom (+5.10)
-    shell = extrude_outline(OUTER_OFF, Z_DESK, PLATE_BOT)
-
-    # Subtle MacBook-style 0.9 mm chamfer along bottom outer perimeter
-    try:
-        shell = shell.edges("<Z").chamfer(0.90)
-    except Exception:
-        pass
+    # Outer shell with crisp 45 deg bottom undercut taper (support-free FDM, slims visual profile!)
+    taper_h = UNDERCUT_MM
+    if taper_h > 0.05:
+        w_bot = offset_face_wire(PCB_PTS, OUTER_OFF - taper_h).wires().val()
+        w_top = offset_face_wire(PCB_PTS, OUTER_OFF).wires().val().translate((0, 0, taper_h))
+        taper_solid = cq.Solid.makeLoft([w_bot, w_top], ruled=True)
+        shell = (
+            cq.Workplane("XY")
+            .newObject([taper_solid.translate((0, 0, Z_DESK))])
+            .union(extrude_outline(OUTER_OFF, Z_DESK + taper_h, PLATE_BOT))
+        )
+    else:
+        shell = extrude_outline(OUTER_OFF, Z_DESK, PLATE_BOT)
 
     # Carve main PCB bay (Z = 0.0 .. +5.2) with +0.35 mm radial clearance
     pcb_bay = extrude_outline(PCB_FIT, 0.0, PLATE_BOT + 0.5)
     shell = shell.cut(pcb_bay)
 
-    # Carve under-PCB clearance cavity (Z = -2.80 .. +0.2) inside perimeter support ledge
+    # Carve under-PCB clearance cavity (Z = Z_UNDER_BOT .. +0.2) inside perimeter support ledge
     under_bay = extrude_outline(INNER_OFF, Z_UNDER_BOT, 0.2)
     shell = shell.cut(under_bay)
 
-    # Carve shallow rabbet shelf (Z = -3.80 .. -2.75) for drop-in 1.0 mm protective shield
-    shield_rabbet = (
-        cq.Workplane("XY")
-        .workplane(offset=Z_SHIELD_BOT)
-        .center(BAT_CX, BAT_CY)
-        .rect(SHIELD_W + 2 * SHIELD_FIT, SHIELD_H + 2 * SHIELD_FIT)
-        .extrude(SHIELD_T + 0.2)
-        .edges("|Z")
-        .fillet(2.5)
-    )
-    shell = shell.cut(shield_rabbet)
-
-    # Carve 503048 LiPo battery pocket (51.0 x 33.0 x 5.4 mm, Z = -9.20 .. -3.70)
-    bat_pocket = (
-        cq.Workplane("XY")
-        .workplane(offset=Z_BAT_FLOOR)
-        .center(BAT_CX, BAT_CY)
-        .rect(BAT_W, BAT_H)
-        .extrude(BAT_CAVITY_H + 0.2)
-        .edges("|Z")
-        .fillet(2.0)
-    )
-    shell = shell.cut(bat_pocket)
-
-    # Smooth capsule wire trench connecting battery bay corner (23, 24) to B+/B- riser (11.5, 8.2)
-    ch_pts = [(23.0, 24.0), (11.5, 8.2)]
-    dx, dy = ch_pts[1][0] - ch_pts[0][0], ch_pts[1][1] - ch_pts[0][1]
-    L = math.hypot(dx, dy)
-    ang = math.degrees(math.atan2(dy, dx))
-    mx, my = 0.5 * (ch_pts[0][0] + ch_pts[1][0]), 0.5 * (ch_pts[0][1] + ch_pts[1][1])
-    wire_trench = (
-        cq.Workplane("XY")
-        .workplane(offset=Z_SHIELD_BOT - 1.5)
-        .center(mx, my)
-        .slot2D(L + 6.0, 6.5, angle=ang)
-        .extrude(3.0)
-    )
-    bat_riser = (
-        cq.Workplane("XY")
-        .workplane(offset=Z_SHIELD_BOT - 1.5)
-        .center(11.0, 7.2)
-        .rect(8.5, 6.0)
-        .extrude(4.5)
-        .edges("|Z")
-        .fillet(1.5)
-    )
-    shell = shell.cut(wire_trench).cut(bat_riser)
-
-    # Carve open-top lightweight weight-relief pockets in unused bottom deck (Z = -7.50 .. -1.80)
-    # Zero trapped overhangs/bridges during FDM printing! Keeps 1.4 mm solid floor + sturdy ribs
-    # around 503048 bay, H1..H4 bosses, wire trench, and bumpon recesses.
-    relief_rects = [
-        (11.5, 42.0, 12.0, 32.0),   # Left flank between H2 and H1
-        (82.5, 42.0, 16.0, 32.0),   # Right flank between H4 and H3
-        (48.0, 12.5, 36.0, 10.0),   # Front palm strip under T0/T1/T2 (above SW_PWR Y=1.75)
-        (48.0, 74.5, 66.0, 26.0),   # Huge open rear bay (no kickstands!) under U1/OLED/EXP/EC11
-    ]
-    for rcx, rcy, rw, rh in relief_rects:
-        rp = (
+    if HAS_UNDER_BAY:
+        # Carve shallow rabbet shelf for drop-in 0.6 mm protective shield
+        shield_rabbet = (
             cq.Workplane("XY")
-            .workplane(offset=Z_BAT_FLOOR + 0.20)
-            .center(rcx, rcy)
-            .rect(rw, rh)
-            .extrude((Z_UNDER_BOT - (Z_BAT_FLOOR + 0.20)) + 0.30)
+            .workplane(offset=Z_SHIELD_BOT)
+            .center(BAT_CX, BAT_CY)
+            .rect(SHIELD_W + 2 * SHIELD_FIT, SHIELD_H + 2 * SHIELD_FIT)
+            .extrude(SHIELD_T + 0.2)
             .edges("|Z")
             .fillet(2.5)
         )
-        shell = shell.cut(rp)
+        shell = shell.cut(shield_rabbet)
 
-    # Finger notch at front edge of battery bay shield rabbet so shield lifts out easily
-    notch = (
-        cq.Workplane("XY")
-        .workplane(offset=Z_SHIELD_BOT)
-        .center(BAT_CX, BAT_CY + SHIELD_H / 2.0 + 0.5)
-        .cylinder(SHIELD_T + 0.8, 3.8, centered=(True, True, False))
-    )
-    shell = shell.cut(notch)
+        # Carve LiPo battery pocket (51.0 x 33.0 mm)
+        bat_pocket = (
+            cq.Workplane("XY")
+            .workplane(offset=Z_BAT_FLOOR)
+            .center(BAT_CX, BAT_CY)
+            .rect(BAT_W, BAT_H)
+            .extrude(BAT_CAVITY_H + 0.2)
+            .edges("|Z")
+            .fillet(2.0)
+        )
+        shell = shell.cut(bat_pocket)
 
-    # Solidify 4x M2.5 self-tapping boss pillars rising from floor (-9.2) to PCB bottom (0.0)
-    # Note: pilot holes drilled AFTER union so they are guaranteed clean!
+        # Smooth capsule wire trench connecting battery bay corner (23, 24) to B+/B- riser (11.5, 8.2)
+        ch_pts = [(23.0, 24.0), (11.5, 8.2)]
+        dx, dy = ch_pts[1][0] - ch_pts[0][0], ch_pts[1][1] - ch_pts[0][1]
+        L = math.hypot(dx, dy)
+        ang = math.degrees(math.atan2(dy, dx))
+        mx, my = 0.5 * (ch_pts[0][0] + ch_pts[1][0]), 0.5 * (ch_pts[0][1] + ch_pts[1][1])
+        wire_trench = (
+            cq.Workplane("XY")
+            .workplane(offset=Z_SHIELD_BOT - 1.5)
+            .center(mx, my)
+            .slot2D(L + 6.0, 6.5, angle=ang)
+            .extrude(3.0)
+        )
+        bat_riser = (
+            cq.Workplane("XY")
+            .workplane(offset=Z_SHIELD_BOT - 1.5)
+            .center(11.0, 7.2)
+            .rect(8.5, 6.0)
+            .extrude(4.5)
+            .edges("|Z")
+            .fillet(1.5)
+        )
+        shell = shell.cut(wire_trench).cut(bat_riser)
+
+        # Open-top lightweight weight-relief pockets (no overhangs/bridges during FDM printing)
+        relief_rects = [
+            (11.5, 42.0, 12.0, 32.0),   # Left flank between H2 and H1
+            (82.5, 42.0, 16.0, 32.0),   # Right flank between H4 and H3
+            (48.0, 12.5, 36.0, 10.0),   # Front palm strip under T0/T1/T2 (above SW_PWR Y=1.75)
+            (48.0, 74.5, 66.0, 26.0),   # Wide rear bay under U1/OLED/EXP/EC11
+        ]
+        relief_z0 = Z_BAT_FLOOR + 0.20
+        for rcx, rcy, rw, rh in relief_rects:
+            rp = (
+                cq.Workplane("XY")
+                .workplane(offset=relief_z0)
+                .center(rcx, rcy)
+                .rect(rw, rh)
+                .extrude((Z_UNDER_BOT - relief_z0) + 0.30)
+                .edges("|Z")
+                .fillet(2.5)
+            )
+            shell = shell.cut(rp)
+
+        # Finger notch at front edge of battery bay shield rabbet so shield lifts out easily
+        notch = (
+            cq.Workplane("XY")
+            .workplane(offset=Z_SHIELD_BOT)
+            .center(BAT_CX, BAT_CY + SHIELD_H / 2.0 + 0.5)
+            .cylinder(SHIELD_T + 0.8, 3.8, centered=(True, True, False))
+        )
+        shell = shell.cut(notch)
+
+    # Solidify 4x M2.5 self-tapping boss pillars rising from floor to PCB bottom (0.0)
     for _, hx, hy in MOUNT_PTS:
         boss = (
             cq.Workplane("XY")
@@ -349,15 +414,15 @@ def build_bottom_left() -> cq.Shape:
         )
         shell = shell.union(boss)
 
-    # Subtle reinforcement rib connecting H1/H2/H3/H4 bosses smoothly into inner wall (already close)
-    # Now drill 4x M2.5 self-tapping pilot holes (Z = -6.8 .. +0.2 -> 6.8 mm thread depth!)
+    # Drill 4x M2.5 self-tapping pilot holes (leave >= 0.80 mm solid bottom below hole)
+    pilot_z0 = max(Z_DESK + 0.80, Z_BAT_FLOOR + 0.90) if HAS_UNDER_BAY else (Z_DESK + 0.80)
     for _, hx, hy in MOUNT_PTS:
         pilot = (
             cq.Workplane("XY")
-            .workplane(offset=-6.80)
+            .workplane(offset=pilot_z0)
             .center(hx, hy)
             .circle(M25_PILOT_D / 2.0)
-            .extrude(7.2)
+            .extrude((0.0 - pilot_z0) + 0.25)
         )
         shell = shell.cut(pilot)
 
@@ -425,7 +490,7 @@ def add_bottom_branding(shape: cq.Shape, is_right: bool) -> cq.Shape:
               halign="center", valign="center")
     )
     txt_cut = wp_txt.val().mirror("YZ").translate((2.0 * (cx - 4.5), 0, 0))
-    sub = "v3 MX  RIGHT" if is_right else "v3 MX  LEFT"
+    sub = f"{SUB_TAG}  RIGHT" if is_right else f"{SUB_TAG}  LEFT"
     wp_sub = (
         cq.Workplane("XY")
         .workplane(offset=Z_DESK - 0.1)
@@ -601,7 +666,7 @@ def build_mcu_cover_left() -> cq.Shape:
     """Sleek protective bridge over nRF52840 SuperMini (X = -2.7..38.0, Y = 76.8..102.0)."""
     x0, x1 = -OUTER_OFF + 0.0, 38.0
     y0, y1 = 76.8, spec.BOARD_H + OUTER_OFF
-    z0, z1 = PLATE_BOT, 11.40            # Ceiling inner ~9.8 mm -> clears socketed MCU
+    z0, z1 = PLATE_BOT, COVER_Z1         # Ceiling clears socketed nRF52840 (+ 401230 on AIR preset)
     roof_t = 1.60
     cw = 1.80
     cx = 0.5 * (x0 + x1)
@@ -696,18 +761,28 @@ def export_pair(name: str, shape: cq.Shape):
 
 
 def main():
-    print("=== Building 9sweep v3 MX Case (Slim Flat, No Kickstands) ===")
+    global OUT_DIR
+    parser = argparse.ArgumentParser(description="Generate 9sweep v3 MX parametric case")
+    parser.add_argument("--battery", choices=list(BATTERY_PRESETS.keys()), default="503048",
+                        help="Battery preset (default: 503048)")
+    parser.add_argument("--out-dir", type=Path, default=OUT_DIR,
+                        help="Output directory for generated STEP/STL files")
+    args = parser.parse_args()
+
+    OUT_DIR = args.out_dir.resolve()
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    preset = configure_preset(args.battery)
+
+    print(f"=== Building 9sweep v3 MX Case ({preset['label']}, Slim Flat, No Kickstands) ===")
     print(f"Stackup Z: desk={Z_DESK:.2f}, bat_floor={Z_BAT_FLOOR:.2f}, shield={Z_SHIELD_BOT:.2f}..{Z_UNDER_BOT:.2f}, "
-          f"PCB=0.00..{PCB_TOP:.2f}, plate={PLATE_BOT:.2f}..{PLATE_TOP:.2f}")
-    print(f"Total height (desk -> plate top): {PLATE_TOP - Z_DESK:.2f} mm")
+          f"PCB=0.00..{PCB_TOP:.2f}, plate={PLATE_BOT:.2f}..{PLATE_TOP:.2f}, undercut={UNDERCUT_MM:.2f} mm")
+    print(f"Total height (desk -> plate top): {PLATE_TOP - Z_DESK:.2f} mm (visual rim ~{PLATE_TOP - (Z_DESK + UNDERCUT_MM):.2f} mm)")
 
     # Build base LEFT geometry (before non-mirrored branding!)
     bot_l_raw = build_bottom_left()
     bot_r_raw = mirror_left_to_right(bot_l_raw)
     bot_l = add_bottom_branding(bot_l_raw, is_right=False)
     bot_r = add_bottom_branding(bot_r_raw, is_right=True)
-
-    shield = build_battery_shield()
 
     plate_l_raw = build_plate_left()
     plate_r_raw = mirror_left_to_right(plate_l_raw)
@@ -721,29 +796,55 @@ def main():
     parts = [
         ("9sweep_v3_mx_bottom_LEFT",      bot_l,   1),
         ("9sweep_v3_mx_bottom_RIGHT",     bot_r,   1),
-        ("9sweep_v3_mx_battery_shield",   shield,  2),
+    ]
+    asm_parts = [bot_l]
+    if HAS_UNDER_BAY:
+        shield = build_battery_shield()
+        parts.append(("9sweep_v3_mx_battery_shield", shield, 2))
+        asm_parts.append(shield)
+    parts.extend([
         ("9sweep_v3_mx_plate_LEFT",       plate_l, 1),
         ("9sweep_v3_mx_plate_RIGHT",      plate_r, 1),
         ("9sweep_v3_mx_mcu_cover_LEFT",   cov_l,   1),
         ("9sweep_v3_mx_mcu_cover_RIGHT",  cov_r,   1),
-    ]
+    ])
+    asm_parts.extend([plate_l, cov_l])
+
     total_g = 0.0
     print("\n--- Exported Parts ---")
     for name, shp, qty in parts:
         vol, g = export_pair(name, shp)
         total_g += g * qty
         bb = shp.BoundingBox()
-        print(f"  {name:34s} x{qty} | {bb.xlen:5.1f}x{bb.ylen:5.1f}x{bb.zlen:4.1f} mm | {vol:5.1f} cm3 | ~{g:4.1f} g/pcs")
+        ok = shp.isValid()
+        ns = len(shp.Solids())
+        print(f"  {name:34s} x{qty} | {bb.xlen:5.1f}x{bb.ylen:5.1f}x{bb.zlen:4.1f} mm | {vol:5.1f} cm3 | ~{g:4.1f} g/pcs | ok={ok} solids={ns}")
     print(f"\nEstimated full pair (qty shown): ~{total_g:.1f} g PETG (~Rp{int(round(total_g * PETG_RATE_IDR, -3)):,} @ Rp{PETG_RATE_IDR}/g)")
 
     # Export closed assembly preview STL
-    asm_closed = cq.Compound.makeCompound([bot_l, shield, plate_l, cov_l])
+    asm_closed = cq.Compound.makeCompound(asm_parts)
     cq.exporters.export(asm_closed, str(OUT_DIR / "9sweep_v3_mx_assembly_closed_LEFT.stl"), tolerance=0.08, angularTolerance=0.22)
 
     print(f"\nBottom Z bounds: [{bot_l.BoundingBox().zmin:.2f}, {bot_l.BoundingBox().zmax:.2f}] (expected [{Z_DESK:.2f}, {PLATE_BOT:.2f}])")
     print(f"Plate  Z bounds: [{plate_l.BoundingBox().zmin:.2f}, {plate_l.BoundingBox().zmax:.2f}] (expected [{PCB_TOP:.2f}, {PLATE_TOP:.2f}])")
-    print(f"Cover  Z bounds: [{cov_l.BoundingBox().zmin:.2f}, {cov_l.BoundingBox().zmax:.2f}] (expected [{PLATE_BOT-1.8:.2f}, 11.40])")
-    print("DONE.")
+    print(f"Cover  Z bounds: [{cov_l.BoundingBox().zmin:.2f}, {cov_l.BoundingBox().zmax:.2f}] (expected [{PLATE_BOT-1.8:.2f}, {COVER_Z1:.2f}])")
+
+    # Sanity guards: never silently emit inverted lofts or broken multi-body exports
+    for name, shp, _ in parts:
+        assert shp.isValid(), f"{name}: invalid BREP shape"
+        assert len(shp.Solids()) == 1, f"{name}: expected 1 solid, got {len(shp.Solids())}"
+    b_bb = bot_l.BoundingBox()
+    assert abs(b_bb.zmin - Z_DESK) < 0.15, f"bottom zmin bulge: {b_bb.zmin:.3f} vs {Z_DESK:.3f}"
+    assert abs(b_bb.zmax - PLATE_BOT) < 0.15, f"bottom zmax drift: {b_bb.zmax:.3f} vs {PLATE_BOT:.3f}"
+    assert b_bb.xlen < 105.0 and b_bb.ylen < 106.0, f"bottom XY overshoot: {b_bb.xlen:.2f} x {b_bb.ylen:.2f}"
+    # Check solid floor under Luna-9 / 9sweep deboss region (X=30..70, Y=32..45, Z_DESK+0.45..Z_DESK+1.10)
+    probe = cq.Workplane("XY").workplane(offset=Z_DESK + 0.45).center(50.0, 38.5).rect(40.0, 13.0).extrude(0.65).val()
+    solid_vol = bot_l.intersect(probe).Volume()
+    expected_vol = 40.0 * 13.0 * 0.65
+    pct = 100.0 * solid_vol / expected_vol
+    print(f"Branding floor check: {solid_vol:.2f} / {expected_vol:.2f} mm3 ({pct:.1f}% solid)")
+    assert pct >= 99.9, f"branding floor compromised: {pct:.1f}%"
+    print("ALL CHECKS PASSED.")
 
 
 if __name__ == "__main__":
