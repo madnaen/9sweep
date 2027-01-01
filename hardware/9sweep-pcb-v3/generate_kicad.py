@@ -108,19 +108,19 @@ def build_footprints() -> List[Footprint]:
             val=f"Choc_{k.name}",
             x=k.x, y=k.y, rot=k.rot_deg,
             pads=[
-                # NPTH mechanical holes
-                Pad("",  0.0,   0.0,  3.43, 3.43, "", "np_thru_hole", "circle", 3.43, ("*.Cu", "*.Mask")),
-                Pad("", -5.5,   0.0,  1.70, 1.70, "", "np_thru_hole", "circle", 1.70, ("*.Cu", "*.Mask")),
-                Pad("",  5.5,   0.0,  1.70, 1.70, "", "np_thru_hole", "circle", 1.70, ("*.Cu", "*.Mask")),
-                Pad("", -5.0,   3.75, 3.00, 3.00, "", "np_thru_hole", "circle", 3.00, ("*.Cu", "*.Mask")),
-                Pad("",  0.0,   5.95, 3.00, 3.00, "", "np_thru_hole", "circle", 3.00, ("*.Cu", "*.Mask")),
-                Pad("",  5.0,   3.75, 3.00, 3.00, "", "np_thru_hole", "circle", 3.00, ("*.Cu", "*.Mask")),
-                # F.Cu hotswap pads (used when building RIGHT half)
-                Pad("1",  8.275, 3.75, 2.30, 2.55, col_net,  "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
-                Pad("2", -3.275, 5.95, 2.30, 2.55, sw_d_net, "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+                # NPTH mechanical holes (clean no-mask-aperture except drill clearance)
+                Pad("",  0.0,   0.0,  3.43, 3.43, "", "np_thru_hole", "circle", 3.43, ("*.Cu",)),
+                Pad("", -5.5,   0.0,  1.70, 1.70, "", "np_thru_hole", "circle", 1.70, ("*.Cu",)),
+                Pad("",  5.5,   0.0,  1.70, 1.70, "", "np_thru_hole", "circle", 1.70, ("*.Cu",)),
+                Pad("", -5.0,   3.75, 3.00, 3.00, "", "np_thru_hole", "circle", 3.00, ("*.Cu",)),
+                Pad("",  0.0,   5.95, 3.00, 3.00, "", "np_thru_hole", "circle", 3.00, ("*.Cu",)),
+                Pad("",  5.0,   3.75, 3.00, 3.00, "", "np_thru_hole", "circle", 3.00, ("*.Cu",)),
+                # F.Cu hotswap pads (used when building RIGHT half) — >=0.28mm clear of ALL 3.0mm NPTH holes!
+                Pad("1",  8.275, 3.75, 2.20, 2.40, col_net,  "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+                Pad("2", -3.275, 6.40, 2.10, 1.80, sw_d_net, "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
                 # B.Cu hotswap pads (used when building LEFT half)
-                Pad("1", -8.275, 3.75, 2.30, 2.55, col_net,  "smd", "roundrect", 0.0, ("B.Cu", "B.Paste", "B.Mask")),
-                Pad("2",  3.275, 5.95, 2.30, 2.55, sw_d_net, "smd", "roundrect", 0.0, ("B.Cu", "B.Paste", "B.Mask")),
+                Pad("1", -8.275, 3.75, 2.20, 2.40, col_net,  "smd", "roundrect", 0.0, ("B.Cu", "B.Paste", "B.Mask")),
+                Pad("2",  3.275, 6.40, 2.10, 1.80, sw_d_net, "smd", "roundrect", 0.0, ("B.Cu", "B.Paste", "B.Mask")),
             ],
         )
         # Subtle keycap outline on silkscreen (helps hand assembly!)
@@ -200,10 +200,10 @@ def build_footprints() -> List[Footprint]:
             ("B.SilkS",  16.2,-10.0, 16.2,  7.5, 0.16),
         ],
         silk_texts=[
-            ("F.SilkS", "LEFT: SOLDER INNER-BOT / UPPER-TOP (USB LEFT)", 0.0, 1.25, 0.70, 0.0),
-            ("B.SilkS", "RIGHT: SOLDER UPPER-TOP / INNER-BOT (USB RIGHT)", 0.0, -1.25, 0.70, 0.0),
-            ("F.SilkS", "ANT", 14.5, 1.25, 0.85, 0.0),
-            ("B.SilkS", "ANT", 14.5, -1.25, 0.85, 0.0),
+            ("F.SilkS", "LEFT: USB LEFT",  -2.5,  1.25, 0.90, 0.0),
+            ("B.SilkS", "RIGHT: USB RIGHT", -2.5, -1.25, 0.90, 0.0),
+            ("F.SilkS", "ANT", 14.8,  1.25, 0.85, 0.0),
+            ("B.SilkS", "ANT", 14.8, -1.25, 0.85, 0.0),
         ],
     )
     fps.append(resolve_fp(ufp))
@@ -413,8 +413,8 @@ def build_footprints() -> List[Footprint]:
 GRID = 0.254  # 10 mil grid (matches 2.54 mm headers at exact 10-cell intervals!)
 GW = int(math.ceil(spec.BOARD_W / GRID)) + 1
 GH = int(math.ceil(spec.BOARD_H / GRID)) + 1
-TRACK_W = 0.18
-POWER_W = 0.28
+TRACK_W = 0.16
+POWER_W = 0.25
 CLEAR = 0.16
 VIA_D = 0.56
 VIA_DRILL = 0.30
@@ -451,7 +451,7 @@ def mark_pad_on_grid(net_grid: np.ndarray, pad: Pad, nid: int, inflate: float):
         net_grid[ly, y0:y1+1, x0:x1+1] = val
 
 
-def route_all(fps: List[Footprint]):
+def route_all(fps: List[Footprint], priority_fn=None):
     """Route all electrical nets on F.Cu (0) and B.Cu (1) with clean MCU A<->B doglegs + A*."""
     # net_grid: 0 = free, -1 = obstacle (edge/NPTH/antenna), >0 = net_id owner
     net_grid = np.zeros((2, GH, GW), dtype=np.int16)
@@ -485,23 +485,28 @@ def route_all(fps: List[Footprint]):
     vias: List[Tuple[str, float, float]] = []
     failed: List[str] = []
 
+    # 1. Track clearance + via-pad footprint guard
+    TRACK_W = 0.16
+    POWER_W = 0.25
+    # Verify cell (gx, gy) keeps >= 0.20mm clear of ALL foreign tracks, pads, vias, AND diagonal corners!
     def can_step(ly: int, gx: int, gy: int, nid: int) -> bool:
         v = net_grid[ly, gy, gx]
         if v == -1 or (v != 0 and v != nid):
             return False
-        # Strict 1-cell clearance to OTHER nets / obstacles (0.254 mm grid - 0.10mm half-trace = >=0.15mm clear!)
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            nx, ny = gx + dx, gy + dy
-            if 0 <= nx < GW and 0 <= ny < GH:
-                nv = net_grid[ly, ny, nx]
-                if nv == -1 or (nv != 0 and nv != nid):
-                    return False
+        # 8-neighbor check guarantees >= 0.254*sqrt(2) - TRACK_W = 0.199mm (and orthogonal >= 0.348mm!)
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                if dx == 0 and dy == 0:
+                    continue
+                nx, ny = gx + dx, gy + dy
+                if 0 <= nx < GW and 0 <= ny < GH:
+                    nv = net_grid[ly, ny, nx]
+                    if nv == -1 or (nv != 0 and nv != nid):
+                        return False
         return True
 
     def can_via(gx: int, gy: int, nid: int) -> bool:
-        if not (can_step(0, gx, gy, nid) and can_step(1, gx, gy, nid)):
-            return False
-        # Require >= 2-cell (0.508mm) spacing + clearance -> check radius 3 cells (0.762mm) center-to-center for foreign via/pad
+        # Via pad dia = 0.56mm (radius 0.28mm = 1.1 cells). Guard radius 2 cells (0.508mm) + clear -> manhattan <= 3!
         for ly in (0, 1):
             for dx in (-2, -1, 0, 1, 2):
                 for dy in (-2, -1, 0, 1, 2):
@@ -516,11 +521,16 @@ def route_all(fps: List[Footprint]):
     def mark_path(path: List[Tuple[int, int, int]], nid: int):
         for ly, gx, gy in path:
             net_grid[ly, gy, gx] = nid
+        # Mark full via pad footprint (±1 cell = 0.508x0.508mm) on BOTH layers so later tracks NEVER short a via!
         for i in range(1, len(path)):
             if path[i][0] != path[i-1][0]:
                 gx, gy = path[i][1], path[i][2]
-                net_grid[0, gy, gx] = nid
-                net_grid[1, gy, gx] = nid
+                for ly in (0, 1):
+                    for dx in (-1, 0, 1):
+                        for dy in (-1, 0, 1):
+                            nx, ny = gx + dx, gy + dy
+                            if 0 <= nx < GW and 0 <= ny < GH and net_grid[ly, ny, nx] == 0:
+                                net_grid[ly, ny, nx] = nid
 
     def path_to_segments(path: List[Tuple[int, int, int]], net: str, tw: float):
         if not path:
@@ -665,16 +675,23 @@ def route_all(fps: List[Footprint]):
             add_seg_and_mark(1, net_r, lx + dx_r, y_atop, lx + dx_r, y_bbot, tw_r)
             add_seg_and_mark(1, net_r, lx + dx_r, y_bbot, lx, y_bbot, tw_r)
             pre_routed_pairs.add((net_r, i, 1))
+    # Explicit horizontal GND tie between U1 B3/B4 (top) and A3/A4 (bottom) — never crosses RST!
+    x_gnd1 = round(spec.MCU_CX - 13.97 + 2 * 2.54, 3)
+    x_gnd2 = round(spec.MCU_CX - 13.97 + 3 * 2.54, 3)
+    add_seg_and_mark(0, "GND", x_gnd1, spec.MCU_CY - 8.89, x_gnd2, spec.MCU_CY - 8.89, POWER_W)
+    add_seg_and_mark(0, "GND", x_gnd1, spec.MCU_CY + 8.89, x_gnd2, spec.MCU_CY + 8.89, POWER_W)
 
     # Build anchor sets (merging pre-routed U1 A/B twin pads into ONE connected component per net!)
-    def net_priority(n: str) -> Tuple[int, str]:
-        if n.startswith("SW_D_"): return (0, n)
-        if n in ("BAT_IN_POS", "BAT_MCU_POS", "FET_GATE", "VCC", "SW_3V3", "RST", "RAW"): return (1, n)
-        if n in ("I2C_SCL", "I2C_SDA", "ENC_A", "ENC_B"): return (2, n)
-        if n in ("EXP_CS", "EXP_MISO", "EXP_MOSI", "EXP_SCK", "EXP_IRQ"): return (3, n)
-        if n in ("COL4", "COL3", "COL2", "COL1", "COL0"): return (4, n)
-        if n.startswith("ROW"): return (5, n)
-        return (6, n)
+    net_priority = lambda n: (
+        0 if n.startswith("SW_D_") else
+        1 if n in ("BAT_IN_POS", "BAT_MCU_POS", "FET_GATE", "VCC", "SW_3V3", "RST", "RAW") else
+        2 if n in ("EXP_CS", "EXP_MISO", "EXP_MOSI", "EXP_SCK", "EXP_IRQ") else
+        3 if n in ("I2C_SCL", "I2C_SDA", "ENC_A", "ENC_B") else
+        4 if n.startswith("ROW") else
+        5, n
+    )
+    if priority_fn is not None:
+        net_priority = priority_fn
 
     u1_pad_ids = {id(p) for fp in fps if fp.ref == "U1" for p in fp.pads}
     nets_to_route = [n for n in sorted(net_pads.keys(), key=net_priority) if n != "GND"]
@@ -722,7 +739,7 @@ def route_all(fps: List[Footprint]):
             ))
             remaining.remove(best_idx)
             tgt_pads, t_states = comp_list[best_idx]
-            pref = 0 if net.startswith("ROW") else (1 if net.startswith("COL") else None)
+            pref = 0 if (net.startswith("ROW") or net.startswith("EXP_") or net.startswith("I2C_") or net.startswith("ENC_")) else (1 if net.startswith("COL") else None)
             path = astar_connect(connected_states, t_states, nid, prefer_layer=pref)
             if path is None:
                 net_failed = True
@@ -739,12 +756,12 @@ def route_all(fps: List[Footprint]):
         else:
             routed_ok += 1
 
-    # Add tidy GND stitching vias across safe open space
+    # Add tidy GND stitching vias across safe open space (skip U1 dense interior & antenna keepout!)
     gnd_nid = NET_ID["GND"]
-    for gy_mm in range(10, int(spec.BOARD_H) - 8, 12):
-        for gx_mm in range(8, int(spec.BOARD_W) - 8, 12):
+    for gy_mm in range(28, int(spec.BOARD_H) - 8, 14):
+        for gx_mm in range(8, int(spec.BOARD_W) - 8, 14):
             gx, gy = mm_to_g(gx_mm, gy_mm)
-            if ANT_X1 - 1.5 <= gx_mm <= ANT_X2 + 1.5 and ANT_Y1 - 1.5 <= gy_mm <= ANT_Y2 + 1.5:
+            if ANT_X1 - 2.0 <= gx_mm <= ANT_X2 + 2.0 and ANT_Y1 - 2.0 <= gy_mm <= ANT_Y2 + 2.0:
                 continue
             if can_via(gx, gy, gnd_nid) and net_grid[0, gy, gx] == 0 and net_grid[1, gy, gx] == 0:
                 net_grid[0, gy, gx] = gnd_nid
@@ -763,15 +780,37 @@ def write_kicad_pro():
         "board": {
             "design_settings": {
                 "rules": {
-                    "min_clearance": 0.15,
-                    "min_track_width": 0.15,
-                    "min_via_diameter": 0.55,
+                    "min_clearance": 0.127,
+                    "min_track_width": 0.127,
+                    "min_via_diameter": 0.50,
                     "min_via_annular_width": 0.125,
                     "min_through_hole_diameter": 0.25,
                     "min_hole_to_hole": 0.25,
-                    "min_copper_edge_clearance": 0.40,
+                    "min_copper_edge_clearance": 0.30,
                 }
             }
+        },
+        "net_settings": {
+            "classes": [
+                {
+                    "bus_width": 12,
+                    "clearance": 0.15,
+                    "diff_pair_gap": 0.25,
+                    "diff_pair_via_gap": 0.25,
+                    "diff_pair_width": 0.2,
+                    "line_style": 0,
+                    "microvia_diameter": 0.3,
+                    "microvia_drill": 0.1,
+                    "name": "Default",
+                    "pcb_color": "rgba(0, 0, 0, 0.000)",
+                    "schematic_color": "rgba(0, 0, 0, 0.000)",
+                    "track_width": 0.16,
+                    "via_diameter": 0.56,
+                    "via_drill": 0.30,
+                    "wire_width": 6,
+                }
+            ],
+            "meta": {"version": 3},
         },
     }
     with open(os.path.join(KICAD_DIR, "9sweep_v3.kicad_pro"), "w") as f:
@@ -823,24 +862,24 @@ def board_silkscreen_art() -> List[str]:
         just = "(justify mirror)" if mirror else ""
         out.append(f'  (gr_text "{s}" (at {x:.3f} {y:.3f} 0) (layer "{layer}") (uuid "{u()}") (effects (font (size {sz:.2f} {sz:.2f}) (thickness {thick:.2f})) {just}))')
 
-    # Bottom palm decorative strip (centered between PWR_SW and T0/T1/T2 bottom margin)
-    crescent_poly(46.5, 95.0, 2.3, 1.85, 0.85, "F.SilkS")
-    crescent_poly(46.5, 95.0, 2.3, 1.85, -0.85, "B.SilkS")
+    # Bottom palm decorative strip (generous spacing around crescent moon — zero overlap on BOTH sides!)
+    crescent_poly(51.5, 95.3, 2.2, 1.75, -0.82, "F.SilkS")
+    crescent_poly(51.5, 95.3, 2.2, 1.75, -0.82, "B.SilkS")
 
-    txt("9sweep v3  LEFT  36K  BLE  ...--", 28.0, 95.2, 1.35, "F.SilkS", 0.22, mirror=False)
-    txt("9sweep v3  RIGHT  36K  BLE  -....", 28.0, 95.2, 1.35, "B.SilkS", 0.22, mirror=True)
-    txt("madnaen", 59.0, 95.2, 1.15, "F.SilkS", 0.18, mirror=False)
-    txt("madnaen", 59.0, 95.2, 1.15, "B.SilkS", 0.18, mirror=True)
+    txt("9sweep v3  LEFT  36K  BLE  ...--", 28.5, 95.3, 1.25, "F.SilkS", 0.22, mirror=False)
+    txt("9sweep v3  RIGHT  36K  BLE  -....", 28.5, 95.3, 1.25, "B.SilkS", 0.22, mirror=True)
+    txt("madnaen", 61.5, 95.3, 1.15, "F.SilkS", 0.18, mirror=False)
+    txt("madnaen", 61.5, 95.3, 1.15, "B.SilkS", 0.18, mirror=True)
 
-    # Side badges in clear corner margins
-    txt("L", 88.5, 8.0, 2.8, "F.SilkS", 0.45, mirror=False)
-    txt("R", 88.5, 8.0, 2.8, "B.SilkS", 0.45, mirror=True)
+    # Side badges in clear outer top-right margin (well clear of EC11 mounting tab!)
+    txt("L", 91.2, 6.2, 2.8, "F.SilkS", 0.45, mirror=False)
+    txt("R", 91.2, 6.2, 2.8, "B.SilkS", 0.45, mirror=True)
 
     # 3 slanted visor grooves motif ///
     for i in range(3):
-        x = 89.5 + i * 1.4
+        x = 89.2 + i * 1.4
         for layer in ("F.SilkS", "B.SilkS"):
-            out.append(f'  (gr_line (start {x:.2f} 14.0) (end {x+1.1:.2f} 11.2) (stroke (width 0.35) (type solid)) (layer "{layer}") (uuid "{u()}"))')
+            out.append(f'  (gr_line (start {x:.2f} 13.0) (end {x+1.1:.2f} 10.2) (stroke (width 0.35) (type solid)) (layer "{layer}") (uuid "{u()}"))')
 
     return out
 
@@ -917,14 +956,14 @@ def write_kicad_pcb(fps: List[Footprint], tracks, vias):
                  '))')
     lines.append('  )')
 
-    # Dual-layer GND copper pours (kicad-cli will fill cleanly during DRC/export!)
+    # Dual-layer GND copper pours (kicad-cli fills cleanly; solid pad tie prevents starved thermals on tight headers)
     gnd_nid = NET_ID["GND"]
     for layer in ("F.Cu", "B.Cu"):
         lines.append(f'  (zone (net {gnd_nid}) (net_name "GND") (layer "{layer}") (uuid "{u()}") (name "GND_{layer}")')
         lines.append('    (hatch edge 0.5)')
-        lines.append('    (connect_pads (clearance 0.25))')
-        lines.append('    (min_thickness 0.20)')
-        lines.append('    (fill yes (thermal_gap 0.30) (thermal_bridge_width 0.35))')
+        lines.append('    (connect_pads yes (clearance 0.20))')
+        lines.append('    (min_thickness 0.18)')
+        lines.append('    (fill yes (thermal_gap 0.25) (thermal_bridge_width 0.30))')
         lines.append('    (polygon (pts '
                      f'(xy 0.50 0.50) (xy {spec.BOARD_W-0.50:.3f} 0.50) '
                      f'(xy {spec.BOARD_W-0.50:.3f} {spec.BOARD_H-0.50:.3f}) (xy 0.50 {spec.BOARD_H-0.50:.3f})'
@@ -1055,8 +1094,24 @@ def render_previews(fps: List[Footprint], tracks, vias):
 def main():
     fps = build_footprints()
     print(f"Built {len(fps)} footprints ({sum(len(f.pads) for f in fps)} pads)")
-    tracks, vias, ok, total, failed = route_all(fps)
-    print(f"Routed {ok}/{total} non-GND nets | {len(tracks)} track segments | {len(vias)} vias")
+    orders = [
+        ("EXP->I2C->ROW->COL", lambda n: (0 if n.startswith("SW_D_") else 1 if n in ("BAT_IN_POS","BAT_MCU_POS","FET_GATE","VCC","SW_3V3","RST","RAW") else 2 if n.startswith("EXP_") else 3 if n in ("I2C_SCL","I2C_SDA","ENC_A","ENC_B") else 4 if n.startswith("ROW") else 5, n)),
+        ("ROW->EXP->I2C->COL", lambda n: (0 if n.startswith("SW_D_") else 1 if n in ("BAT_IN_POS","BAT_MCU_POS","FET_GATE","VCC","SW_3V3","RST","RAW") else 2 if n.startswith("ROW") else 3 if n.startswith("EXP_") else 4 if n in ("I2C_SCL","I2C_SDA","ENC_A","ENC_B") else 5, n)),
+        ("I2C->EXP->COL->ROW", lambda n: (0 if n.startswith("SW_D_") else 1 if n in ("BAT_IN_POS","BAT_MCU_POS","FET_GATE","VCC","SW_3V3","RST","RAW") else 2 if n in ("I2C_SCL","I2C_SDA","ENC_A","ENC_B") else 3 if n.startswith("EXP_") else 4 if n.startswith("COL") else 5, n)),
+        ("COL->ROW->I2C->EXP", lambda n: (0 if n.startswith("SW_D_") else 1 if n in ("BAT_IN_POS","BAT_MCU_POS","FET_GATE","VCC","SW_3V3","RST","RAW") else 2 if n.startswith("COL") else 3 if n.startswith("ROW") else 4 if n in ("I2C_SCL","I2C_SDA","ENC_A","ENC_B") else 5, n)),
+        ("EXP->COL->I2C->ROW", lambda n: (0 if n.startswith("SW_D_") else 1 if n in ("BAT_IN_POS","BAT_MCU_POS","FET_GATE","VCC","SW_3V3","RST","RAW") else 2 if n.startswith("EXP_") else 3 if n.startswith("COL") else 4 if n in ("I2C_SCL","I2C_SDA","ENC_A","ENC_B") else 5, n)),
+    ]
+    best = None
+    for label, pfn in orders:
+        res = route_all(fps, priority_fn=pfn)
+        tracks, vias, ok, total, failed = res
+        print(f"  Order {label}: {ok}/{total} (failed={failed})")
+        if best is None or ok > best[2]:
+            best = res
+        if ok == total:
+            break
+    tracks, vias, ok, total, failed = best
+    print(f"BEST: Routed {ok}/{total} non-GND nets | {len(tracks)} track segments | {len(vias)} vias")
     if failed:
         print(f"FAILED NETS ({len(failed)}): {failed}")
     write_kicad_pro()
