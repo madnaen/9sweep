@@ -1,0 +1,15 @@
+file_format: "1"
+id: 9sweep_v3
+name: 9sweep v3
+type: shield
+url: https://github.com/madnaen/9sweep
+requires: [pro_micro]
+exposes: [i2c_oled]
+features:
+  - keys
+  - display
+  - encoder
+  - studio
+siblings:
+  - 9sweep_v3_left
+  - 9sweep_v3_right

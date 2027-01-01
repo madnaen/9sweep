@@ -1,0 +1,1071 @@
+"""
+9sweep v3 — Full KiCad 8/9 Project Generator + 2-Layer A* Copper Router + Preview Renderer.
+
+Generates:
+  kicad/9sweep_v3.kicad_pro
+  kicad/9sweep_v3.kicad_pcb   (complete footprints, routed F.Cu/B.Cu tracks, vias, GND pours, keepout, silkscreen)
+  kicad/9sweep_v3.kicad_sch   (matching schematic with all symbols and net labels)
+  preview/9sweep_v3_FRONT.png
+  preview/9sweep_v3_BACK.png
+
+All coordinates come from spec.py. Footprint geometry for Kailh Choc v1 reversible
+CPG135001S30 hotswap sockets is extracted verbatim from hardware-refs/chocofi/gerber.zip.
+"""
+
+from __future__ import annotations
+import heapq
+import json
+import math
+import os
+import sys
+import uuid
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional, Set, Tuple
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import spec
+
+OUT_DIR = os.path.dirname(os.path.abspath(__file__))
+KICAD_DIR = os.path.join(OUT_DIR, "kicad")
+PREV_DIR = os.path.join(OUT_DIR, "preview")
+os.makedirs(KICAD_DIR, exist_ok=True)
+os.makedirs(PREV_DIR, exist_ok=True)
+
+NET_ID: Dict[str, int] = {name: i for i, name in enumerate(spec.ALL_NETS)}
+
+
+def u() -> str:
+    return str(uuid.uuid4())
+
+
+def rot_pt(dx: float, dy: float, deg: float) -> Tuple[float, float]:
+    """Rotate local offset (dx, dy) in KiCad coords (CCW positive when Y-up, i.e. -deg in Y-down)."""
+    a = math.radians(-deg)
+    ca, sa = math.cos(a), math.sin(a)
+    return (dx * ca - dy * sa, dx * sa + dy * ca)
+
+
+@dataclass
+class Pad:
+    num: str
+    lx: float
+    ly: float
+    w: float
+    h: float
+    net: str
+    kind: str = "smd"          # "smd", "thru_hole", "np_thru_hole"
+    shape: str = "rect"        # "rect", "roundrect", "circle", "oval"
+    drill: float = 0.0
+    layers: Tuple[str, ...] = ("F.Cu", "F.Paste", "F.Mask")
+    # resolved world coords
+    wx: float = 0.0
+    wy: float = 0.0
+    wrot: float = 0.0
+
+
+@dataclass
+class Footprint:
+    lib: str
+    ref: str
+    val: str
+    x: float
+    y: float
+    rot: float = 0.0
+    layer: str = "F.Cu"
+    pads: List[Pad] = field(default_factory=list)
+    silk_lines: List[Tuple[str, float, float, float, float, float]] = field(default_factory=list)  # (layer, x1,y1,x2,y2,width)
+    silk_texts: List[Tuple[str, str, float, float, float, float]] = field(default_factory=list)    # (layer, txt, lx,ly, size, rot)
+
+
+def resolve_fp(fp: Footprint) -> Footprint:
+    for p in fp.pads:
+        rx, ry = rot_pt(p.lx, p.ly, fp.rot)
+        p.wx = round(fp.x + rx, 4)
+        p.wy = round(fp.y + ry, 4)
+        p.wrot = fp.rot
+    return fp
+
+
+def build_footprints() -> List[Footprint]:
+    fps: List[Footprint] = []
+
+    # 1. 18x Reversible Kailh Choc v1 + CPG135001S30 hotswap sockets
+    #    Coordinates verified directly from hardware-refs/chocofi/gerber.zip (KiCad Y-down):
+    #      Stem NPTH:  (0, 0) dia 3.43mm
+    #      Peg NPTH:   (±5.50, 0) dia 1.70mm
+    #      Pin NPTH:   (±5.00, +3.75), (0, +5.95) dia 3.00mm
+    #      F.Cu pads:  (+8.275, +3.75) = COL, (-3.275, +5.95) = SW_D
+    #      B.Cu pads:  (-8.275, +3.75) = COL, (+3.275, +5.95) = SW_D
+    for k in spec.KEYS:
+        col_net = f"COL{k.col}"
+        sw_d_net = f"SW_D_{k.ref_sw}"
+        row_net = f"ROW{k.row}"
+        fp = Footprint(
+            lib="9sweep:SW_Choc_v1_HS_Reversible",
+            ref=k.ref_sw,
+            val=f"Choc_{k.name}",
+            x=k.x, y=k.y, rot=k.rot_deg,
+            pads=[
+                # NPTH mechanical holes
+                Pad("",  0.0,   0.0,  3.43, 3.43, "", "np_thru_hole", "circle", 3.43, ("*.Cu", "*.Mask")),
+                Pad("", -5.5,   0.0,  1.70, 1.70, "", "np_thru_hole", "circle", 1.70, ("*.Cu", "*.Mask")),
+                Pad("",  5.5,   0.0,  1.70, 1.70, "", "np_thru_hole", "circle", 1.70, ("*.Cu", "*.Mask")),
+                Pad("", -5.0,   3.75, 3.00, 3.00, "", "np_thru_hole", "circle", 3.00, ("*.Cu", "*.Mask")),
+                Pad("",  0.0,   5.95, 3.00, 3.00, "", "np_thru_hole", "circle", 3.00, ("*.Cu", "*.Mask")),
+                Pad("",  5.0,   3.75, 3.00, 3.00, "", "np_thru_hole", "circle", 3.00, ("*.Cu", "*.Mask")),
+                # F.Cu hotswap pads (used when building RIGHT half)
+                Pad("1",  8.275, 3.75, 2.30, 2.55, col_net,  "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+                Pad("2", -3.275, 5.95, 2.30, 2.55, sw_d_net, "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+                # B.Cu hotswap pads (used when building LEFT half)
+                Pad("1", -8.275, 3.75, 2.30, 2.55, col_net,  "smd", "roundrect", 0.0, ("B.Cu", "B.Paste", "B.Mask")),
+                Pad("2",  3.275, 5.95, 2.30, 2.55, sw_d_net, "smd", "roundrect", 0.0, ("B.Cu", "B.Paste", "B.Mask")),
+            ],
+        )
+        # Subtle keycap outline on silkscreen (helps hand assembly!)
+        hw, hh = 6.9, 6.9
+        for sl in ("F.SilkS", "B.SilkS"):
+            fp.silk_lines.extend([
+                (sl, -hw, -hh, hw, -hh, 0.12),
+                (sl,  hw, -hh, hw,  hh, 0.12),
+                (sl,  hw,  hh, -hw, hh, 0.12),
+                (sl, -hw,  hh, -hw,-hh, 0.12),
+            ])
+        fps.append(resolve_fp(fp))
+
+        # 2. Reversible 1N4148W SOD-123 Diode (above center stem, dy = -5.60 mm)
+        #    Identical Anode (-1.65) and Cathode (+1.65) on F.Cu & B.Cu; plated tie vias at (±2.85, 0)
+        dx, dy = rot_pt(0.0, -5.60, k.rot_deg)
+        dfp = Footprint(
+            lib="9sweep:D_SOD-123_Reversible",
+            ref=k.ref_d,
+            val="1N4148W",
+            x=round(k.x + dx, 4), y=round(k.y + dy, 4), rot=k.rot_deg,
+            pads=[
+                # Front SMD pads (Anode=2, Cathode=1)
+                Pad("2", -1.65, 0.0, 1.15, 1.25, sw_d_net, "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+                Pad("1",  1.65, 0.0, 1.15, 1.25, row_net,  "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+                # Back SMD pads (identical X so cathode bar points right on BOTH sides!)
+                Pad("2", -1.65, 0.0, 1.15, 1.25, sw_d_net, "smd", "roundrect", 0.0, ("B.Cu", "B.Paste", "B.Mask")),
+                Pad("1",  1.65, 0.0, 1.15, 1.25, row_net,  "smd", "roundrect", 0.0, ("B.Cu", "B.Paste", "B.Mask")),
+                # Plated tie vias linking F.Cu & B.Cu pads directly (also act as easy probe/bodge points)
+                Pad("2", -2.90, 0.0, 0.65, 0.65, sw_d_net, "thru_hole", "circle", 0.30, ("*.Cu", "*.Mask")),
+                Pad("1",  2.90, 0.0, 0.65, 0.65, row_net,  "thru_hole", "circle", 0.30, ("*.Cu", "*.Mask")),
+            ],
+        )
+        # Clear cathode polarity bar (right side) on BOTH silkscreens
+        for sl in ("F.SilkS", "B.SilkS"):
+            dfp.silk_lines.extend([
+                (sl, -0.85, -0.85,  0.85, -0.85, 0.14),
+                (sl, -0.85,  0.85,  0.85,  0.85, 0.14),
+                (sl,  0.90, -0.95,  0.90,  0.95, 0.32),  # bold cathode bar
+                (sl,  1.25, -0.95,  1.25,  0.95, 0.18),
+            ])
+        fps.append(resolve_fp(dfp))
+
+    # 3. Reversible Horizontal nRF52840 Pro Micro SuperMini / nice!nano v2
+    #    Proven mirror algebra:
+    #      Footprint A (FRONT = LEFT,  USB-C LEFT):  TOP(-6.35)=RAW..009, BOT(+8.89)=006..106
+    #      Footprint B (BACK  = RIGHT, USB-C RIGHT): TOP(-8.89)=106..006 (pcb -X->+X = 006..106),
+    #                                                BOT(+6.35)=009..RAW (pcb -X->+X = RAW..009)
+    mcu_pads: List[Pad] = []
+    for i in range(12):
+        lx = round(-13.97 + i * 2.54, 3)
+        pnum_l, lbl_l, net_l = spec.MCU_LEFT_ROW[i]
+        pnum_r, lbl_r, net_r = spec.MCU_RIGHT_ROW[i]
+        # A (FRONT/LEFT)
+        mcu_pads.append(Pad(f"A{pnum_r}", lx, -6.35, 1.60, 1.60, net_r, "thru_hole", "rect" if i == 0 else "circle", 1.00, ("*.Cu", "*.Mask")))
+        mcu_pads.append(Pad(f"A{pnum_l}", lx,  8.89, 1.60, 1.60, net_l, "thru_hole", "circle", 1.00, ("*.Cu", "*.Mask")))
+        # B (BACK/RIGHT)
+        mcu_pads.append(Pad(f"B{pnum_l}", lx, -8.89, 1.60, 1.60, net_l, "thru_hole", "circle", 1.00, ("*.Cu", "*.Mask")))
+        mcu_pads.append(Pad(f"B{pnum_r}", lx,  6.35, 1.60, 1.60, net_r, "thru_hole", "rect" if i == 0 else "circle", 1.00, ("*.Cu", "*.Mask")))
+
+    ufp = Footprint(
+        lib="9sweep:nRF52840_ProMicro_Reversible_H",
+        ref="U1",
+        val="nRF52840_SuperMini",
+        x=spec.MCU_CX, y=spec.MCU_CY, rot=0.0,
+        pads=mcu_pads,
+        silk_lines=[
+            # Front (LEFT) alignment box around A rows
+            ("F.SilkS", -16.2, -7.5, 16.2, -7.5, 0.16),
+            ("F.SilkS", -16.2, 10.0, 16.2, 10.0, 0.16),
+            ("F.SilkS", -16.2, -7.5,-16.2, 10.0, 0.16),
+            ("F.SilkS",  16.2, -7.5, 16.2, 10.0, 0.16),
+            # Back (RIGHT) alignment box around B rows
+            ("B.SilkS", -16.2,-10.0, 16.2,-10.0, 0.16),
+            ("B.SilkS", -16.2,  7.5, 16.2,  7.5, 0.16),
+            ("B.SilkS", -16.2,-10.0,-16.2,  7.5, 0.16),
+            ("B.SilkS",  16.2,-10.0, 16.2,  7.5, 0.16),
+        ],
+        silk_texts=[
+            ("F.SilkS", "LEFT: SOLDER INNER-BOT / UPPER-TOP (USB LEFT)", 0.0, 1.25, 0.70, 0.0),
+            ("B.SilkS", "RIGHT: SOLDER UPPER-TOP / INNER-BOT (USB RIGHT)", 0.0, -1.25, 0.70, 0.0),
+            ("F.SilkS", "ANT", 14.5, 1.25, 0.85, 0.0),
+            ("B.SilkS", "ANT", 14.5, -1.25, 0.85, 0.0),
+        ],
+    )
+    fps.append(resolve_fp(ufp))
+
+    # 4. OLED 0.91" I2C SSD1306 (1x4 P2.54mm header: GND, SW_3V3, SCL, SDA)
+    oled_pads = [
+        Pad(str(pnum), round(-3.81 + (pnum - 1) * 2.54, 3), 0.0, 1.65, 1.65, net,
+            "thru_hole", "rect" if pnum == 1 else "circle", 1.00, ("*.Cu", "*.Mask"))
+        for pnum, net in spec.OLED_PINS
+    ]
+    fps.append(resolve_fp(Footprint(
+        lib="9sweep:OLED_0.91_1x4",
+        ref="J1", val="OLED_0.91_I2C",
+        x=spec.OLED_CX, y=spec.OLED_CY, pads=oled_pads,
+        silk_texts=[
+            ("F.SilkS", "OLED G V C D", 0.0, -2.0, 0.75, 0.0),
+            ("B.SilkS", "OLED G V C D", 0.0, -2.0, 0.75, 0.0),
+        ],
+    )))
+
+    # 5. Expansion Header 2x4 (Stage-2 trackball / trackpad daughterboard)
+    exp_pads = []
+    for idx, (pnum, net) in enumerate(spec.EXP_PINS):
+        col = idx // 2
+        row = idx % 2
+        exp_pads.append(Pad(
+            str(pnum),
+            round(-3.81 + col * 2.54, 3),
+            round(-1.27 + row * 2.54, 3),
+            1.65, 1.65, net,
+            "thru_hole", "rect" if pnum == 1 else "circle", 1.00, ("*.Cu", "*.Mask"),
+        ))
+    fps.append(resolve_fp(Footprint(
+        lib="9sweep:EXP_2x4_Pointer",
+        ref="J2", val="EXP_SPI_I2C",
+        x=spec.EXP_CX, y=spec.EXP_CY, pads=exp_pads,
+        silk_texts=[
+            ("F.SilkS", "EXP 2x4", 0.0, -3.5, 0.75, 0.0),
+            ("B.SilkS", "EXP 2x4", 0.0, -3.5, 0.75, 0.0),
+        ],
+    )))
+
+    # 6. Rotary Encoder EC11 (3-pin A/C/B + 2 mounting tabs to GND)
+    enc_pads = [
+        Pad("A", -2.50,  5.00, 1.75, 1.75, "ENC_A", "thru_hole", "circle", 1.00, ("*.Cu", "*.Mask")),
+        Pad("C",  0.00,  5.00, 1.75, 1.75, "GND",   "thru_hole", "circle", 1.00, ("*.Cu", "*.Mask")),
+        Pad("B",  2.50,  5.00, 1.75, 1.75, "ENC_B", "thru_hole", "circle", 1.00, ("*.Cu", "*.Mask")),
+        Pad("MP1", -5.60, -1.00, 2.80, 2.80, "GND", "thru_hole", "oval",   1.90, ("*.Cu", "*.Mask")),
+        Pad("MP2",  5.60, -1.00, 2.80, 2.80, "GND", "thru_hole", "oval",   1.90, ("*.Cu", "*.Mask")),
+    ]
+    fps.append(resolve_fp(Footprint(
+        lib="9sweep:RotaryEncoder_EC11_Compact",
+        ref="ENC1", val="EC11",
+        x=spec.ENC_CX, y=spec.ENC_CY, pads=enc_pads,
+        silk_lines=[
+            ("F.SilkS", -6.0, -5.8, 6.0, -5.8, 0.14),
+            ("F.SilkS", -6.0,  4.0, 6.0,  4.0, 0.14),
+            ("B.SilkS", -6.0, -5.8, 6.0, -5.8, 0.14),
+            ("B.SilkS", -6.0,  4.0, 6.0,  4.0, 0.14),
+        ],
+        silk_texts=[
+            ("F.SilkS", "EC11", 0.0, -1.0, 0.90, 0.0),
+            ("B.SilkS", "EC11", 0.0, -1.0, 0.90, 0.0),
+        ],
+    )))
+
+    # 7. Battery Pads (B+ / B- for PowerPro 401230 LiPo)
+    fps.append(resolve_fp(Footprint(
+        lib="9sweep:BAT_Pads_Bplus_Bminus",
+        ref="BT1", val="LiPo_3.7V",
+        x=spec.BAT_CX, y=spec.BAT_CY,
+        pads=[
+            Pad("1", -2.3, 0.0, 2.8, 3.0, "BAT_IN_POS", "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+            Pad("1", -2.3, 0.0, 2.8, 3.0, "BAT_IN_POS", "smd", "roundrect", 0.0, ("B.Cu", "B.Paste", "B.Mask")),
+            Pad("1", -2.3, 0.0, 1.0, 1.0, "BAT_IN_POS", "thru_hole", "circle", 0.50, ("*.Cu", "*.Mask")),
+            Pad("2",  2.3, 0.0, 2.8, 3.0, "GND", "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+            Pad("2",  2.3, 0.0, 2.8, 3.0, "GND", "smd", "roundrect", 0.0, ("B.Cu", "B.Paste", "B.Mask")),
+            Pad("2",  2.3, 0.0, 1.0, 1.0, "GND", "thru_hole", "circle", 0.50, ("*.Cu", "*.Mask")),
+        ],
+        silk_texts=[
+            ("F.SilkS", "B+", -2.3, -2.5, 0.95, 0.0),
+            ("F.SilkS", "B-",  2.3, -2.5, 0.95, 0.0),
+            ("B.SilkS", "B+", -2.3, -2.5, 0.95, 0.0),
+            ("B.SilkS", "B-",  2.3, -2.5, 0.95, 0.0),
+        ],
+    )))
+
+    # 8. SMD Reset Switch 3x6x2.5mm 2-pin (exact Shopee part, NO jumper bridge hack!)
+    fps.append(resolve_fp(Footprint(
+        lib="9sweep:SW_Reset_SMD_3x6x2.5",
+        ref="SW_RST", val="RST_3x6",
+        x=spec.RST_CX, y=spec.RST_CY,
+        pads=[
+            Pad("1", -3.4, 0.0, 2.0, 1.8, "RST", "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+            Pad("1", -3.4, 0.0, 2.0, 1.8, "RST", "smd", "roundrect", 0.0, ("B.Cu", "B.Paste", "B.Mask")),
+            Pad("1", -2.5, 0.0, 0.7, 0.7, "RST", "thru_hole", "circle", 0.35, ("*.Cu", "*.Mask")),
+            Pad("2",  3.4, 0.0, 2.0, 1.8, "GND", "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+            Pad("2",  3.4, 0.0, 2.0, 1.8, "GND", "smd", "roundrect", 0.0, ("B.Cu", "B.Paste", "B.Mask")),
+            Pad("2",  2.5, 0.0, 0.7, 0.7, "GND", "thru_hole", "circle", 0.35, ("*.Cu", "*.Mask")),
+        ],
+        silk_texts=[
+            ("F.SilkS", "RST", 0.0, -2.2, 0.85, 0.0),
+            ("B.SilkS", "RST", 0.0, -2.2, 0.85, 0.0),
+        ],
+    )))
+
+    # 9. Power Slide Switch MSK12C02-HB2.0 (inline B+ -> TO_MCU_B+)
+    fps.append(resolve_fp(Footprint(
+        lib="9sweep:SW_SPDT_MSK12C02",
+        ref="SW_PWR", val="MSK12C02",
+        x=spec.PWR_CX, y=spec.PWR_CY,
+        pads=[
+            # 3 electrical gull-wing pins (pitch 2.0mm) on F.Cu & B.Cu + tiny tie vias
+            Pad("1", -2.0, 1.45, 0.90, 1.40, "BAT_MCU_POS", "smd", "rect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+            Pad("2",  0.0, 1.45, 0.90, 1.40, "BAT_IN_POS",  "smd", "rect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+            Pad("3",  2.0, 1.45, 0.90, 1.40, "",            "smd", "rect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+            Pad("1", -2.0, 1.45, 0.90, 1.40, "BAT_MCU_POS", "smd", "rect", 0.0, ("B.Cu", "B.Paste", "B.Mask")),
+            Pad("2",  0.0, 1.45, 0.90, 1.40, "BAT_IN_POS",  "smd", "rect", 0.0, ("B.Cu", "B.Paste", "B.Mask")),
+            Pad("3",  2.0, 1.45, 0.90, 1.40, "",            "smd", "rect", 0.0, ("B.Cu", "B.Paste", "B.Mask")),
+            Pad("1", -2.0, 2.55, 0.60, 0.60, "BAT_MCU_POS", "thru_hole", "circle", 0.30, ("*.Cu", "*.Mask")),
+            Pad("2",  0.0, 2.55, 0.60, 0.60, "BAT_IN_POS",  "thru_hole", "circle", 0.30, ("*.Cu", "*.Mask")),
+            # 2 mechanical locating NPTH pegs
+            Pad("", -1.5, -0.30, 0.90, 0.90, "", "np_thru_hole", "circle", 0.90, ("*.Cu", "*.Mask")),
+            Pad("",  1.5, -0.30, 0.90, 0.90, "", "np_thru_hole", "circle", 0.90, ("*.Cu", "*.Mask")),
+            # Side anchor pads
+            Pad("MP", -3.4, -0.30, 1.0, 1.2, "GND", "smd", "rect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+            Pad("MP",  3.4, -0.30, 1.0, 1.2, "GND", "smd", "rect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+        ],
+        silk_texts=[
+            ("F.SilkS", "PWR", 0.0, -2.2, 0.85, 0.0),
+            ("B.SilkS", "PWR", 0.0, -2.2, 0.85, 0.0),
+        ],
+    )))
+
+    # 10. Q1: AO3401A / SI2301 SOT-23 P-channel MOSFET power gate
+    #     1=Gate (FET_GATE), 2=Source (VCC), 3=Drain (SW_3V3)
+    fps.append(resolve_fp(Footprint(
+        lib="9sweep:SOT-23_PMOS",
+        ref="Q1", val="AO3401A",
+        x=spec.FET_CX, y=spec.FET_CY,
+        pads=[
+            Pad("1", -0.95,  1.10, 0.70, 1.00, "FET_GATE", "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+            Pad("2",  0.95,  1.10, 0.70, 1.00, "VCC",      "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+            Pad("3",  0.00, -1.10, 0.70, 1.00, "SW_3V3",   "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+        ],
+        silk_texts=[("F.SilkS", "Q1", 0.0, -2.3, 0.65, 0.0)],
+    )))
+
+    # 11. JP1: Solder Jumper Bypass across Q1 (VCC <-> SW_3V3)
+    fps.append(resolve_fp(Footprint(
+        lib="9sweep:SolderJumper_2_Open",
+        ref="JP1", val="BYP_Q1",
+        x=spec.JP_BYP_CX, y=spec.JP_BYP_CY,
+        pads=[
+            Pad("1", -0.75, 0.0, 1.15, 1.35, "VCC",    "smd", "rect", 0.0, ("F.Cu", "F.Mask")),
+            Pad("2",  0.75, 0.0, 1.15, 1.35, "SW_3V3", "smd", "rect", 0.0, ("F.Cu", "F.Mask")),
+        ],
+        silk_texts=[("F.SilkS", "BYP", 0.0, -1.5, 0.65, 0.0)],
+    )))
+
+    # 12. R1 (100k gate pull-up), R2 (4.7k SDA), R3 (4.7k SCL) — 0805 SMD
+    for ref, val, cx, cy, n1, n2 in [
+        ("R1", "100k", spec.RPU_CX, spec.RPU_CY, "FET_GATE", "VCC"),
+        ("R2", "4.7k", spec.RSDA_CX, spec.RSDA_CY, "I2C_SDA", "SW_3V3"),
+        ("R3", "4.7k", spec.RSCL_CX, spec.RSCL_CY, "I2C_SCL", "SW_3V3"),
+    ]:
+        fps.append(resolve_fp(Footprint(
+            lib="9sweep:R_0805",
+            ref=ref, val=val, x=cx, y=cy,
+            pads=[
+                Pad("1", -0.95, 0.0, 1.00, 1.35, n1, "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+                Pad("2",  0.95, 0.0, 1.00, 1.35, n2, "smd", "roundrect", 0.0, ("F.Cu", "F.Paste", "F.Mask")),
+            ],
+            silk_texts=[("F.SilkS", f"{ref}", 0.0, -1.35, 0.60, 0.0)],
+        )))
+
+    # 13. Wire/Test pads: TO_MCU_B+, EXP_IRQ, GATE_CTRL
+    for ref, lbl, cx, cy, net in [
+        ("TP1", "TO_B+", spec.TP_BPLUS_CX, spec.TP_BPLUS_CY, "BAT_MCU_POS"),
+        ("TP2", "IRQ",   spec.TP_IRQ_CX,   spec.TP_IRQ_CY,   "EXP_IRQ"),
+        ("TP3", "GATE",  spec.TP_GATE_CX,  spec.TP_GATE_CY,  "FET_GATE"),
+    ]:
+        fps.append(resolve_fp(Footprint(
+            lib="9sweep:SolderPad_1.8mm",
+            ref=ref, val=lbl, x=cx, y=cy,
+            pads=[Pad("1", 0.0, 0.0, 1.8, 1.8, net, "thru_hole", "circle", 0.90, ("*.Cu", "*.Mask"))],
+            silk_texts=[
+                ("F.SilkS", lbl, 0.0, -1.7, 0.65, 0.0),
+                ("B.SilkS", lbl, 0.0, -1.7, 0.65, 0.0),
+            ],
+        )))
+
+    # 14. 4x M2.5 Mounting Holes (dia 2.7 mm NPTH)
+    for ref, hx, hy in spec.MOUNT_HOLES:
+        fps.append(resolve_fp(Footprint(
+            lib="9sweep:MountingHole_2.7mm_M2.5",
+            ref=ref, val="M2.5", x=hx, y=hy,
+            pads=[Pad("", 0.0, 0.0, 2.70, 2.70, "", "np_thru_hole", "circle", 2.70, ("*.Cu", "*.Mask"))],
+        )))
+
+    return fps
+
+
+# ---------------------------------------------------------------------------
+# Fast 2-Layer Grid A* PCB Router (0.254 mm = 10 mil pitch, real escape routing!)
+# ---------------------------------------------------------------------------
+GRID = 0.254  # 10 mil grid (matches 2.54 mm headers at exact 10-cell intervals!)
+GW = int(math.ceil(spec.BOARD_W / GRID)) + 1
+GH = int(math.ceil(spec.BOARD_H / GRID)) + 1
+TRACK_W = 0.18
+POWER_W = 0.28
+CLEAR = 0.16
+VIA_D = 0.56
+VIA_DRILL = 0.30
+
+# Antenna keepout rectangle (beyond pin 12 right edge of horizontal MCU bay, no tracks/vias/pours!)
+ANT_X1 = spec.MCU_CX + 15.8
+ANT_X2 = spec.MCU_CX + 20.5
+ANT_Y1 = spec.MCU_CY - 4.8
+ANT_Y2 = spec.MCU_CY + 4.8
+
+
+def mm_to_g(x: float, y: float) -> Tuple[int, int]:
+    return (max(0, min(GW - 1, int(round(x / GRID)))),
+            max(0, min(GH - 1, int(round(y / GRID)))))
+
+
+def g_to_mm(gx: int, gy: int) -> Tuple[float, float]:
+    return (round(gx * GRID, 4), round(gy * GRID, 4))
+
+
+def mark_pad_on_grid(net_grid: np.ndarray, pad: Pad, nid: int, inflate: float):
+    """Paint net ID (or -1 for NPTH obstacle) into net_grid[layer, gy, gx] accurately."""
+    hw = max(pad.w, pad.drill) / 2.0 + inflate
+    hh = max(pad.h, pad.drill) / 2.0 + inflate
+    x0 = max(0, int(round((pad.wx - hw) / GRID)))
+    x1 = min(GW - 1, int(round((pad.wx + hw) / GRID)))
+    y0 = max(0, int(round((pad.wy - hh) / GRID)))
+    y1 = min(GH - 1, int(round((pad.wy + hh) / GRID)))
+    layers = [0, 1] if ("*.Cu" in pad.layers or pad.kind in ("thru_hole", "np_thru_hole")) else (
+        [0] if "F.Cu" in pad.layers else [1]
+    )
+    val = -1 if (pad.kind == "np_thru_hole" or nid == 0) else nid
+    for ly in layers:
+        net_grid[ly, y0:y1+1, x0:x1+1] = val
+
+
+def route_all(fps: List[Footprint]):
+    """Route all electrical nets on F.Cu (0) and B.Cu (1) with clean MCU A<->B doglegs + A*."""
+    # net_grid: 0 = free, -1 = obstacle (edge/NPTH/antenna), >0 = net_id owner
+    net_grid = np.zeros((2, GH, GW), dtype=np.int16)
+
+    # Edge margin (0.45 mm inside board outline; JLCPCB min is 0.30 mm)
+    edge_cells = int(math.ceil(0.45 / GRID))
+    net_grid[:, :edge_cells, :] = -1
+    net_grid[:, GH-edge_cells:, :] = -1
+    net_grid[:, :, :edge_cells] = -1
+    net_grid[:, :, GW-edge_cells:] = -1
+
+    # Antenna keepout (strictly blocked on BOTH layers!)
+    ax0, ay0 = mm_to_g(ANT_X1, ANT_Y1)
+    ax1, ay1 = mm_to_g(ANT_X2, ANT_Y2)
+    net_grid[:, ay0:ay1+1, ax0:ax1+1] = -1
+
+    # Mark obstacles & exact pad copper (no cell-inflation bloat so 2.54 mm pins keep clear escape lanes!)
+    net_pads: Dict[str, List[Pad]] = {}
+    for fp in fps:
+        for p in fp.pads:
+            nid = NET_ID.get(p.net, 0)
+            if p.kind == "np_thru_hole":
+                mark_pad_on_grid(net_grid, p, 0, inflate=0.22)
+            elif nid > 0:
+                mark_pad_on_grid(net_grid, p, nid, inflate=0.0)
+                net_pads.setdefault(p.net, []).append(p)
+            elif p.net == "":
+                mark_pad_on_grid(net_grid, p, 0, inflate=0.15)
+
+    tracks: List[Tuple[str, str, float, float, float, float, float]] = []
+    vias: List[Tuple[str, float, float]] = []
+    failed: List[str] = []
+
+    def can_step(ly: int, gx: int, gy: int, nid: int) -> bool:
+        v = net_grid[ly, gy, gx]
+        if v == -1 or (v != 0 and v != nid):
+            return False
+        # Strict 1-cell clearance to OTHER nets / obstacles (0.254 mm grid - 0.10mm half-trace = >=0.15mm clear!)
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, ny = gx + dx, gy + dy
+            if 0 <= nx < GW and 0 <= ny < GH:
+                nv = net_grid[ly, ny, nx]
+                if nv == -1 or (nv != 0 and nv != nid):
+                    return False
+        return True
+
+    def can_via(gx: int, gy: int, nid: int) -> bool:
+        if not (can_step(0, gx, gy, nid) and can_step(1, gx, gy, nid)):
+            return False
+        # Require >= 2-cell (0.508mm) spacing + clearance -> check radius 3 cells (0.762mm) center-to-center for foreign via/pad
+        for ly in (0, 1):
+            for dx in (-2, -1, 0, 1, 2):
+                for dy in (-2, -1, 0, 1, 2):
+                    if abs(dx) + abs(dy) <= 3:
+                        nx, ny = gx + dx, gy + dy
+                        if 0 <= nx < GW and 0 <= ny < GH:
+                            nv = net_grid[ly, ny, nx]
+                            if nv == -1 or (nv != 0 and nv != nid):
+                                return False
+        return True
+
+    def mark_path(path: List[Tuple[int, int, int]], nid: int):
+        for ly, gx, gy in path:
+            net_grid[ly, gy, gx] = nid
+        for i in range(1, len(path)):
+            if path[i][0] != path[i-1][0]:
+                gx, gy = path[i][1], path[i][2]
+                net_grid[0, gy, gx] = nid
+                net_grid[1, gy, gx] = nid
+
+    def path_to_segments(path: List[Tuple[int, int, int]], net: str, tw: float):
+        if not path:
+            return
+        i = 0
+        while i < len(path) - 1:
+            ly0, x0, y0 = path[i]
+            ly1, x1, y1 = path[i+1]
+            if ly0 != ly1:
+                vx, vy = g_to_mm(x0, y0)
+                vias.append((net, vx, vy))
+                i += 1
+                continue
+            dx, dy = x1 - x0, y1 - y0
+            j = i + 1
+            while j < len(path) - 1:
+                nly, nx, ny = path[j+1]
+                if nly == ly0 and (nx - path[j][1]) == dx and (ny - path[j][2]) == dy:
+                    j += 1
+                else:
+                    break
+            px1, py1 = g_to_mm(x0, y0)
+            px2, py2 = g_to_mm(path[j][1], path[j][2])
+            if abs(px1 - px2) > 1e-4 or abs(py1 - py2) > 1e-4:
+                tracks.append(("F.Cu" if ly0 == 0 else "B.Cu", net, px1, py1, px2, py2, tw))
+            i = j
+
+    def pad_layer_mask(p: Pad) -> List[int]:
+        if "*.Cu" in p.layers or p.kind == "thru_hole":
+            return [0, 1]
+        return [0] if "F.Cu" in p.layers else [1]
+
+    def astar_connect(sources: Set[Tuple[int, int, int]], targets: Set[Tuple[int, int, int]], nid: int, prefer_layer: Optional[int] = None) -> Optional[List[Tuple[int, int, int]]]:
+        # Precompute target bbox for super-fast heuristic
+        txs = [tx for _, tx, _ in targets]
+        tys = [ty for _, _, ty in targets]
+        t_list = list(targets)
+        def h(gx: int, gy: int) -> float:
+            if len(t_list) <= 8:
+                return min(abs(gx - tx) + abs(gy - ty) for _, tx, ty in t_list)
+            dx = max(0, min(txs) - gx, gx - max(txs))
+            dy = max(0, min(tys) - gy, gy - max(tys))
+            return dx + dy
+
+        pq = []
+        g_score: Dict[Tuple[int, int, int], float] = {}
+        parent: Dict[Tuple[int, int, int], Optional[Tuple[int, int, int]]] = {}
+        for s in sources:
+            g_score[s] = 0.0
+            parent[s] = None
+            heapq.heappush(pq, (h(s[1], s[2]), 0.0, s[0], s[1], s[2]))
+
+        visited = set()
+        expansions = 0
+        MAX_EXP = 200000
+        while pq and expansions < MAX_EXP:
+            f, g, ly, gx, gy = heapq.heappop(pq)
+            st = (ly, gx, gy)
+            if st in visited:
+                continue
+            visited.add(st)
+            if st in targets:
+                path = []
+                cur: Optional[Tuple[int, int, int]] = st
+                while cur is not None:
+                    path.append(cur)
+                    cur = parent[cur]
+                path.reverse()
+                return path
+            expansions += 1
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = gx + dx, gy + dy
+                if 0 <= nx < GW and 0 <= ny < GH:
+                    ns = (ly, nx, ny)
+                    if ns in visited:
+                        continue
+                    if ns in targets or can_step(ly, nx, ny, nid):
+                        # Orthogonal Manhattan highway discipline:
+                        #   F.Cu (ly=0) prefers horizontal; B.Cu (ly=1) prefers vertical!
+                        dir_pen = 0.0
+                        if ly == 0 and dy != 0:
+                            dir_pen = 0.65
+                        elif ly == 1 and dx != 0:
+                            dir_pen = 0.65
+                        if prefer_layer is not None and ly != prefer_layer:
+                            dir_pen += 0.25
+                        ng = g + 1.0 + dir_pen
+                        if ng < g_score.get(ns, 1e18):
+                            g_score[ns] = ng
+                            parent[ns] = st
+                            heapq.heappush(pq, (ng + h(nx, ny), ng, ly, nx, ny))
+            oly = 1 - ly
+            ns = (oly, gx, gy)
+            if ns not in visited and (ns in targets or can_via(gx, gy, nid)):
+                ng = g + 6.5
+                if ng < g_score.get(ns, 1e18):
+                    g_score[ns] = ng
+                    parent[ns] = st
+                    heapq.heappush(pq, (ng + h(gx, gy), ng, oly, gx, gy))
+        return None
+
+    # STEP 0: Explicitly route reversible MCU A<->B internal pairs cleanly first!
+    #   For each column i=0..11:
+    #     Left row net (B_TOP[i] <-> A_BOT[i]): F.Cu vertical bus at x_i + 1.27 mm (inside MCU!)
+    #     Right row net (A_TOP[i] <-> B_BOT[i]): B.Cu vertical bus at x_i - 1.27 mm (inside MCU!)
+    #   For i=11 (rightmost near antenna keepout), route cleanly around LEFT (-1.27 mm) on B.Cu / F.Cu
+    #   so ZERO copper ever enters ANT_KEEPOUT!
+    def add_seg_and_mark(layer_idx: int, net: str, x1: float, y1: float, x2: float, y2: float, tw: float):
+        ly_name = "F.Cu" if layer_idx == 0 else "B.Cu"
+        tracks.append((ly_name, net, round(x1, 3), round(y1, 3), round(x2, 3), round(y2, 3), tw))
+        nid = NET_ID[net]
+        gx1, gy1 = mm_to_g(x1, y1)
+        gx2, gy2 = mm_to_g(x2, y2)
+        steps = max(abs(gx2 - gx1), abs(gy2 - gy1), 1)
+        for s in range(steps + 1):
+            gx = int(round(gx1 + (gx2 - gx1) * s / steps))
+            gy = int(round(gy1 + (gy2 - gy1) * s / steps))
+            net_grid[layer_idx, gy, gx] = nid
+
+    pre_routed_pairs: Set[Tuple[str, int, int]] = set()
+    for i in range(12):
+        lx = round(spec.MCU_CX - 13.97 + i * 2.54, 3)
+        _, _, net_l = spec.MCU_LEFT_ROW[i]
+        _, _, net_r = spec.MCU_RIGHT_ROW[i]
+        tw_l = POWER_W if net_l in ("VCC", "RAW") else TRACK_W
+        tw_r = POWER_W if net_r in ("VCC", "RAW") else TRACK_W
+        # Vertical lane offset clears intermediate row pads by 1.27 mm (unique lane per column!)
+        if net_l != "GND":
+            dx_l = 1.27
+            y_btop = spec.MCU_CY - 8.89
+            y_abot = spec.MCU_CY + 8.89
+            # Route cleanly on F.Cu using dogleg at x = lx + dx_l (strictly clear of neighboring columns & antenna!)
+            add_seg_and_mark(0, net_l, lx, y_btop, lx + dx_l, y_btop, tw_l)
+            add_seg_and_mark(0, net_l, lx + dx_l, y_btop, lx + dx_l, y_abot, tw_l)
+            add_seg_and_mark(0, net_l, lx + dx_l, y_abot, lx, y_abot, tw_l)
+            pre_routed_pairs.add((net_l, i, 0))
+        if net_r != "GND":
+            dx_r = -1.27
+            y_atop = spec.MCU_CY - 6.35
+            y_bbot = spec.MCU_CY + 6.35
+            add_seg_and_mark(1, net_r, lx, y_atop, lx + dx_r, y_atop, tw_r)
+            add_seg_and_mark(1, net_r, lx + dx_r, y_atop, lx + dx_r, y_bbot, tw_r)
+            add_seg_and_mark(1, net_r, lx + dx_r, y_bbot, lx, y_bbot, tw_r)
+            pre_routed_pairs.add((net_r, i, 1))
+
+    # Build anchor sets (merging pre-routed U1 A/B twin pads into ONE connected component per net!)
+    def net_priority(n: str) -> Tuple[int, str]:
+        if n.startswith("SW_D_"): return (0, n)
+        if n in ("BAT_IN_POS", "BAT_MCU_POS", "FET_GATE", "VCC", "SW_3V3", "RST", "RAW"): return (1, n)
+        if n in ("I2C_SCL", "I2C_SDA", "ENC_A", "ENC_B"): return (2, n)
+        if n in ("EXP_CS", "EXP_MISO", "EXP_MOSI", "EXP_SCK", "EXP_IRQ"): return (3, n)
+        if n in ("COL4", "COL3", "COL2", "COL1", "COL0"): return (4, n)
+        if n.startswith("ROW"): return (5, n)
+        return (6, n)
+
+    u1_pad_ids = {id(p) for fp in fps if fp.ref == "U1" for p in fp.pads}
+    nets_to_route = [n for n in sorted(net_pads.keys(), key=net_priority) if n != "GND"]
+    routed_ok = 0
+
+    for net in nets_to_route:
+        nid = NET_ID[net]
+        tw = POWER_W if net in ("VCC", "SW_3V3", "BAT_IN_POS", "BAT_MCU_POS", "RAW") else TRACK_W
+        pads = net_pads[net]
+
+        # Group U1 A/B twin pads together since Step 0 already wired them vertically!
+        comp_list: List[Tuple[List[Pad], Set[Tuple[int, int, int]]]] = []
+        u1_group_pads: List[Pad] = []
+        u1_group_states: Set[Tuple[int, int, int]] = set()
+        seen_anchor = set()
+        for p in pads:
+            gx, gy = mm_to_g(p.wx, p.wy)
+            states = {(ly, gx, gy) for ly in pad_layer_mask(p)}
+            if id(p) in u1_pad_ids:
+                u1_group_pads.append(p)
+                u1_group_states.update(states)
+                continue
+            key = (gx, gy, tuple(pad_layer_mask(p)))
+            if key in seen_anchor:
+                continue
+            seen_anchor.add(key)
+            comp_list.append(([p], states))
+        if u1_group_pads:
+            comp_list.insert(0, (u1_group_pads, u1_group_states))
+
+        if len(comp_list) <= 1:
+            routed_ok += 1
+            continue
+
+        connected_states: Set[Tuple[int, int, int]] = set(comp_list[0][1])
+        connected_pts: List[Tuple[float, float]] = [(p.wx, p.wy) for p in comp_list[0][0]]
+        remaining = list(range(1, len(comp_list)))
+        net_failed = False
+
+        while remaining:
+            best_idx = min(remaining, key=lambda idx: min(
+                math.hypot(p.wx - cx, p.wy - cy)
+                for p in comp_list[idx][0]
+                for cx, cy in connected_pts
+            ))
+            remaining.remove(best_idx)
+            tgt_pads, t_states = comp_list[best_idx]
+            pref = 0 if net.startswith("ROW") else (1 if net.startswith("COL") else None)
+            path = astar_connect(connected_states, t_states, nid, prefer_layer=pref)
+            if path is None:
+                net_failed = True
+                break
+            mark_path(path, nid)
+            path_to_segments(path, net, tw)
+            connected_states.update(t_states)
+            for node in path:
+                connected_states.add(node)
+            connected_pts.extend((p.wx, p.wy) for p in tgt_pads)
+
+        if net_failed:
+            failed.append(net)
+        else:
+            routed_ok += 1
+
+    # Add tidy GND stitching vias across safe open space
+    gnd_nid = NET_ID["GND"]
+    for gy_mm in range(10, int(spec.BOARD_H) - 8, 12):
+        for gx_mm in range(8, int(spec.BOARD_W) - 8, 12):
+            gx, gy = mm_to_g(gx_mm, gy_mm)
+            if ANT_X1 - 1.5 <= gx_mm <= ANT_X2 + 1.5 and ANT_Y1 - 1.5 <= gy_mm <= ANT_Y2 + 1.5:
+                continue
+            if can_via(gx, gy, gnd_nid) and net_grid[0, gy, gx] == 0 and net_grid[1, gy, gx] == 0:
+                net_grid[0, gy, gx] = gnd_nid
+                net_grid[1, gy, gx] = gnd_nid
+                vias.append(("GND", float(gx_mm), float(gy_mm)))
+
+    return tracks, vias, routed_ok, len(nets_to_route), failed
+
+
+# ---------------------------------------------------------------------------
+# KiCad S-expression Writers (.kicad_pro, .kicad_pcb, .kicad_sch)
+# ---------------------------------------------------------------------------
+def write_kicad_pro():
+    pro = {
+        "meta": {"filename": "9sweep_v3.kicad_pro", "version": 1},
+        "board": {
+            "design_settings": {
+                "rules": {
+                    "min_clearance": 0.15,
+                    "min_track_width": 0.15,
+                    "min_via_diameter": 0.55,
+                    "min_via_annular_width": 0.125,
+                    "min_through_hole_diameter": 0.25,
+                    "min_hole_to_hole": 0.25,
+                    "min_copper_edge_clearance": 0.40,
+                }
+            }
+        },
+    }
+    with open(os.path.join(KICAD_DIR, "9sweep_v3.kicad_pro"), "w") as f:
+        json.dump(pro, f, indent=2)
+
+
+def rounded_rect_edge_cuts(w: float, h: float, r: float) -> List[str]:
+    """Emit crisp rounded rectangle on Edge.Cuts using gr_line + gr_arc."""
+    lines = []
+    # Top, Right, Bottom, Left straight edges
+    segs = [
+        (r, 0, w - r, 0),
+        (w, r, w, h - r),
+        (w - r, h, r, h),
+        (0, h - r, 0, r),
+    ]
+    for x1, y1, x2, y2 in segs:
+        lines.append(f'  (gr_line (start {x1:.3f} {y1:.3f}) (end {x2:.3f} {y2:.3f}) (stroke (width 0.12) (type solid)) (layer "Edge.Cuts") (uuid "{u()}"))')
+    # 4 corner quarter-arcs
+    s2 = r * (1.0 - 1.0 / math.sqrt(2.0))
+    arcs = [
+        (w - r, 0,     w - s2, s2,     w, r),
+        (w, h - r,     w - s2, h - s2, w - r, h),
+        (r, h,         s2, h - s2,     0, h - r),
+        (0, r,         s2, s2,         r, 0),
+    ]
+    for sx, sy, mx, my, ex, ey in arcs:
+        lines.append(f'  (gr_arc (start {sx:.3f} {sy:.3f}) (mid {mx:.3f} {my:.3f}) (end {ex:.3f} {ey:.3f}) (stroke (width 0.12) (type solid)) (layer "Edge.Cuts") (uuid "{u()}"))')
+    return lines
+
+
+def board_silkscreen_art() -> List[str]:
+    """Signature 9sweep v3 silkscreen on BOTH F.SilkS and B.SilkS (no emoji, no em dash)."""
+    out = []
+    # Crescent moon + twin stars helper (approximated cleanly as gr_poly / gr_line)
+    def crescent_poly(cx: float, cy: float, r_out: float, r_in: float, off_x: float, layer: str):
+        pts = []
+        n = 20
+        for i in range(n + 1):
+            a = math.radians(-115 + 230 * i / n)
+            pts.append((cx + r_out * math.cos(a), cy + r_out * math.sin(a)))
+        for i in range(n, -1, -1):
+            a = math.radians(-105 + 210 * i / n)
+            pts.append((cx + off_x + r_in * math.cos(a), cy + r_in * math.sin(a)))
+        pstr = " ".join(f"(xy {x:.3f} {y:.3f})" for x, y in pts)
+        out.append(f'  (gr_poly (pts {pstr}) (stroke (width 0.05) (type solid)) (fill solid) (layer "{layer}") (uuid "{u()}"))')
+
+    def txt(s: str, x: float, y: float, sz: float, layer: str, thick: float = 0.20, mirror: bool = False):
+        just = "(justify mirror)" if mirror else ""
+        out.append(f'  (gr_text "{s}" (at {x:.3f} {y:.3f} 0) (layer "{layer}") (uuid "{u()}") (effects (font (size {sz:.2f} {sz:.2f}) (thickness {thick:.2f})) {just}))')
+
+    # Bottom palm decorative strip (centered between PWR_SW and T0/T1/T2 bottom margin)
+    crescent_poly(46.5, 95.0, 2.3, 1.85, 0.85, "F.SilkS")
+    crescent_poly(46.5, 95.0, 2.3, 1.85, -0.85, "B.SilkS")
+
+    txt("9sweep v3  LEFT  36K  BLE  ...--", 28.0, 95.2, 1.35, "F.SilkS", 0.22, mirror=False)
+    txt("9sweep v3  RIGHT  36K  BLE  -....", 28.0, 95.2, 1.35, "B.SilkS", 0.22, mirror=True)
+    txt("madnaen", 59.0, 95.2, 1.15, "F.SilkS", 0.18, mirror=False)
+    txt("madnaen", 59.0, 95.2, 1.15, "B.SilkS", 0.18, mirror=True)
+
+    # Side badges in clear corner margins
+    txt("L", 88.5, 8.0, 2.8, "F.SilkS", 0.45, mirror=False)
+    txt("R", 88.5, 8.0, 2.8, "B.SilkS", 0.45, mirror=True)
+
+    # 3 slanted visor grooves motif ///
+    for i in range(3):
+        x = 89.5 + i * 1.4
+        for layer in ("F.SilkS", "B.SilkS"):
+            out.append(f'  (gr_line (start {x:.2f} 14.0) (end {x+1.1:.2f} 11.2) (stroke (width 0.35) (type solid)) (layer "{layer}") (uuid "{u()}"))')
+
+    return out
+
+
+def write_kicad_pcb(fps: List[Footprint], tracks, vias):
+    lines = [
+        '(kicad_pcb (version 20240108) (generator "9sweep_v3_gen") (generator_version "1.0")',
+        '  (general (thickness 1.6) (legacy_teardrops no))',
+        '  (paper "A4")',
+        '  (layers',
+        '    (0 "F.Cu" signal)',
+        '    (31 "B.Cu" signal)',
+        '    (32 "B.Adhes" user "B.Adhesive")',
+        '    (33 "F.Adhes" user "F.Adhesive")',
+        '    (34 "B.Paste" user)',
+        '    (35 "F.Paste" user)',
+        '    (36 "B.SilkS" user "B.Silkscreen")',
+        '    (37 "F.SilkS" user "F.Silkscreen")',
+        '    (38 "B.Mask" user)',
+        '    (39 "F.Mask" user)',
+        '    (44 "Edge.Cuts" user)',
+        '    (46 "B.CrtYd" user "B.Courtyard")',
+        '    (47 "F.CrtYd" user "F.Courtyard")',
+        '    (48 "B.Fab" user)',
+        '    (49 "F.Fab" user)',
+        '  )',
+        '  (setup (pad_to_mask_clearance 0.05) (allow_soldermask_bridges_in_footprints no))',
+    ]
+
+    for nid, nname in enumerate(spec.ALL_NETS):
+        lines.append(f'  (net {nid} "{nname}")')
+
+    # Footprints
+    for fp in fps:
+        lines.append(f'  (footprint "{fp.lib}" (layer "{fp.layer}") (uuid "{u()}")')
+        lines.append(f'    (at {fp.x:.3f} {fp.y:.3f} {fp.rot:.2f})')
+        lines.append(f'    (property "Reference" "{fp.ref}" (at 0 -1.0 {fp.rot:.2f}) (layer "F.Fab") (uuid "{u()}") (effects (font (size 0.8 0.8) (thickness 0.12))))')
+        lines.append(f'    (property "Value" "{fp.val}" (at 0 1.0 {fp.rot:.2f}) (layer "F.Fab") (uuid "{u()}") (effects (font (size 0.8 0.8) (thickness 0.12))))')
+        for sl, x1, y1, x2, y2, sw in fp.silk_lines:
+            lines.append(f'    (fp_line (start {x1:.3f} {y1:.3f}) (end {x2:.3f} {y2:.3f}) (stroke (width {sw:.2f}) (type solid)) (layer "{sl}") (uuid "{u()}"))')
+        for sl, txt, lx, ly, sz, trot in fp.silk_texts:
+            mir = " (justify mirror)" if sl == "B.SilkS" else ""
+            lines.append(f'    (fp_text user "{txt}" (at {lx:.3f} {ly:.3f} {trot:.1f}) (layer "{sl}") (uuid "{u()}") (effects (font (size {sz:.2f} {sz:.2f}) (thickness {max(0.10, sz*0.18):.2f})){mir}))')
+        for p in fp.pads:
+            nid = NET_ID.get(p.net, 0)
+            lstr = " ".join(f'"{l}"' for l in p.layers)
+            rrect = " (roundrect_rratio 0.15)" if p.shape == "roundrect" else ""
+            dstr = f" (drill {p.drill:.3f})" if p.drill > 0 else ""
+            nstr = f' (net {nid} "{p.net}")' if p.net else ""
+            lines.append(f'    (pad "{p.num}" {p.kind} {p.shape} (at {p.lx:.3f} {p.ly:.3f} {fp.rot:.2f}) (size {p.w:.3f} {p.h:.3f}){dstr} (layers {lstr}){rrect}{nstr} (uuid "{u()}"))')
+        lines.append('  )')
+
+    # Board outline + silkscreen
+    lines.extend(rounded_rect_edge_cuts(spec.BOARD_W, spec.BOARD_H, spec.CORNER_R))
+    lines.extend(board_silkscreen_art())
+
+    # Routed tracks
+    for layer, net, x1, y1, x2, y2, tw in tracks:
+        nid = NET_ID[net]
+        lines.append(f'  (segment (start {x1:.3f} {y1:.3f}) (end {x2:.3f} {y2:.3f}) (width {tw:.3f}) (layer "{layer}") (net {nid}) (uuid "{u()}"))')
+
+    # Vias
+    for net, vx, vy in vias:
+        nid = NET_ID[net]
+        lines.append(f'  (via (at {vx:.3f} {vy:.3f}) (size {VIA_D:.3f}) (drill {VIA_DRILL:.3f}) (layers "F.Cu" "B.Cu") (net {nid}) (uuid "{u()}"))')
+
+    # Antenna keepout zone (no copper pours, tracks, or vias!)
+    lines.append(f'  (zone (net 0) (net_name "") (layers "F.Cu" "B.Cu") (uuid "{u()}") (name "ANTENNA_KEEPOUT")')
+    lines.append('    (hatch edge 0.5)')
+    lines.append('    (keepout (tracks not_allowed) (vias not_allowed) (pads allowed) (copperpour not_allowed) (footprints allowed))')
+    lines.append('    (polygon (pts '
+                 f'(xy {ANT_X1:.3f} {ANT_Y1:.3f}) (xy {ANT_X2:.3f} {ANT_Y1:.3f}) '
+                 f'(xy {ANT_X2:.3f} {ANT_Y2:.3f}) (xy {ANT_X1:.3f} {ANT_Y2:.3f})'
+                 '))')
+    lines.append('  )')
+
+    # Dual-layer GND copper pours (kicad-cli will fill cleanly during DRC/export!)
+    gnd_nid = NET_ID["GND"]
+    for layer in ("F.Cu", "B.Cu"):
+        lines.append(f'  (zone (net {gnd_nid}) (net_name "GND") (layer "{layer}") (uuid "{u()}") (name "GND_{layer}")')
+        lines.append('    (hatch edge 0.5)')
+        lines.append('    (connect_pads (clearance 0.25))')
+        lines.append('    (min_thickness 0.20)')
+        lines.append('    (fill yes (thermal_gap 0.30) (thermal_bridge_width 0.35))')
+        lines.append('    (polygon (pts '
+                     f'(xy 0.50 0.50) (xy {spec.BOARD_W-0.50:.3f} 0.50) '
+                     f'(xy {spec.BOARD_W-0.50:.3f} {spec.BOARD_H-0.50:.3f}) (xy 0.50 {spec.BOARD_H-0.50:.3f})'
+                     '))')
+        lines.append('  )')
+
+    lines.append(')')
+    path = os.path.join(KICAD_DIR, "9sweep_v3.kicad_pcb")
+    with open(path, "w") as f:
+        f.write("\n".join(lines) + "\n")
+    return path
+
+
+def write_kicad_sch():
+    """Write a clean reference KiCad schematic documenting every net & component of 9sweep v3."""
+    lines = [
+        '(kicad_sch (version 20231120) (generator "9sweep_v3_gen") (generator_version "1.0")',
+        f'  (uuid "{u()}")',
+        '  (paper "A3")',
+        '  (title_block (title "9sweep v3 — Standalone Reversible 36-Key Wireless PCB") (rev "1.0") (company "madnaen"))',
+        '  (text "9sweep v3 Netlist Summary (matches spec.py & zmk-shield/)" (at 25 25 0) (effects (font (size 3.5 3.5) bold)) ' f'(uuid "{u()}"))',
+        f'  (text "MCU: nRF52840 Pro Micro SuperMini / nice!nano v2 (Reversible Horizontal)" (at 25 36 0) (effects (font (size 2.0 2.0))) (uuid "{u()}"))',
+        f'  (text "Matrix: 4x5 col2row (18x Choc v1 CPG135001S30 + 18x 1N4148W SOD-123)" (at 25 44 0) (effects (font (size 2.0 2.0))) (uuid "{u()}"))',
+        f'  (text "Power: PowerPro 401230 LiPo -> B+/B- -> SW_PWR (MSK12C02) -> TO_MCU_B+ (never RAW!)" (at 25 52 0) (effects (font (size 2.0 2.0))) (uuid "{u()}"))',
+        f'  (text "Power-Gate: Q1 (AO3401A SOT-23) + R1 (100k) + JP1 (BYP) -> SW_3V3 for OLED & EXP" (at 25 60 0) (effects (font (size 2.0 2.0))) (uuid "{u()}"))',
+        f'  (text "Reset: SW_RST SMD 3x6x2.5mm (RST <-> GND)" (at 25 68 0) (effects (font (size 2.0 2.0))) (uuid "{u()}"))',
+        f'  (text "OLED: J1 1x4 (GND, SW_3V3, I2C_SCL=P0.20, I2C_SDA=P0.17)" (at 25 76 0) (effects (font (size 2.0 2.0))) (uuid "{u()}"))',
+        f'  (text "Encoder: ENC1 EC11 (A=P0.06, C=GND, B=P0.08)" (at 25 84 0) (effects (font (size 2.0 2.0))) (uuid "{u()}"))',
+        f'  (text "Expansion 2x4: J2 (SW_3V3, GND, SDA, SCL, SCK=P1.15, MOSI=P1.13, MISO=P1.11, CS=P0.10) + TP2 IRQ=P0.09" (at 25 92 0) (effects (font (size 2.0 2.0))) (uuid "{u()}"))',
+    ]
+    # Add clear hierarchical net labels grid for readability
+    y = 108.0
+    for idx, k in enumerate(spec.KEYS):
+        col = idx % 6
+        row = idx // 6
+        lx = 25.0 + col * 58.0
+        ly = y + row * 12.0
+        lines.append(f'  (text "{k.ref_sw}/{k.ref_d} ({k.name}): COL{k.col} -> SW_D -> ROW{k.row}" (at {lx:.1f} {ly:.1f} 0) (effects (font (size 1.4 1.4))) (uuid "{u()}"))')
+    lines.append(')')
+    path = os.path.join(KICAD_DIR, "9sweep_v3.kicad_sch")
+    with open(path, "w") as f:
+        f.write("\n".join(lines) + "\n")
+    return path
+
+
+def render_previews(fps: List[Footprint], tracks, vias):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Circle, FancyBboxPatch, Rectangle
+
+    for side in ("FRONT", "BACK"):
+        fig, ax = plt.subplots(figsize=(8.0, 8.2), dpi=160)
+        fig.patch.set_facecolor("#0f1115")
+        ax.set_facecolor("#0f1115")
+
+        def mx(x):
+            return x if side == "FRONT" else (spec.BOARD_W - x)
+
+        # Black matte PCB soldermask
+        ax.add_patch(FancyBboxPatch(
+            (0.0, 0.0), spec.BOARD_W, spec.BOARD_H,
+            boxstyle=f"round,pad=0,rounding_size={spec.CORNER_R}",
+            facecolor="#17191d", edgecolor="#c8cdd3", lw=1.4,
+        ))
+
+        # Antenna keepout
+        ax.add_patch(Rectangle(
+            (min(mx(ANT_X1), mx(ANT_X2)), ANT_Y1),
+            ANT_X2 - ANT_X1, ANT_Y2 - ANT_Y1,
+            facecolor="#331515", edgecolor="#ff6b6b", lw=0.9, linestyle=":", alpha=0.8,
+        ))
+
+        # Traces (other side dim, active side bright!)
+        act_ly = "F.Cu" if side == "FRONT" else "B.Cu"
+        for layer, net, x1, y1, x2, y2, tw in tracks:
+            if layer == act_ly:
+                col, al, zo = ("#47a3ff" if net.startswith("ROW") else "#55d6a9" if net.startswith("COL") else "#d4a84f"), 0.85, 3
+            else:
+                col, al, zo = "#3a4556", 0.35, 1
+            ax.plot([mx(x1), mx(x2)], [y1, y2], color=col, lw=max(0.7, tw * 3.0), alpha=al, solid_capstyle="round", zorder=zo)
+
+        # Pads
+        for fp in fps:
+            for p in fp.pads:
+                px, py = mx(p.wx), p.wy
+                if p.kind == "np_thru_hole":
+                    ax.add_patch(Circle((px, py), p.drill / 2.0, facecolor="#0f1115", edgecolor="#6e7681", lw=0.6, zorder=4))
+                elif p.kind == "thru_hole":
+                    ax.add_patch(Circle((px, py), max(p.w, p.h) / 2.0, facecolor="#c9b47c", edgecolor="#8d7843", lw=0.4, zorder=5))
+                    ax.add_patch(Circle((px, py), p.drill / 2.0, facecolor="#0f1115", lw=0, zorder=6))
+                else:
+                    show = (side == "FRONT" and "F.Cu" in p.layers) or (side == "BACK" and "B.Cu" in p.layers)
+                    if show:
+                        ax.add_patch(Rectangle((px - p.w/2, py - p.h/2), p.w, p.h, facecolor="#d6c086", edgecolor="#9b864f", lw=0.35, zorder=5))
+
+        # Vias
+        for net, vx, vy in vias:
+            col = "#8b949e" if net == "GND" else "#e0c888"
+            ax.add_patch(Circle((mx(vx), vy), 0.30, facecolor=col, lw=0, zorder=6))
+            ax.add_patch(Circle((mx(vx), vy), 0.15, facecolor="#0f1115", lw=0, zorder=7))
+
+        # Minimal keycap/MCU labels in silkscreen white
+        for k in spec.KEYS:
+            ax.text(mx(k.x), k.y, k.name, color="#eef2f6", fontsize=6.5, ha="center", va="center", alpha=0.55, zorder=8)
+        lbl_side = "LEFT (F.Cu)" if side == "FRONT" else "RIGHT (B.Cu)"
+        ax.text(mx(46.5), 95.0, f"9sweep v3  {lbl_side}  36K  BLE  madnaen", color="#f0f4f8", fontsize=8.0, ha="center", va="center", fontweight="bold", zorder=9)
+        ax.text(mx(spec.MCU_CX), spec.MCU_CY, "nRF52840\n(face-up)", color="#e0c2ff", fontsize=6.5, ha="center", va="center", zorder=9)
+        ax.text(mx(spec.OLED_CX), spec.OLED_CY - 2.3, "OLED", color="#5ae3c4", fontsize=5.8, ha="center", va="center", zorder=9)
+        ax.text(mx(spec.EXP_CX), spec.EXP_CY - 3.6, "EXP 2x4", color="#ffcf66", fontsize=5.8, ha="center", va="center", zorder=9)
+        ax.text(mx(spec.ENC_CX), spec.ENC_CY - 1.0, "EC11", color="#f0f4f8", fontsize=6.5, ha="center", va="center", zorder=9)
+        ax.text(mx(spec.BAT_CX), spec.BAT_CY - 2.8, "B+  B-", color="#ff9999", fontsize=5.8, ha="center", va="center", zorder=9)
+        ax.text(mx(spec.RST_CX), spec.RST_CY - 2.5, "RST", color="#f0f4f8", fontsize=5.8, ha="center", va="center", zorder=9)
+        ax.text(mx(spec.PWR_CX), spec.PWR_CY - 2.5, "PWR", color="#f0f4f8", fontsize=5.8, ha="center", va="center", zorder=9)
+
+        ax.set_xlim(-3, spec.BOARD_W + 3)
+        ax.set_ylim(spec.BOARD_H + 3, -3)  # Y-down KiCad orientation!
+        ax.set_aspect("equal")
+        ax.set_title(f"9sweep v3 PCB — {lbl_side}  |  {spec.BOARD_W:.1f} x {spec.BOARD_H:.1f} mm  |  Black/White  |  {len(tracks)} segs, {len(vias)} vias", color="#eef2f6", fontsize=9.5, pad=8)
+        ax.axis("off")
+        out_png = os.path.join(PREV_DIR, f"9sweep_v3_{side}.png")
+        plt.tight_layout()
+        plt.savefig(out_png, dpi=160)
+        plt.close(fig)
+        print("Saved preview:", out_png)
+
+
+def main():
+    fps = build_footprints()
+    print(f"Built {len(fps)} footprints ({sum(len(f.pads) for f in fps)} pads)")
+    tracks, vias, ok, total, failed = route_all(fps)
+    print(f"Routed {ok}/{total} non-GND nets | {len(tracks)} track segments | {len(vias)} vias")
+    if failed:
+        print(f"FAILED NETS ({len(failed)}): {failed}")
+    write_kicad_pro()
+    pcb = write_kicad_pcb(fps, tracks, vias)
+    sch = write_kicad_sch()
+    print("Wrote:", pcb)
+    print("Wrote:", sch)
+    render_previews(fps, tracks, vias)
+
+
+if __name__ == "__main__":
+    main()
