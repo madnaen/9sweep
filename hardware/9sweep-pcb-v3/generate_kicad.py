@@ -818,27 +818,53 @@ def write_kicad_pro():
 
 
 def rounded_rect_edge_cuts(w: float, h: float, r: float) -> List[str]:
-    """Emit crisp rounded rectangle on Edge.Cuts using gr_line + gr_arc."""
+    """Emit sculpted ergonomic 9sweep v3 silhouette on Edge.Cuts with smooth rounded vertices."""
+    # Clockwise contour hugging MCU, OLED, EXP, EC11 (stealth top-right bevel),
+    # waisted inner right edge (H3..H4), T2 (-18 deg) thumb slope, palm wordmark strip, and pinky bevel!
+    raw_poly = [
+        ( 2.8,  0.0),   # Top-left corner
+        (80.5,  0.0),   # Top straight across MCU + OLED + EXP
+        (96.8, 12.2),   # Bold stealth top-right chamfer above EC11
+        (96.8, 21.8),   # Flare for H3 mount hole
+        (93.4, 27.0),   # Sculpted inner waist along N0
+        (93.4, 70.0),   # Sculpted inner flank along N1/N2
+        (96.8, 74.8),   # Flare for H4 mount hole
+        (96.8, 90.0),   # Right flank beside T2
+        (90.0, 99.6),   # Bold bottom-right chamfer parallel to T2 (-18 deg!)
+        (69.5, 99.6),   # Flat under T2 / T1
+        (53.0, 98.4),   # Smooth sweep toward crescent moon & wordmark
+        (36.0, 98.4),   # Palm strip under PWR / RST
+        ( 7.2, 98.4),   # Under B+ / B-
+        ( 0.2, 90.6),   # Stealth bottom-left pinky bevel
+        ( 0.2,  2.8),   # Left edge hugging P2/P1/P0/H1/MCU
+    ]
+    # Smooth quadratic fillet at every vertex (no sharp stress risers or knife edges!)
+    pts: List[Tuple[float, float]] = []
+    n = len(raw_poly)
+    arc_steps = 5
+    for i in range(n):
+        p0 = raw_poly[(i - 1) % n]
+        p1 = raw_poly[i]
+        p2 = raw_poly[(i + 1) % n]
+        v1 = (p0[0] - p1[0], p0[1] - p1[1])
+        v2 = (p2[0] - p1[0], p2[1] - p1[1])
+        l1 = math.hypot(*v1)
+        l2 = math.hypot(*v2)
+        rr = min(2.6, l1 * 0.40, l2 * 0.40)
+        a = (p1[0] + v1[0] / l1 * rr, p1[1] + v1[1] / l1 * rr)
+        b = (p1[0] + v2[0] / l2 * rr, p1[1] + v2[1] / l2 * rr)
+        for s in range(arc_steps + 1):
+            t = s / arc_steps
+            x = (1 - t) ** 2 * a[0] + 2 * (1 - t) * t * p1[0] + t ** 2 * b[0]
+            y = (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * p1[1] + t ** 2 * b[1]
+            pts.append((round(x, 3), round(y, 3)))
+
     lines = []
-    # Top, Right, Bottom, Left straight edges
-    segs = [
-        (r, 0, w - r, 0),
-        (w, r, w, h - r),
-        (w - r, h, r, h),
-        (0, h - r, 0, r),
-    ]
-    for x1, y1, x2, y2 in segs:
-        lines.append(f'  (gr_line (start {x1:.3f} {y1:.3f}) (end {x2:.3f} {y2:.3f}) (stroke (width 0.12) (type solid)) (layer "Edge.Cuts") (uuid "{u()}"))')
-    # 4 corner quarter-arcs
-    s2 = r * (1.0 - 1.0 / math.sqrt(2.0))
-    arcs = [
-        (w - r, 0,     w - s2, s2,     w, r),
-        (w, h - r,     w - s2, h - s2, w - r, h),
-        (r, h,         s2, h - s2,     0, h - r),
-        (0, r,         s2, s2,         r, 0),
-    ]
-    for sx, sy, mx, my, ex, ey in arcs:
-        lines.append(f'  (gr_arc (start {sx:.3f} {sy:.3f}) (mid {mx:.3f} {my:.3f}) (end {ex:.3f} {ey:.3f}) (stroke (width 0.12) (type solid)) (layer "Edge.Cuts") (uuid "{u()}"))')
+    for i in range(len(pts)):
+        x1, y1 = pts[i]
+        x2, y2 = pts[(i + 1) % len(pts)]
+        if abs(x1 - x2) > 1e-4 or abs(y1 - y2) > 1e-4:
+            lines.append(f'  (gr_line (start {x1:.3f} {y1:.3f}) (end {x2:.3f} {y2:.3f}) (stroke (width 0.12) (type solid)) (layer "Edge.Cuts") (uuid "{u()}"))')
     return lines
 
 
@@ -871,15 +897,15 @@ def board_silkscreen_art() -> List[str]:
     txt("madnaen", 61.5, 95.3, 1.15, "F.SilkS", 0.18, mirror=False)
     txt("madnaen", 61.5, 95.3, 1.15, "B.SilkS", 0.18, mirror=True)
 
-    # Side badges in clear outer top-right margin (well clear of EC11 mounting tab!)
-    txt("L", 91.2, 6.2, 2.8, "F.SilkS", 0.45, mirror=False)
-    txt("R", 91.2, 6.2, 2.8, "B.SilkS", 0.45, mirror=True)
+    # Side badges tucked neatly inside the stealth top-right bevel
+    txt("L", 83.2, 3.2, 2.6, "F.SilkS", 0.42, mirror=False)
+    txt("R", 83.2, 3.2, 2.6, "B.SilkS", 0.42, mirror=True)
 
-    # 3 slanted visor grooves motif ///
+    # 3 slanted visor grooves motif /// parallel to top-right stealth chamfer!
     for i in range(3):
-        x = 89.2 + i * 1.4
+        x = 89.8 + i * 1.3
         for layer in ("F.SilkS", "B.SilkS"):
-            out.append(f'  (gr_line (start {x:.2f} 13.0) (end {x+1.1:.2f} 10.2) (stroke (width 0.35) (type solid)) (layer "{layer}") (uuid "{u()}"))')
+            out.append(f'  (gr_line (start {x:.2f} 13.8) (end {x+1.1:.2f} 11.2) (stroke (width 0.35) (type solid)) (layer "{layer}") (uuid "{u()}"))')
 
     return out
 
