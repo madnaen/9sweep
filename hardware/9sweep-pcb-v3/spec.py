@@ -100,7 +100,9 @@ for _tname, _rx, _ry, _deg, _row, _col in _THUMBS:
 # Major module centers (KiCad coords, verified >= 0.50 mm keycap clearance)
 # ---------------------------------------------------------------------------
 MCU_CX, MCU_CY   = to_kicad(8.0, 28.0)     # Reversible double-row Pro Micro (horizontal, USB-C points LEFT)
-OLED_CX, OLED_CY = to_kicad(36.5, 35.0)    # 1x4 I2C OLED header (0.91" SSD1306)
+OLED_CX, OLED_CY = to_kicad(36.5, 35.0)    # 1x4 I2C OLED center (J1R on y=5.25, J1L on y=2.71)
+OLED_L_CX, OLED_L_CY = to_kicad(36.5, 37.54) # J1L: LEFT half OLED row (F.Cu face-up: P1, P2, SCL, SDA)
+OLED_R_CX, OLED_R_CY = to_kicad(36.5, 35.00) # J1R: RIGHT half OLED row (B.Cu face-up: P1, P2, SCL, SDA)
 EXP_CX, EXP_CY   = to_kicad(53.5, 31.8)    # 2x4 Stage-2 expansion header (I2C + SPI + SW_3V3 + GND)
 ENC_CX, ENC_CY   = to_kicad(72.5, 29.0)    # EC11 / universal 3-pin rotary encoder + 2-pin push
 BAT_CX, BAT_CY   = to_kicad(1.0, -50.5)    # B+ / B- LiPo solder pads
@@ -116,7 +118,7 @@ CAP_CX, CAP_CY   = to_kicad(48.0, 27.1)    # C1: 100nF 0805 decoupling cap on SW
 JP_O1_CX, JP_O1_CY = to_kicad(35.8, 32.0)  # JP2: OLED pin 1 select (GND <-> SW_3V3)
 JP_O2_CX, JP_O2_CY = to_kicad(41.5, 32.0)  # JP3: OLED pin 2 select (SW_3V3 <-> GND)
 TP_IRQ_CX, TP_IRQ_CY = to_kicad(62.0, 32.0)# Pad for EXP_IRQ (P0.09)
-TP_GATE_CX, TP_GATE_CY = to_kicad(42.5, 34.5) # GATE_CTRL pad (tie to GND or P1.01)
+TP_GATE_CX, TP_GATE_CY = to_kicad(44.8, 34.5) # GATE_CTRL pad (tie to GND or P1.01)
 TP_BPLUS_CX, TP_BPLUS_CY = to_kicad(-0.8, 13.5) # TO_MCU_B+ solder pad right next to MCU bay
 
 # 4x M2.5 mounting holes (dia 2.7 mm drill, 4.4 mm boss keepout)

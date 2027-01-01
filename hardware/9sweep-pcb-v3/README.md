@@ -11,7 +11,7 @@ Desain PCB asli **`9sweep v3`** (berdiri sendiri, lepas dari Chocofi) dengan uku
   - `nRF52840 Pro Micro SuperMini` / `nice!nano v2` (double-row reversible footprint)
   - `Kailh Choc v1` + hotswap socket `CPG135001S30` (koordinat diambil terverifikasi dari PCB referensi)
   - Dioda SMD `1N4148W` (`SOD-123`)
-  - Layar `OLED 0.91" I2C SSD1306` (`1x4`: `P1/P2` via solder jumper **`JP2/JP3`** pembalik `GND <-> SW_3V3`, `SCL`, `SDA`)
+  - Layar `OLED 0.91" I2C SSD1306` **reversible ganda (`J1L` & `J1R`, `1x4`)**: langsung tancap menghadap atas di sisi `LEFT` (`J1L`) maupun `RIGHT` (`J1R`) tanpa kabel silang, dengan `P1/P2` via solder jumper **`JP2/JP3`** pembalik `GND <-> SW_3V3`
   - Saklar power geser SMD `MSK12C02-HB2.0` **mepet tepi bawah PCB** (tuas menghadap keluar `+Y`, memutus `B+` ke pad `TO_B+`, aman terpisah dari `RAW`)
   - Tombol reset SMD `3x6x2.5 mm` `2-pin` (langsung pas, tanpa trik jembatan)
   - Baterai LiPo `503048` (`~700-800 mAh` ber-PCM, rekomendasi case v3) atau `401230` (pad besar `B+ / B-`)
@@ -53,7 +53,8 @@ Desain PCB asli **`9sweep v3`** (berdiri sendiri, lepas dari Chocofi) dengan uku
 1. **Pastikan sisi:** solder komponen di sisi yang tertulis **`LEFT`** (Front) atau **`RIGHT`** (Back). Modul `nRF52840` selalu menghadap **ke atas** di kedua sisi.
 2. **Daya baterai:** solder kabel `B-` ke `B-`, `B+` ke `B+` (melewati saklar `PWR_SW`). Hubungkan 1 kawat pendek dari pad `TO_MCU_B+` ke pad `B+` pada modul `nRF52840` (**jangan** ke `RAW` atau `VCC`).
 3. **Power-gate:** jika belum memasang MOSFET `Q1` (`AO3401A`), tutup solder jumper `JP1` (`BYP`) agar OLED tetap menyala dari `VCC` `nice!nano`.
-4. **OLED:** jumper **`JP2` (`P1`)** default jembatan kiri-tengah = **`GND`**, **`JP3` (`P2`)** default jembatan kiri-tengah = **`SW_3V3`** (`GND-VCC-SCL-SDA`). Jika layar `0.91"` fisikmu bertuliskan `VCC-GND-SCL-SDA`, cukup jembatan sisi kanan-tengah pada `JP2` dan `JP3`.
+4. **OLED (`J1L` / `J1R` reversible):** untuk papan **`LEFT`**, solder/tancap `OLED 0.91"` di baris **`J1L`** (label `OLED L: G/V C D`, baris atas). Untuk papan **`RIGHT`**, solder/tancap di baris **`J1R`** (label `OLED R: G/V C D`, baris bawah dari arah `RIGHT`). Kedua baris sudah berurutan kiri-ke-kanan `P1 (kotak), P2, SCL, SDA`. Jumper **`JP2` (`P1`)** default jembatan kiri-tengah = **`GND`**, **`JP3` (`P2`)** default jembatan kiri-tengah = **`SW_3V3`** (`GND-VCC-SCL-SDA`). Jika layar `0.91"` fisikmu bertuliskan `VCC-GND-SCL-SDA`, cukup jembatan sisi kanan-tengah pada `JP2` dan `JP3`.
+5. **Part SMD pendukung (`Q1`, `JP1`, `JP2`, `JP3`, `R1`, `R2`, `R3`, `C1`):** hanya punya pad di sisi **`F.Cu`** (sisi bertuliskan `LEFT`). Baik saat merakit papan `LEFT` maupun `RIGHT`, solder part kecil ini di sisi `LEFT` (di papan `RIGHT` posisinya ada di bagian bawah/belakang, aman di dalam casing).
 
 ## Struktur File
 - `spec.py`: sumber kebenaran tunggal untuk dimensi, koordinat, dan netlist

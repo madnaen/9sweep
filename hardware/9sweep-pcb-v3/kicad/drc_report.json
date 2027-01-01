@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2027-01-01T16:11:14",
+    "date": "2027-01-01T17:02:33",
     "ignored_checks": [
         {
             "description": "Footprint has no courtyard defined",
@@ -38,537 +38,12 @@
             "description": "The current configuration does not include the footprint library '9sweep'",
             "items": [
                 {
-                    "description": "Footprint SW13",
-                    "pos": {
-                        "x": 82.49,
-                        "y": 30.75
-                    },
-                    "uuid": "010b6a60-fb1f-4b29-b0da-8deb036f5956"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint SW_RST",
-                    "pos": {
-                        "x": 22.69,
-                        "y": 90.75
-                    },
-                    "uuid": "041a582f-482d-446c-857f-88c3df67cd5b"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint TP2",
-                    "pos": {
-                        "x": 72.49,
-                        "y": 8.25
-                    },
-                    "uuid": "043dd44d-05e1-46b8-b1f9-9abe1955a241"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint Q1",
-                    "pos": {
-                        "x": 45.99,
-                        "y": 11.85
-                    },
-                    "uuid": "0cf4c1b0-85b3-4ac8-96e3-8283c419f93e"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint R1",
-                    "pos": {
-                        "x": 58.49,
-                        "y": 15.85
-                    },
-                    "uuid": "0d084d25-bff2-4348-bd95-454bd4031ec2"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint JP2",
-                    "pos": {
-                        "x": 46.29,
-                        "y": 8.25
-                    },
-                    "uuid": "0d282302-a7f2-45d2-b46e-f57da739caa4"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint BT1",
-                    "pos": {
-                        "x": 11.49,
-                        "y": 90.75
-                    },
-                    "uuid": "0d2edd11-4761-4d8f-93f9-339ba5283be4"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint SW2",
-                    "pos": {
-                        "x": 10.49,
-                        "y": 55.75
-                    },
-                    "uuid": "0fc65b78-bff9-492f-a4da-bc873a5c9913"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint SW8",
-                    "pos": {
-                        "x": 46.49,
-                        "y": 40.25
-                    },
-                    "uuid": "12fd5d48-9a3c-43a4-928b-4c50e43819b5"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint SW17",
-                    "pos": {
-                        "x": 65.59,
-                        "y": 83.45
-                    },
-                    "uuid": "135b8ebc-2673-4082-aebf-9096c2d8d690"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint D14",
-                    "pos": {
-                        "x": 82.49,
-                        "y": 42.15
-                    },
-                    "uuid": "144f5923-f36a-42a0-981c-6647e0eaf6c1"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint H2",
-                    "pos": {
-                        "x": 3.69,
-                        "y": 88.75
-                    },
-                    "uuid": "17613dee-a03a-403f-a191-35e7fc8d0ccc"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint J1",
+                    "description": "Footprint J1L",
                     "pos": {
                         "x": 46.99,
-                        "y": 5.25
+                        "y": 2.71
                     },
-                    "uuid": "21075801-561c-40bf-becb-9480329dcb5f"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint D7",
-                    "pos": {
-                        "x": 46.49,
-                        "y": 17.65
-                    },
-                    "uuid": "32eae768-f7d6-4d5b-ac0d-ec0495b30dfd"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint D6",
-                    "pos": {
-                        "x": 28.49,
-                        "y": 59.15
-                    },
-                    "uuid": "387cefa1-a2ab-47c4-be57-fecc3a315084"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint C1",
-                    "pos": {
-                        "x": 58.49,
-                        "y": 13.15
-                    },
-                    "uuid": "3f8d7e59-6404-4ded-bb50-2cd8808b9a32"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint D12",
-                    "pos": {
-                        "x": 64.49,
-                        "y": 55.65
-                    },
-                    "uuid": "40f41c3b-6794-4926-bbf6-f084228d96f7"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint SW_PWR",
-                    "pos": {
-                        "x": 31.69,
-                        "y": 96.65
-                    },
-                    "uuid": "417a3e9a-8dcc-449f-adb4-8d11896881a0"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint JP1",
-                    "pos": {
-                        "x": 51.99,
-                        "y": 11.85
-                    },
-                    "uuid": "5691e471-b3c8-45b4-a3ce-657fb3a01778"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint SW1",
-                    "pos": {
-                        "x": 10.49,
-                        "y": 38.75
-                    },
-                    "uuid": "59c18e29-8410-4582-ba60-9cce892e153f"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint SW11",
-                    "pos": {
-                        "x": 64.49,
-                        "y": 44.25
-                    },
-                    "uuid": "5c501cc6-2104-4794-80b3-45b19eb58b84"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint D8",
-                    "pos": {
-                        "x": 46.49,
-                        "y": 34.65
-                    },
-                    "uuid": "5f71b915-36c0-45cc-8deb-9ba00a3ca7aa"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint J2",
-                    "pos": {
-                        "x": 63.99,
-                        "y": 8.45
-                    },
-                    "uuid": "633de244-3ad7-4456-9789-05eb1be50f50"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint SW16",
-                    "pos": {
-                        "x": 46.49,
-                        "y": 81.75
-                    },
-                    "uuid": "66cf45f6-1d99-42e1-9a12-a35c0b36ae1b"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint R2",
-                    "pos": {
-                        "x": 40.89,
-                        "y": 9.05
-                    },
-                    "uuid": "710b9979-f2ac-4f90-b727-52141e717556"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint SW3",
-                    "pos": {
-                        "x": 10.49,
-                        "y": 72.75
-                    },
-                    "uuid": "7d3db617-9a31-4e3c-93b3-3eac5131dc7f"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint D17",
-                    "pos": {
-                        "x": 66.466,
-                        "y": 77.919
-                    },
-                    "uuid": "7e956184-1f2f-45a2-b702-2cd85dd3f7ad"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint JP3",
-                    "pos": {
-                        "x": 51.99,
-                        "y": 8.25
-                    },
-                    "uuid": "7fd2ee34-4457-4cd1-be97-d955751fd509"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint SW14",
-                    "pos": {
-                        "x": 82.49,
-                        "y": 47.75
-                    },
-                    "uuid": "96d7910b-9736-458f-9873-754d1215955d"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint D16",
-                    "pos": {
-                        "x": 46.685,
-                        "y": 76.153
-                    },
-                    "uuid": "9c4a9e04-815f-4a0a-a498-dc222a722e5c"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint TP1",
-                    "pos": {
-                        "x": 9.69,
-                        "y": 26.75
-                    },
-                    "uuid": "a05bdc8e-f0d7-4db8-9a50-126376d84a21"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint D4",
-                    "pos": {
-                        "x": 28.49,
-                        "y": 25.15
-                    },
-                    "uuid": "ab17ace1-9168-41c7-8c45-5b913d1302a2"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint D18",
-                    "pos": {
-                        "x": 86.121,
-                        "y": 82.324
-                    },
-                    "uuid": "abc2ee3b-eaa0-4489-ad0e-32f7a8a1c932"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint SW4",
-                    "pos": {
-                        "x": 28.49,
-                        "y": 30.75
-                    },
-                    "uuid": "af006e36-75ef-4bbf-b4eb-938412d948fe"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint D13",
-                    "pos": {
-                        "x": 82.49,
-                        "y": 25.15
-                    },
-                    "uuid": "b6a1ee42-1ff1-456b-9a4c-60af2acffd3e"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint D1",
-                    "pos": {
-                        "x": 10.49,
-                        "y": 33.15
-                    },
-                    "uuid": "bd567bd0-00d2-45ed-acdb-2386bbafaec0"
+                    "uuid": "014b2fd8-3d18-41af-9e6f-646d3609dbe1"
                 }
             ],
             "severity": "warning",
@@ -583,7 +58,7 @@
                         "x": 82.99,
                         "y": 11.25
                     },
-                    "uuid": "c084c642-5c6e-405f-9342-17a5fd35e70f"
+                    "uuid": "0e49f71b-6658-4173-9a0d-9c781e81c03c"
                 }
             ],
             "severity": "warning",
@@ -593,117 +68,12 @@
             "description": "The current configuration does not include the footprint library '9sweep'",
             "items": [
                 {
-                    "description": "Footprint D3",
+                    "description": "Footprint D13",
                     "pos": {
-                        "x": 10.49,
-                        "y": 67.15
+                        "x": 82.49,
+                        "y": 25.15
                     },
-                    "uuid": "c3fe2dc3-950e-4687-a52f-8c0ac8da84a8"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint D11",
-                    "pos": {
-                        "x": 64.49,
-                        "y": 38.65
-                    },
-                    "uuid": "c8f28f6c-19cd-4204-a485-af312468b433"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint D5",
-                    "pos": {
-                        "x": 28.49,
-                        "y": 42.15
-                    },
-                    "uuid": "ca59199d-da82-4ecb-8bc5-3879dae07a12"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint SW6",
-                    "pos": {
-                        "x": 28.49,
-                        "y": 64.75
-                    },
-                    "uuid": "cca74296-f2bb-4d7e-bec5-ccdda627031f"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint SW9",
-                    "pos": {
-                        "x": 46.49,
-                        "y": 57.25
-                    },
-                    "uuid": "cf442905-c98e-4758-b144-94cf188570ad"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint SW5",
-                    "pos": {
-                        "x": 28.49,
-                        "y": 47.75
-                    },
-                    "uuid": "d092a2a7-df2e-417f-9002-cf864471925d"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint D2",
-                    "pos": {
-                        "x": 10.49,
-                        "y": 50.15
-                    },
-                    "uuid": "d14c45b1-99f1-42d5-a731-6d8d6186fdca"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint SW10",
-                    "pos": {
-                        "x": 64.49,
-                        "y": 27.25
-                    },
-                    "uuid": "ddd37e4e-0a32-460b-89ca-c3c77be078b7"
+                    "uuid": "0f71215d-1117-4529-bf50-025ac9d4b1a3"
                 }
             ],
             "severity": "warning",
@@ -718,7 +88,7 @@
                         "x": 46.49,
                         "y": 51.65
                     },
-                    "uuid": "ddf4222c-619b-4222-aca3-e365fc714f33"
+                    "uuid": "16b876ca-7354-4d28-accf-53260788428e"
                 }
             ],
             "severity": "warning",
@@ -728,12 +98,12 @@
             "description": "The current configuration does not include the footprint library '9sweep'",
             "items": [
                 {
-                    "description": "Footprint H4",
+                    "description": "Footprint D1",
                     "pos": {
-                        "x": 92.99,
-                        "y": 76.75
+                        "x": 10.49,
+                        "y": 33.15
                     },
-                    "uuid": "e16eb895-31c4-49cf-b294-1748db455c69"
+                    "uuid": "179184dc-debf-491e-a829-1f06220475ea"
                 }
             ],
             "severity": "warning",
@@ -743,12 +113,12 @@
             "description": "The current configuration does not include the footprint library '9sweep'",
             "items": [
                 {
-                    "description": "Footprint SW18",
+                    "description": "Footprint J2",
                     "pos": {
-                        "x": 84.39,
-                        "y": 87.65
+                        "x": 63.99,
+                        "y": 8.45
                     },
-                    "uuid": "e2b0d86c-e699-4a3b-905e-536a517c61e1"
+                    "uuid": "17b6e492-dad9-41ea-80af-6cf56539cf41"
                 }
             ],
             "severity": "warning",
@@ -758,12 +128,12 @@
             "description": "The current configuration does not include the footprint library '9sweep'",
             "items": [
                 {
-                    "description": "Footprint TP3",
+                    "description": "Footprint D3",
                     "pos": {
-                        "x": 52.99,
-                        "y": 5.75
+                        "x": 10.49,
+                        "y": 67.15
                     },
-                    "uuid": "e710079b-4d76-4854-9033-5f343093ec98"
+                    "uuid": "1e405680-2647-4754-ba21-9bfd8fb19472"
                 }
             ],
             "severity": "warning",
@@ -773,12 +143,12 @@
             "description": "The current configuration does not include the footprint library '9sweep'",
             "items": [
                 {
-                    "description": "Footprint SW12",
+                    "description": "Footprint SW6",
                     "pos": {
-                        "x": 64.49,
-                        "y": 61.25
+                        "x": 28.49,
+                        "y": 64.75
                     },
-                    "uuid": "e7adb74f-0867-406f-a018-5b49f49193a1"
+                    "uuid": "1e804bee-178c-4ffe-81cd-658f6693f6cb"
                 }
             ],
             "severity": "warning",
@@ -788,72 +158,27 @@
             "description": "The current configuration does not include the footprint library '9sweep'",
             "items": [
                 {
-                    "description": "Footprint SW7",
+                    "description": "Footprint SW2",
+                    "pos": {
+                        "x": 10.49,
+                        "y": 55.75
+                    },
+                    "uuid": "23c69155-0f55-49f0-8438-db86b3f8c028"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint SW8",
                     "pos": {
                         "x": 46.49,
-                        "y": 23.25
+                        "y": 40.25
                     },
-                    "uuid": "e7cd462e-90e7-40d4-a92e-a3fe71296000"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint H3",
-                    "pos": {
-                        "x": 92.99,
-                        "y": 15.75
-                    },
-                    "uuid": "ebad12d7-7511-46a3-ae1c-733d04654f45"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint R3",
-                    "pos": {
-                        "x": 40.89,
-                        "y": 11.85
-                    },
-                    "uuid": "f26d50c5-0650-4f67-9917-312fd5d26f0a"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint D10",
-                    "pos": {
-                        "x": 64.49,
-                        "y": 21.65
-                    },
-                    "uuid": "f41d48cd-2eb3-4596-8dcb-dd10a22a6a33"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library '9sweep'",
-            "items": [
-                {
-                    "description": "Footprint U1",
-                    "pos": {
-                        "x": 18.49,
-                        "y": 12.25
-                    },
-                    "uuid": "f4ecdacb-86c6-443e-8943-a0465a466ad0"
+                    "uuid": "24a984a0-500a-4c3f-8191-c5fba15e68d4"
                 }
             ],
             "severity": "warning",
@@ -868,7 +193,82 @@
                         "x": 82.49,
                         "y": 64.75
                     },
-                    "uuid": "fa720f25-f764-43bc-9511-aa8f7967845a"
+                    "uuid": "26fb3e97-8297-426d-9a1e-8e9ca6d37b28"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint SW17",
+                    "pos": {
+                        "x": 65.59,
+                        "y": 83.45
+                    },
+                    "uuid": "2837e40f-9f89-4621-8a83-3fda6a1f9a9a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint R1",
+                    "pos": {
+                        "x": 58.49,
+                        "y": 15.85
+                    },
+                    "uuid": "2895b796-70d8-469d-a455-b795dfab63ca"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint SW5",
+                    "pos": {
+                        "x": 28.49,
+                        "y": 47.75
+                    },
+                    "uuid": "2bc9e43a-02d7-49ba-98db-2cdc1e643485"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint D2",
+                    "pos": {
+                        "x": 10.49,
+                        "y": 50.15
+                    },
+                    "uuid": "34eb46ae-345f-4982-a96f-6b11745042f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint Q1",
+                    "pos": {
+                        "x": 45.99,
+                        "y": 11.85
+                    },
+                    "uuid": "44a417b4-a2c6-45c8-8073-eed18a3c9ca7"
                 }
             ],
             "severity": "warning",
@@ -883,7 +283,502 @@
                         "x": 3.69,
                         "y": 26.75
                     },
-                    "uuid": "fd71243e-59e5-4335-9853-bef800355d8f"
+                    "uuid": "45e3b00e-bbfc-43f6-88b0-6f29e831a5d1"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint SW12",
+                    "pos": {
+                        "x": 64.49,
+                        "y": 61.25
+                    },
+                    "uuid": "46f38c26-bdca-4a95-85dc-b2e85e29567b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint TP1",
+                    "pos": {
+                        "x": 9.69,
+                        "y": 26.75
+                    },
+                    "uuid": "4959815e-a36d-4021-afcf-94b6feee65d4"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint SW13",
+                    "pos": {
+                        "x": 82.49,
+                        "y": 30.75
+                    },
+                    "uuid": "4b63bca5-09eb-44fc-8f96-bc153d868b6a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint J1R",
+                    "pos": {
+                        "x": 46.99,
+                        "y": 5.25
+                    },
+                    "uuid": "5190b1b2-5158-41ca-9d37-27ab4df4a30a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint SW3",
+                    "pos": {
+                        "x": 10.49,
+                        "y": 72.75
+                    },
+                    "uuid": "572959a8-c4ba-4fc3-b89a-9e36979d53b3"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint D6",
+                    "pos": {
+                        "x": 28.49,
+                        "y": 59.15
+                    },
+                    "uuid": "578202b5-8b60-4389-a0e0-e6d5351a84c6"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint D5",
+                    "pos": {
+                        "x": 28.49,
+                        "y": 42.15
+                    },
+                    "uuid": "5bf541c8-e6bb-4b8a-904c-fd92ef5aa8fc"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint SW9",
+                    "pos": {
+                        "x": 46.49,
+                        "y": 57.25
+                    },
+                    "uuid": "5d9393f6-d75c-4cc2-b03f-e342f98cd460"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint SW18",
+                    "pos": {
+                        "x": 84.39,
+                        "y": 87.65
+                    },
+                    "uuid": "5d953f6b-6933-4c6f-99c8-7306058fee6e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint H3",
+                    "pos": {
+                        "x": 92.99,
+                        "y": 15.75
+                    },
+                    "uuid": "60a8da97-a37a-4a36-93e3-9204c9b11240"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint JP2",
+                    "pos": {
+                        "x": 46.29,
+                        "y": 8.25
+                    },
+                    "uuid": "775e78cb-c3b1-411f-9744-db2f83d7b3a3"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint D17",
+                    "pos": {
+                        "x": 66.466,
+                        "y": 77.919
+                    },
+                    "uuid": "791eb7c5-031e-432d-87d9-6b070f74dcf3"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint D4",
+                    "pos": {
+                        "x": 28.49,
+                        "y": 25.15
+                    },
+                    "uuid": "7af187bb-a391-4f07-bb2b-e8ef6afbca66"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint JP3",
+                    "pos": {
+                        "x": 51.99,
+                        "y": 8.25
+                    },
+                    "uuid": "7cdcb260-ac3f-4f18-aee0-bdfb8b8b6c37"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint SW_PWR",
+                    "pos": {
+                        "x": 31.69,
+                        "y": 96.65
+                    },
+                    "uuid": "82ef8df5-44f2-493a-8c87-6b7b2bbaef85"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint U1",
+                    "pos": {
+                        "x": 18.49,
+                        "y": 12.25
+                    },
+                    "uuid": "84c4cca4-3f35-4231-a04c-05507e636871"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint SW1",
+                    "pos": {
+                        "x": 10.49,
+                        "y": 38.75
+                    },
+                    "uuid": "85a8c18a-6936-4835-aa3c-45fc44b8aa42"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint D8",
+                    "pos": {
+                        "x": 46.49,
+                        "y": 34.65
+                    },
+                    "uuid": "87e02c36-4450-4975-b4bf-c743585550eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint SW11",
+                    "pos": {
+                        "x": 64.49,
+                        "y": 44.25
+                    },
+                    "uuid": "8bb0a1d9-768c-4b50-be6d-9a9d73296069"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint D12",
+                    "pos": {
+                        "x": 64.49,
+                        "y": 55.65
+                    },
+                    "uuid": "a6c4ab4d-a833-4876-9bea-72953dd9285b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint H4",
+                    "pos": {
+                        "x": 92.99,
+                        "y": 76.75
+                    },
+                    "uuid": "a9c343e0-0eb9-488b-b565-3367ab51c73e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint R3",
+                    "pos": {
+                        "x": 40.89,
+                        "y": 11.85
+                    },
+                    "uuid": "aadda52f-225f-4306-9d9a-05053516d384"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint D14",
+                    "pos": {
+                        "x": 82.49,
+                        "y": 42.15
+                    },
+                    "uuid": "af2f59dc-83e0-4caf-b242-595766e5405b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint SW10",
+                    "pos": {
+                        "x": 64.49,
+                        "y": 27.25
+                    },
+                    "uuid": "b2c6bd09-610c-42a4-9a13-176692852a6c"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint C1",
+                    "pos": {
+                        "x": 58.49,
+                        "y": 13.15
+                    },
+                    "uuid": "bed8ed24-f4f6-4341-9f59-9ce9785a2624"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint D11",
+                    "pos": {
+                        "x": 64.49,
+                        "y": 38.65
+                    },
+                    "uuid": "beee2fa9-cd22-45d0-b33c-b8646b6f399a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint TP2",
+                    "pos": {
+                        "x": 72.49,
+                        "y": 8.25
+                    },
+                    "uuid": "bf77ba78-93c2-4644-8119-c2aad13870ce"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint R2",
+                    "pos": {
+                        "x": 40.89,
+                        "y": 9.05
+                    },
+                    "uuid": "c244f9a5-750d-4da2-bb3a-f9c4b12431f6"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint SW_RST",
+                    "pos": {
+                        "x": 22.69,
+                        "y": 90.75
+                    },
+                    "uuid": "c3cff46f-f37e-45ae-978f-24e815f27fb4"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint BT1",
+                    "pos": {
+                        "x": 11.49,
+                        "y": 90.75
+                    },
+                    "uuid": "c8971bd4-18f2-4d84-8861-0e4af64ed388"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint SW16",
+                    "pos": {
+                        "x": 46.49,
+                        "y": 81.75
+                    },
+                    "uuid": "e0ccca97-eef1-4c99-b3da-903f91c269f1"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint D18",
+                    "pos": {
+                        "x": 86.121,
+                        "y": 82.324
+                    },
+                    "uuid": "e324b1a5-1419-4d9d-b893-2da3cccaeb8f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint JP1",
+                    "pos": {
+                        "x": 51.99,
+                        "y": 11.85
+                    },
+                    "uuid": "e5d67b29-f27f-4ea6-bbd0-83c1b87aaaef"
                 }
             ],
             "severity": "warning",
@@ -898,7 +793,127 @@
                         "x": 82.49,
                         "y": 59.15
                     },
-                    "uuid": "ffd82299-fceb-4df7-8b57-52bf78558680"
+                    "uuid": "e806d636-c843-46ed-99aa-04e3e30ca88a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint H2",
+                    "pos": {
+                        "x": 3.69,
+                        "y": 88.75
+                    },
+                    "uuid": "ed3f79d0-38c9-46cb-9050-0374f0f71dc5"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint SW7",
+                    "pos": {
+                        "x": 46.49,
+                        "y": 23.25
+                    },
+                    "uuid": "f112f591-30b8-4114-9bc2-a1c50a0225d1"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint D16",
+                    "pos": {
+                        "x": 46.685,
+                        "y": 76.153
+                    },
+                    "uuid": "f2dc3965-fe51-461f-b49f-c6cc1d11629d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint D7",
+                    "pos": {
+                        "x": 46.49,
+                        "y": 17.65
+                    },
+                    "uuid": "f4308c6b-44db-4c66-a212-70ae1a807d36"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint SW14",
+                    "pos": {
+                        "x": 82.49,
+                        "y": 47.75
+                    },
+                    "uuid": "f7e0cfa3-cc5b-4fdb-98c3-c246dab24652"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint SW4",
+                    "pos": {
+                        "x": 28.49,
+                        "y": 30.75
+                    },
+                    "uuid": "f8c87cb3-d104-48c3-9d7f-11d5616d8522"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint D10",
+                    "pos": {
+                        "x": 64.49,
+                        "y": 21.65
+                    },
+                    "uuid": "f99344e5-8731-47eb-996e-4a596d226ab0"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library '9sweep'",
+            "items": [
+                {
+                    "description": "Footprint TP3",
+                    "pos": {
+                        "x": 55.29,
+                        "y": 5.75
+                    },
+                    "uuid": "fc7861e8-53f9-4499-8017-2fec7473c6c8"
                 }
             ],
             "severity": "warning",

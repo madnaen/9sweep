@@ -212,19 +212,48 @@ def build_footprints() -> List[Footprint]:
     )
     fps.append(resolve_fp(ufp))
 
-    # 4. OLED 0.91" I2C SSD1306 (1x4 P2.54mm header: P1/P2 via JP2/JP3 polarity jumpers, SCL, SDA)
-    oled_pads = [
+    # 4. Reversible OLED 0.91" I2C SSD1306 dual 1x4 P2.54mm rows (direct plug-in on BOTH halves!)
+    #    - J1L (top row, y=2.71):    LEFT  half (F.Cu face-up, L->R): P1, P2, SCL, SDA
+    #    - J1R (bottom row, y=5.25): RIGHT half (B.Cu face-up, L->R): P1, P2, SCL, SDA
+    oled_l_pads = [
         Pad(str(pnum), round(-3.81 + (pnum - 1) * 2.54, 3), 0.0, 1.65, 1.65, net,
             "thru_hole", "rect" if pnum == 1 else "circle", 1.00, ("*.Cu", "*.Mask"))
         for pnum, net in spec.OLED_PINS
     ]
     fps.append(resolve_fp(Footprint(
-        lib="9sweep:OLED_0.91_1x4",
-        ref="J1", val="OLED_0.91_I2C",
-        x=spec.OLED_CX, y=spec.OLED_CY, pads=oled_pads,
+        lib="9sweep:OLED_0.91_1x4_L",
+        ref="J1L", val="OLED_LEFT",
+        x=spec.OLED_L_CX, y=spec.OLED_L_CY, pads=oled_l_pads,
+        silk_lines=[
+            ("F.SilkS", -4.95, -1.00,  4.95, -1.00, 0.14),
+            ("F.SilkS", -4.95,  1.00,  4.95,  1.00, 0.14),
+            ("F.SilkS", -4.95, -1.00, -4.95,  1.00, 0.14),
+            ("F.SilkS",  4.95, -1.00,  4.95,  1.00, 0.14),
+        ],
         silk_texts=[
-            ("F.SilkS", "OLED G/V C D", 0.0, -2.0, 0.80, 0.0),
-            ("B.SilkS", "OLED G/V C D", 0.0, -2.0, 0.80, 0.0),
+            ("F.SilkS", "OLED L: G/V C D", 0.0, -1.82, 0.80, 0.0),
+        ],
+    )))
+
+    # Mirror pin order across X so when board is flipped horizontally (RIGHT / B.Cu face-up),
+    # pins read left-to-right identically: P1 (rect), P2, SCL, SDA.
+    oled_r_pads = [
+        Pad(str(pnum), round(3.81 - (pnum - 1) * 2.54, 3), 0.0, 1.65, 1.65, net,
+            "thru_hole", "rect" if pnum == 1 else "circle", 1.00, ("*.Cu", "*.Mask"))
+        for pnum, net in spec.OLED_PINS
+    ]
+    fps.append(resolve_fp(Footprint(
+        lib="9sweep:OLED_0.91_1x4_R",
+        ref="J1R", val="OLED_RIGHT",
+        x=spec.OLED_R_CX, y=spec.OLED_R_CY, pads=oled_r_pads,
+        silk_lines=[
+            ("B.SilkS", -4.95, -1.00,  4.95, -1.00, 0.14),
+            ("B.SilkS", -4.95,  1.00,  4.95,  1.00, 0.14),
+            ("B.SilkS", -4.95, -1.00, -4.95,  1.00, 0.14),
+            ("B.SilkS",  4.95, -1.00,  4.95,  1.00, 0.14),
+        ],
+        silk_texts=[
+            ("B.SilkS", "OLED R: G/V C D", 0.0, 1.90, 0.80, 0.0),
         ],
     )))
 
@@ -1208,7 +1237,7 @@ def render_previews(fps: List[Footprint], tracks, vias):
         lbl_side = "LEFT (F.Cu)" if side == "FRONT" else "RIGHT (B.Cu)"
         ax.text(mx(46.5), 95.0, f"9sweep v3  {lbl_side}  36K  BLE  madnaen", color="#f0f4f8", fontsize=8.0, ha="center", va="center", fontweight="bold", zorder=9)
         ax.text(mx(spec.MCU_CX), spec.MCU_CY, "nRF52840\n(face-up)", color="#e0c2ff", fontsize=6.5, ha="center", va="center", zorder=9)
-        ax.text(mx(spec.OLED_CX), spec.OLED_CY - 2.3, "OLED", color="#5ae3c4", fontsize=5.8, ha="center", va="center", zorder=9)
+        ax.text(mx(spec.OLED_L_CX), spec.OLED_L_CY - 1.6, "OLED L/R", color="#5ae3c4", fontsize=5.8, ha="center", va="center", zorder=9)
         ax.text(mx(spec.EXP_CX), spec.EXP_CY - 3.6, "EXP 2x4", color="#ffcf66", fontsize=5.8, ha="center", va="center", zorder=9)
         ax.text(mx(spec.ENC_CX), spec.ENC_CY - 1.0, "EC11", color="#f0f4f8", fontsize=6.5, ha="center", va="center", zorder=9)
         ax.text(mx(spec.BAT_CX), spec.BAT_CY - 2.8, "B+  B-", color="#ff9999", fontsize=5.8, ha="center", va="center", zorder=9)
@@ -1231,11 +1260,11 @@ def main():
     fps = build_footprints()
     print(f"Built {len(fps)} footprints ({sum(len(f.pads) for f in fps)} pads)")
     orders = [
+        ("OLED->EXP->I2C->ROW->COL", lambda n: (0 if n.startswith("SW_D_") else 1 if n in ("BAT_IN_POS","BAT_MCU_POS","FET_GATE","VCC","SW_3V3","RST","RAW","OLED_P1","OLED_P2") else 2 if n.startswith("EXP_") else 3 if n in ("I2C_SCL","I2C_SDA","ENC_A","ENC_B") else 4 if n.startswith("ROW") else 5, n)),
+        ("OLED->ROW->EXP->I2C->COL", lambda n: (0 if n.startswith("SW_D_") else 1 if n in ("BAT_IN_POS","BAT_MCU_POS","FET_GATE","VCC","SW_3V3","RST","RAW","OLED_P1","OLED_P2") else 2 if n.startswith("ROW") else 3 if n.startswith("EXP_") else 4 if n in ("I2C_SCL","I2C_SDA","ENC_A","ENC_B") else 5, n)),
+        ("OLED->I2C->EXP->COL->ROW", lambda n: (0 if n.startswith("SW_D_") else 1 if n in ("BAT_IN_POS","BAT_MCU_POS","FET_GATE","VCC","SW_3V3","RST","RAW","OLED_P1","OLED_P2") else 2 if n in ("I2C_SCL","I2C_SDA","ENC_A","ENC_B") else 3 if n.startswith("EXP_") else 4 if n.startswith("COL") else 5, n)),
         ("EXP->I2C->ROW->COL", lambda n: (0 if n.startswith("SW_D_") else 1 if n in ("BAT_IN_POS","BAT_MCU_POS","FET_GATE","VCC","SW_3V3","RST","RAW") else 2 if n.startswith("EXP_") else 3 if n in ("I2C_SCL","I2C_SDA","ENC_A","ENC_B") else 4 if n.startswith("ROW") else 5, n)),
         ("ROW->EXP->I2C->COL", lambda n: (0 if n.startswith("SW_D_") else 1 if n in ("BAT_IN_POS","BAT_MCU_POS","FET_GATE","VCC","SW_3V3","RST","RAW") else 2 if n.startswith("ROW") else 3 if n.startswith("EXP_") else 4 if n in ("I2C_SCL","I2C_SDA","ENC_A","ENC_B") else 5, n)),
-        ("I2C->EXP->COL->ROW", lambda n: (0 if n.startswith("SW_D_") else 1 if n in ("BAT_IN_POS","BAT_MCU_POS","FET_GATE","VCC","SW_3V3","RST","RAW") else 2 if n in ("I2C_SCL","I2C_SDA","ENC_A","ENC_B") else 3 if n.startswith("EXP_") else 4 if n.startswith("COL") else 5, n)),
-        ("COL->ROW->I2C->EXP", lambda n: (0 if n.startswith("SW_D_") else 1 if n in ("BAT_IN_POS","BAT_MCU_POS","FET_GATE","VCC","SW_3V3","RST","RAW") else 2 if n.startswith("COL") else 3 if n.startswith("ROW") else 4 if n in ("I2C_SCL","I2C_SDA","ENC_A","ENC_B") else 5, n)),
-        ("EXP->COL->I2C->ROW", lambda n: (0 if n.startswith("SW_D_") else 1 if n in ("BAT_IN_POS","BAT_MCU_POS","FET_GATE","VCC","SW_3V3","RST","RAW") else 2 if n.startswith("EXP_") else 3 if n.startswith("COL") else 4 if n in ("I2C_SCL","I2C_SDA","ENC_A","ENC_B") else 5, n)),
     ]
     best = None
     for label, pfn in orders:
