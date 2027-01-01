@@ -59,7 +59,15 @@ const STL_FILES = {
   "orig_Saddle.stl": path.join(REPO_ROOT, "cad/keycaps/klp-lame/Choc_Stem_Choc_Size_Saddle.stl"),
   "orig_Saddle_Tilted.stl": path.join(REPO_ROOT, "cad/keycaps/klp-lame/Choc_Stem_Choc_Size_Saddle_Tilted.stl"),
   "case_top.stl": path.join(REPO_ROOT, "cad/chocofi/top.stl"),
-  "case_bottom.stl": path.join(REPO_ROOT, "cad/chocofi/bottom.stl")
+  "case_bottom.stl": path.join(REPO_ROOT, "cad/chocofi/bottom.stl"),
+  "v3mx_assembly_closed_LEFT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v3-mx/9sweep_v3_mx_assembly_closed_LEFT.stl"),
+  "v3mx_bottom_LEFT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v3-mx/9sweep_v3_mx_bottom_LEFT.stl"),
+  "v3mx_bottom_RIGHT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v3-mx/9sweep_v3_mx_bottom_RIGHT.stl"),
+  "v3mx_battery_shield.stl": path.join(REPO_ROOT, "cad/9sweep-case-v3-mx/9sweep_v3_mx_battery_shield.stl"),
+  "v3mx_plate_LEFT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v3-mx/9sweep_v3_mx_plate_LEFT.stl"),
+  "v3mx_plate_RIGHT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v3-mx/9sweep_v3_mx_plate_RIGHT.stl"),
+  "v3mx_mcu_cover_LEFT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v3-mx/9sweep_v3_mx_mcu_cover_LEFT.stl"),
+  "v3mx_mcu_cover_RIGHT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v3-mx/9sweep_v3_mx_mcu_cover_RIGHT.stl")
 };
 
 function sendJson(res, status, payload) {

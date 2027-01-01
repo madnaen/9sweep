@@ -386,7 +386,8 @@
     </div>
 
     <div class="mode-bar" role="group" aria-label="Mode preview">
-      <button type="button" class="mode-btn" data-mode="split" aria-pressed="true">Full Split</button>
+      <button type="button" class="mode-btn" data-mode="v3mx" aria-pressed="true">v3 MX</button>
+      <button type="button" class="mode-btn" data-mode="split" aria-pressed="false">Full Split</button>
       <button type="button" class="mode-btn" data-mode="case" aria-pressed="false">Case</button>
       <button type="button" class="mode-btn" data-mode="keycaps" aria-pressed="false">Keycaps</button>
       <button type="button" class="mode-btn" data-mode="ref" aria-pressed="false">Pembanding</button>
@@ -591,7 +592,8 @@ Boleh bantu estimasi berat hasil slice dan biayanya ya kak? Terima kasih.`;
   ];
 
   // App state (shared across Full Split, Case, and Keycaps!)
-  let mode = "split";
+  let mode = "v3mx";
+  let v3mxPart = "full";        // "full" | "exploded" | "split" | "bottom" | "plate" | "shield" | "cover"
   let keycapPresetId = "clean"; // "clean" | "tactile" | "signature" | "v1"
   let connMode = "ble";         // "ble" (wireless) | "wired" (TRRS)
   let useOled = true;           // true (0.91" SSD1306) | false (polos)
@@ -1019,6 +1021,101 @@ Spesifikasi:
 Boleh minta screenshot estimasi total berat di slicer dan total harganya ya kak? Terima kasih.`;
   }
 
+  async function loadV3mxView() {
+    setError("");
+    const sLbl = caseSide === "LEFT" ? "Kiri" : "Kanan";
+    const mCenter = matT(-49.6, -49.8, 0);
+    const dlMap = {
+      full: "v3mx_assembly_closed_LEFT.stl",
+      exploded: "v3mx_assembly_closed_LEFT.stl",
+      split: "v3mx_bottom_LEFT.stl",
+      bottom: `v3mx_bottom_${caseSide}.stl`,
+      plate: `v3mx_plate_${caseSide}.stl`,
+      shield: "v3mx_battery_shield.stl",
+      cover: `v3mx_mcu_cover_${caseSide}.stl`
+    };
+    document.getElementById("downloadStlBtn").href = "/stl/" + encodeURIComponent(dlMap[v3mxPart] || "v3mx_assembly_closed_LEFT.stl");
+    document.getElementById("hudStatus").textContent = "Memuat case 9sweep v3 MX (slim flat 15.5 mm)...";
+    try {
+      if (v3mxPart === "split") {
+        const [bL, pL, cL, bR, pR, cR] = await Promise.all([
+          getGpuMesh("v3mx_bottom_LEFT.stl", false),
+          getGpuMesh("v3mx_plate_LEFT.stl", false),
+          getGpuMesh("v3mx_mcu_cover_LEFT.stl", false),
+          getGpuMesh("v3mx_bottom_RIGHT.stl", false),
+          getGpuMesh("v3mx_plate_RIGHT.stl", false),
+          getGpuMesh("v3mx_mcu_cover_RIGHT.stl", false)
+        ]);
+        const mL = matT(-116.0, -49.8, 0);
+        const mR = matT(16.8, -49.8, 0);
+        sceneItems = [
+          { vbo: bL.vbo, count: bL.count, model: mL, useCaseColor: true },
+          { vbo: pL.vbo, count: pL.count, model: mL, color: activeAlphaColor, role: "alpha" },
+          { vbo: cL.vbo, count: cL.count, model: mL, color: activeAccentColor, role: "accent" },
+          { vbo: bR.vbo, count: bR.count, model: mR, useCaseColor: true },
+          { vbo: pR.vbo, count: pR.count, model: mR, color: activeAlphaColor, role: "alpha" },
+          { vbo: cR.vbo, count: cR.count, model: mR, color: activeAccentColor, role: "accent" }
+        ];
+        radius = 128;
+        const tris = bL.parsed.nTri + pL.parsed.nTri + cL.parsed.nTri + bR.parsed.nTri + pR.parsed.nTri + cR.parsed.nTri;
+        document.getElementById("hudTitle").textContent = "9sweep v3 MX | Full Split Flat (15.5 mm)";
+        document.getElementById("stTris").textContent = tris.toLocaleString("id-ID");
+        document.getElementById("stSize").textContent = "104.3 x 105.0 x 15.5 mm";
+        document.getElementById("stVol").textContent = "~128.6 g max";
+        document.getElementById("stCost").textContent = "~Rp62.000";
+        document.getElementById("hudStatus").textContent = "Pasang kiri + kanan | 503048 bay + plate 1.5 mm | tanpa kaki lipat";
+      } else if (v3mxPart === "full" || v3mxPart === "exploded") {
+        const [bot, shd, plt, cov] = await Promise.all([
+          getGpuMesh(`v3mx_bottom_${caseSide}.stl`, false),
+          getGpuMesh("v3mx_battery_shield.stl", false),
+          getGpuMesh(`v3mx_plate_${caseSide}.stl`, false),
+          getGpuMesh(`v3mx_mcu_cover_${caseSide}.stl`, false)
+        ]);
+        const isExp = v3mxPart === "exploded";
+        sceneItems = [
+          { vbo: bot.vbo, count: bot.count, model: mCenter, useCaseColor: true },
+          { vbo: shd.vbo, count: shd.count, model: isExp ? matT(-49.6, -49.8, 16) : mCenter, color: "#7f8e9d" },
+          { vbo: plt.vbo, count: plt.count, model: isExp ? matT(-49.6, -49.8, 32) : mCenter, color: activeAlphaColor, role: "alpha" },
+          { vbo: cov.vbo, count: cov.count, model: isExp ? matT(-49.6, -49.8, 48) : mCenter, color: activeAccentColor, role: "accent" }
+        ];
+        radius = isExp ? 92 : 76;
+        const tris = bot.parsed.nTri + shd.parsed.nTri + plt.parsed.nTri + cov.parsed.nTri;
+        document.getElementById("hudTitle").textContent = isExp
+          ? `9sweep v3 MX ${sLbl} | Exploded Stackup`
+          : `9sweep v3 MX ${sLbl} | Slim Flat (15.5 mm)`;
+        document.getElementById("stTris").textContent = tris.toLocaleString("id-ID");
+        document.getElementById("stSize").textContent = "104.3 x 105.0 x 15.5 mm";
+        document.getElementById("stVol").textContent = "~64.3 g / sisi";
+        document.getElementById("stCost").textContent = "~Rp31.000 / sisi";
+        document.getElementById("hudStatus").textContent = "Tray + shield 0.6 mm + plate 1.5 mm + MCU cover | tanpa kaki lipat";
+      } else {
+        const metaMap = {
+          bottom: { key: `v3mx_bottom_${caseSide}.stl`, title: `v3 MX Tray Bawah ${sLbl}`, sub: "x1 | 104.3x105x14 mm | 503048 bay + Luna-9 | flat", color: null, role: null },
+          plate:  { key: `v3mx_plate_${caseSide}.stl`, title: `v3 MX Plate ${sLbl} (1.5 mm)`, sub: "x1 | 18x cutout 14.1 mm + standoff 3.5 mm", color: activeAlphaColor, role: "alpha" },
+          shield: { key: "v3mx_battery_shield.stl", title: "v3 MX Battery Shield (0.6 mm)", sub: "x2 | Drop-in pelindung LiPo 503048", color: "#7f8e9d", role: null },
+          cover:  { key: `v3mx_mcu_cover_${caseSide}.stl`, title: `v3 MX MCU Cover ${sLbl}`, sub: "x1 | Snap-on + USB-C arch + /// vents", color: activeAccentColor, role: "accent" }
+        };
+        const m = metaMap[v3mxPart];
+        const gpu = await getGpuMesh(m.key, true);
+        const bb = gpu.parsed;
+        sceneItems = [
+          { vbo: gpu.vbo, count: gpu.count, model: matT(0, 0, 0), useCaseColor: !m.color, color: m.color || undefined, role: m.role || undefined }
+        ];
+        radius = Math.max(bb.dx, bb.dy, bb.dz) * 0.72;
+        document.getElementById("hudTitle").textContent = m.title;
+        document.getElementById("stTris").textContent = bb.nTri.toLocaleString("id-ID");
+        document.getElementById("stSize").textContent = `${bb.dx.toFixed(1)} x ${bb.dy.toFixed(1)} x ${bb.dz.toFixed(1)} mm`;
+        document.getElementById("stVol").textContent = `${bb.ml.toFixed(1)} cm3`;
+        document.getElementById("stCost").textContent = `~Rp${Math.round(bb.ml * 1.27 * 0.78 * 480 / 1000) * 1000}`;
+        document.getElementById("hudStatus").textContent = m.sub;
+      }
+      draw();
+    } catch (e) {
+      setError("Gagal memuat v3 MX: " + e.message);
+      document.getElementById("hudStatus").textContent = "Gagal memuat file STL v3 MX.";
+    }
+  }
+
   async function loadCaseHalfPreview() {
     setError("");
     const vMeta = getVisorMeta(caseSide);
@@ -1234,7 +1331,32 @@ Boleh minta screenshot estimasi total berat di slicer dan total harganya ya kak?
   function renderOptionBar() {
     const bar = document.getElementById("optionBar");
     bar.innerHTML = "";
-    if (mode === "split") {
+    if (mode === "v3mx") {
+      addDockTag(bar, "Bagian");
+      [
+        ["full", "Utuh"],
+        ["exploded", "Exploded"],
+        ["split", "Pasang L+R"],
+        ["bottom", "Tray"],
+        ["plate", "Plate"],
+        ["shield", "Shield"],
+        ["cover", "MCU Cover"]
+      ].forEach(([id, lbl]) => {
+        bar.appendChild(makeOptBtn(lbl, v3mxPart === id, () => {
+          v3mxPart = id; renderOptionBar(); loadV3mxView();
+        }));
+      });
+      if (v3mxPart !== "split" && v3mxPart !== "shield") {
+        addDockSep(bar);
+        addDockTag(bar, "Sisi");
+        bar.appendChild(makeOptBtn("Kiri", caseSide === "LEFT", () => {
+          caseSide = "LEFT"; renderOptionBar(); loadV3mxView();
+        }));
+        bar.appendChild(makeOptBtn("Kanan", caseSide === "RIGHT", () => {
+          caseSide = "RIGHT"; renderOptionBar(); loadV3mxView();
+        }));
+      }
+    } else if (mode === "split") {
       appendVersionControls(bar, loadSplitView);
       addDockSep(bar);
       addDockTag(bar, "Keycap");
@@ -1307,6 +1429,7 @@ Boleh minta screenshot estimasi total berat di slicer dan total harganya ya kak?
     mode = nextMode;
     document.querySelectorAll(".mode-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
     renderOptionBar();
+    if (mode === "v3mx") return loadV3mxView();
     if (mode === "split") return loadSplitView();
     if (mode === "case") return loadActiveCase();
     if (mode === "keycaps") {
@@ -1353,7 +1476,7 @@ Boleh minta screenshot estimasi total berat di slicer dan total harganya ya kak?
   renderPalettes();
   renderSwatches();
   syncTheme();
-  setMode("split");
+  setMode("v3mx");
 })();
 </script>
 </body>
