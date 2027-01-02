@@ -387,6 +387,7 @@
 
     <div class="mode-bar" role="group" aria-label="Mode preview">
       <button type="button" class="mode-btn" data-mode="v3mx" aria-pressed="true">v3 MX</button>
+      <button type="button" class="mode-btn" data-mode="v3mxw" aria-pressed="false">Wedge 3°</button>
       <button type="button" class="mode-btn" data-mode="split" aria-pressed="false">Full Split</button>
       <button type="button" class="mode-btn" data-mode="case" aria-pressed="false">Case</button>
       <button type="button" class="mode-btn" data-mode="keycaps" aria-pressed="false">Keycaps</button>
@@ -1021,30 +1022,33 @@ Spesifikasi:
 Boleh minta screenshot estimasi total berat di slicer dan total harganya ya kak? Terima kasih.`;
   }
 
-  async function loadV3mxView() {
+  async function loadV3mxView(isWedge = false) {
     setError("");
+    const pfx = isWedge ? "v3mxw" : "v3mx";
     const sLbl = caseSide === "LEFT" ? "Kiri" : "Kanan";
     const mCenter = matT(-49.6, -49.8, 0);
     const dlMap = {
-      full: "v3mx_assembly_closed_LEFT.stl",
-      exploded: "v3mx_assembly_closed_LEFT.stl",
-      split: "v3mx_bottom_LEFT.stl",
-      bottom: `v3mx_bottom_${caseSide}.stl`,
-      plate: `v3mx_plate_${caseSide}.stl`,
-      shield: "v3mx_battery_shield.stl",
-      cover: `v3mx_mcu_cover_${caseSide}.stl`
+      full: isWedge ? "v3mxw_assembly_desk_LEFT.stl" : "v3mx_assembly_closed_LEFT.stl",
+      exploded: isWedge ? "v3mxw_assembly_desk_LEFT.stl" : "v3mx_assembly_closed_LEFT.stl",
+      split: `${pfx}_bottom_LEFT.stl`,
+      bottom: `${pfx}_bottom_${caseSide}.stl`,
+      plate: `${pfx}_plate_${caseSide}.stl`,
+      shield: `${pfx}_battery_shield.stl`,
+      cover: `${pfx}_mcu_cover_${caseSide}.stl`
     };
-    document.getElementById("downloadStlBtn").href = "/stl/" + encodeURIComponent(dlMap[v3mxPart] || "v3mx_assembly_closed_LEFT.stl");
-    document.getElementById("hudStatus").textContent = "Memuat case 9sweep v3 MX (slim flat 15.5 mm)...";
+    document.getElementById("downloadStlBtn").href = "/stl/" + encodeURIComponent(dlMap[v3mxPart] || dlMap.full);
+    document.getElementById("hudStatus").textContent = isWedge
+      ? "Memuat case 9sweep v3 MX Wedge (3.05 deg, 10.2 -> 15.5 mm)..."
+      : "Memuat case 9sweep v3 MX (slim flat 15.5 mm)...";
     try {
       if (v3mxPart === "split") {
         const [bL, pL, cL, bR, pR, cR] = await Promise.all([
-          getGpuMesh("v3mx_bottom_LEFT.stl", false),
-          getGpuMesh("v3mx_plate_LEFT.stl", false),
-          getGpuMesh("v3mx_mcu_cover_LEFT.stl", false),
-          getGpuMesh("v3mx_bottom_RIGHT.stl", false),
-          getGpuMesh("v3mx_plate_RIGHT.stl", false),
-          getGpuMesh("v3mx_mcu_cover_RIGHT.stl", false)
+          getGpuMesh(`${pfx}_bottom_LEFT.stl`, false),
+          getGpuMesh(`${pfx}_plate_LEFT.stl`, false),
+          getGpuMesh(`${pfx}_mcu_cover_LEFT.stl`, false),
+          getGpuMesh(`${pfx}_bottom_RIGHT.stl`, false),
+          getGpuMesh(`${pfx}_plate_RIGHT.stl`, false),
+          getGpuMesh(`${pfx}_mcu_cover_RIGHT.stl`, false)
         ]);
         const mL = matT(-116.0, -49.8, 0);
         const mR = matT(16.8, -49.8, 0);
@@ -1058,18 +1062,22 @@ Boleh minta screenshot estimasi total berat di slicer dan total harganya ya kak?
         ];
         radius = 128;
         const tris = bL.parsed.nTri + pL.parsed.nTri + cL.parsed.nTri + bR.parsed.nTri + pR.parsed.nTri + cR.parsed.nTri;
-        document.getElementById("hudTitle").textContent = "9sweep v3 MX | Full Split Flat (15.5 mm)";
+        document.getElementById("hudTitle").textContent = isWedge
+          ? "9sweep v3 MX Wedge | Full Split (3.05 deg)"
+          : "9sweep v3 MX | Full Split Flat (15.5 mm)";
         document.getElementById("stTris").textContent = tris.toLocaleString("id-ID");
-        document.getElementById("stSize").textContent = "104.3 x 105.0 x 15.5 mm";
-        document.getElementById("stVol").textContent = "~128.6 g max";
-        document.getElementById("stCost").textContent = "~Rp62.000";
-        document.getElementById("hudStatus").textContent = "Pasang kiri + kanan | 503048 bay + undercut 2.5 mm | tanpa kaki lipat";
+        document.getElementById("stSize").textContent = isWedge ? "104.3 x 105.0 x 10.2..15.5 mm" : "104.3 x 105.0 x 15.5 mm";
+        document.getElementById("stVol").textContent = isWedge ? "~105.0 g max" : "~126.8 g max";
+        document.getElementById("stCost").textContent = isWedge ? "~Rp50.000" : "~Rp61.000";
+        document.getElementById("hudStatus").textContent = isWedge
+          ? "Pasang kiri + kanan | 303048 rear bay (kanan MCU) | tanpa kaki lipat"
+          : "Pasang kiri + kanan | 503048 bay + undercut 2.5 mm | tanpa kaki lipat";
       } else if (v3mxPart === "full" || v3mxPart === "exploded") {
         const [bot, shd, plt, cov] = await Promise.all([
-          getGpuMesh(`v3mx_bottom_${caseSide}.stl`, false),
-          getGpuMesh("v3mx_battery_shield.stl", false),
-          getGpuMesh(`v3mx_plate_${caseSide}.stl`, false),
-          getGpuMesh(`v3mx_mcu_cover_${caseSide}.stl`, false)
+          getGpuMesh(`${pfx}_bottom_${caseSide}.stl`, false),
+          getGpuMesh(`${pfx}_battery_shield.stl`, false),
+          getGpuMesh(`${pfx}_plate_${caseSide}.stl`, false),
+          getGpuMesh(`${pfx}_mcu_cover_${caseSide}.stl`, false)
         ]);
         const isExp = v3mxPart === "exploded";
         sceneItems = [
@@ -1080,20 +1088,22 @@ Boleh minta screenshot estimasi total berat di slicer dan total harganya ya kak?
         ];
         radius = isExp ? 92 : 76;
         const tris = bot.parsed.nTri + shd.parsed.nTri + plt.parsed.nTri + cov.parsed.nTri;
-        document.getElementById("hudTitle").textContent = isExp
-          ? `9sweep v3 MX ${sLbl} | Exploded Stackup`
-          : `9sweep v3 MX ${sLbl} | Slim Flat (15.5 mm)`;
+        document.getElementById("hudTitle").textContent = isWedge
+          ? (isExp ? `9sweep v3 MX Wedge ${sLbl} | Exploded` : `9sweep v3 MX Wedge ${sLbl} | 3.05 deg`)
+          : (isExp ? `9sweep v3 MX ${sLbl} | Exploded Stackup` : `9sweep v3 MX ${sLbl} | Slim Flat (15.5 mm)`);
         document.getElementById("stTris").textContent = tris.toLocaleString("id-ID");
-        document.getElementById("stSize").textContent = "104.3 x 105.0 x 15.5 mm";
-        document.getElementById("stVol").textContent = "~64.3 g / sisi";
-        document.getElementById("stCost").textContent = "~Rp31.000 / sisi";
-        document.getElementById("hudStatus").textContent = "Tray + shield 0.6 mm + plate 1.5 mm + MCU cover | tanpa kaki lipat";
+        document.getElementById("stSize").textContent = isWedge ? "104.3 x 105.0 x 10.2..15.5 mm" : "104.3 x 105.0 x 15.5 mm";
+        document.getElementById("stVol").textContent = isWedge ? "~52.5 g / sisi" : "~63.4 g / sisi";
+        document.getElementById("stCost").textContent = isWedge ? "~Rp25.000 / sisi" : "~Rp30.500 / sisi";
+        document.getElementById("hudStatus").textContent = isWedge
+          ? "Depan 10.2 mm -> belakang 15.5 mm | 303048 rear bay + shield 0.6 mm"
+          : "Tray + shield 0.6 mm + plate 1.5 mm + MCU cover | tanpa kaki lipat";
       } else {
         const metaMap = {
-          bottom: { key: `v3mx_bottom_${caseSide}.stl`, title: `v3 MX Tray Bawah ${sLbl}`, sub: "x1 | 104.3x105x14 mm | 503048 bay + Luna-9 | flat", color: null, role: null },
-          plate:  { key: `v3mx_plate_${caseSide}.stl`, title: `v3 MX Plate ${sLbl} (1.5 mm)`, sub: "x1 | 18x cutout 14.1 mm + standoff 3.5 mm", color: activeAlphaColor, role: "alpha" },
-          shield: { key: "v3mx_battery_shield.stl", title: "v3 MX Battery Shield (0.6 mm)", sub: "x2 | Drop-in pelindung LiPo 503048", color: "#7f8e9d", role: null },
-          cover:  { key: `v3mx_mcu_cover_${caseSide}.stl`, title: `v3 MX MCU Cover ${sLbl}`, sub: "x1 | Snap-on + USB-C arch + /// vents", color: activeAccentColor, role: "accent" }
+          bottom: { key: `${pfx}_bottom_${caseSide}.stl`, title: `${isWedge ? "Wedge" : "v3 MX"} Tray Bawah ${sLbl}`, sub: isWedge ? "x1 | 10.2..15.5 mm wedge | 303048 rear bay + Luna-9" : "x1 | 104.3x105x14.1 mm | 503048 bay + Luna-9 | flat", color: null, role: null },
+          plate:  { key: `${pfx}_plate_${caseSide}.stl`, title: `${isWedge ? "Wedge" : "v3 MX"} Plate ${sLbl} (1.5 mm)`, sub: "x1 | 18x cutout 14.1 mm + standoff 3.5 mm", color: activeAlphaColor, role: "alpha" },
+          shield: { key: `${pfx}_battery_shield.stl`, title: `${isWedge ? "Wedge" : "v3 MX"} Battery Shield (0.6 mm)`, sub: isWedge ? "x2 | Drop-in pelindung LiPo 303048 (rear)" : "x2 | Drop-in pelindung LiPo 503048", color: "#7f8e9d", role: null },
+          cover:  { key: `${pfx}_mcu_cover_${caseSide}.stl`, title: `${isWedge ? "Wedge" : "v3 MX"} MCU Cover ${sLbl}`, sub: "x1 | Snap-on + USB-C arch + /// vents", color: activeAccentColor, role: "accent" }
         };
         const m = metaMap[v3mxPart];
         const gpu = await getGpuMesh(m.key, true);
@@ -1111,7 +1121,7 @@ Boleh minta screenshot estimasi total berat di slicer dan total harganya ya kak?
       }
       draw();
     } catch (e) {
-      setError("Gagal memuat v3 MX: " + e.message);
+      setError(`Gagal memuat ${isWedge ? "v3 MX Wedge" : "v3 MX"}: ` + e.message);
       document.getElementById("hudStatus").textContent = "Gagal memuat file STL v3 MX.";
     }
   }
@@ -1331,7 +1341,8 @@ Boleh minta screenshot estimasi total berat di slicer dan total harganya ya kak?
   function renderOptionBar() {
     const bar = document.getElementById("optionBar");
     bar.innerHTML = "";
-    if (mode === "v3mx") {
+    if (mode === "v3mx" || mode === "v3mxw") {
+      const isW = mode === "v3mxw";
       addDockTag(bar, "Bagian");
       [
         ["full", "Utuh"],
@@ -1343,17 +1354,17 @@ Boleh minta screenshot estimasi total berat di slicer dan total harganya ya kak?
         ["cover", "MCU Cover"]
       ].forEach(([id, lbl]) => {
         bar.appendChild(makeOptBtn(lbl, v3mxPart === id, () => {
-          v3mxPart = id; renderOptionBar(); loadV3mxView();
+          v3mxPart = id; renderOptionBar(); loadV3mxView(isW);
         }));
       });
       if (v3mxPart !== "split" && v3mxPart !== "shield") {
         addDockSep(bar);
         addDockTag(bar, "Sisi");
         bar.appendChild(makeOptBtn("Kiri", caseSide === "LEFT", () => {
-          caseSide = "LEFT"; renderOptionBar(); loadV3mxView();
+          caseSide = "LEFT"; renderOptionBar(); loadV3mxView(isW);
         }));
         bar.appendChild(makeOptBtn("Kanan", caseSide === "RIGHT", () => {
-          caseSide = "RIGHT"; renderOptionBar(); loadV3mxView();
+          caseSide = "RIGHT"; renderOptionBar(); loadV3mxView(isW);
         }));
       }
     } else if (mode === "split") {
@@ -1429,7 +1440,8 @@ Boleh minta screenshot estimasi total berat di slicer dan total harganya ya kak?
     mode = nextMode;
     document.querySelectorAll(".mode-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
     renderOptionBar();
-    if (mode === "v3mx") return loadV3mxView();
+    if (mode === "v3mx") return loadV3mxView(false);
+    if (mode === "v3mxw") return loadV3mxView(true);
     if (mode === "split") return loadSplitView();
     if (mode === "case") return loadActiveCase();
     if (mode === "keycaps") {

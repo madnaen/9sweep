@@ -67,7 +67,15 @@ const STL_FILES = {
   "v3mx_plate_LEFT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v3-mx/9sweep_v3_mx_plate_LEFT.stl"),
   "v3mx_plate_RIGHT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v3-mx/9sweep_v3_mx_plate_RIGHT.stl"),
   "v3mx_mcu_cover_LEFT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v3-mx/9sweep_v3_mx_mcu_cover_LEFT.stl"),
-  "v3mx_mcu_cover_RIGHT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v3-mx/9sweep_v3_mx_mcu_cover_RIGHT.stl")
+  "v3mx_mcu_cover_RIGHT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v3-mx/9sweep_v3_mx_mcu_cover_RIGHT.stl"),
+  "v3mxw_assembly_desk_LEFT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v3-mx-wedge/9sweep_v3_mx_wedge_assembly_desk_LEFT.stl"),
+  "v3mxw_bottom_LEFT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v3-mx-wedge/9sweep_v3_mx_wedge_bottom_LEFT.stl"),
+  "v3mxw_bottom_RIGHT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v3-mx-wedge/9sweep_v3_mx_wedge_bottom_RIGHT.stl"),
+  "v3mxw_battery_shield.stl": path.join(REPO_ROOT, "cad/9sweep-case-v3-mx-wedge/9sweep_v3_mx_wedge_battery_shield.stl"),
+  "v3mxw_plate_LEFT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v3-mx-wedge/9sweep_v3_mx_wedge_plate_LEFT.stl"),
+  "v3mxw_plate_RIGHT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v3-mx-wedge/9sweep_v3_mx_wedge_plate_RIGHT.stl"),
+  "v3mxw_mcu_cover_LEFT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v3-mx-wedge/9sweep_v3_mx_wedge_mcu_cover_LEFT.stl"),
+  "v3mxw_mcu_cover_RIGHT.stl": path.join(REPO_ROOT, "cad/9sweep-case-v3-mx-wedge/9sweep_v3_mx_wedge_mcu_cover_RIGHT.stl")
 };
 
 function sendJson(res, status, payload) {
