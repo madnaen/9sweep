@@ -39,6 +39,12 @@ Case modular 3D print (`Silver Mono`, **flat tanpa kaki lipat**, bevel undercut 
 | `9sweep_v3_mx_plate_RIGHT.{step,stl}` | 1 | `104.3 x 88.9 x 5.0` | `~7.2 g` |
 | `9sweep_v3_mx_mcu_cover_LEFT.{step,stl}` | 1 | `40.8 x 25.6 x 8.1` | `~2.6 g` |
 | `9sweep_v3_mx_mcu_cover_RIGHT.{step,stl}` | 1 | `40.8 x 25.6 x 8.1` | `~2.6 g` |
+| `9sweep_v3_mx_acc_cover_LEFT.{step,stl}` | 1 | `63.5 x 21.2 x 8.1` | `~2.7 g` |
+| `9sweep_v3_mx_acc_cover_RIGHT.{step,stl}` | 1 | `63.5 x 21.2 x 8.1` | `~2.7 g` |
+| `9sweep_v3_mx_acc_cover_blank_LEFT.{step,stl}` | opsional | `63.5 x 21.2 x 8.1` | `~3.2 g` |
+| `9sweep_v3_mx_acc_cover_blank_RIGHT.{step,stl}` | opsional | `63.5 x 21.2 x 8.1` | `~3.2 g` |
+
+*\*Visor kanan presisi (`acc_cover`) duduk sejajar `0.20 mm` di kanan `mcu_cover`, mengikuti kontur stepped plate `M0/I0/N0` dan chamfer diagonal PCB, serta tetap membuka baut `H3` (`>= 1.25 mm`). Tersedia dua opsi: `OLED+EC11` (window bevel `27.0 x 8.2 mm` + lubang `EC11 Ø10.5 mm`) dan `blank` (bar polos motif `///`). Total 1 pasang lengkap dengan `acc_cover OLED+EC11`: `~132.3 g` (`~Rp63.000` max @ 78% PETG).*
 
 ## Hardware Tambahan (BOM)
 - `8x` Baut **M2.5 x 10 mm** (atau `12 mm`) **countersunk flat-head (`FHCS`)**

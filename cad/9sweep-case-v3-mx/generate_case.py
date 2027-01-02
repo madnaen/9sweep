@@ -748,6 +748,147 @@ def build_mcu_cover_left() -> cq.Shape:
 
 
 # ---------------------------------------------------------------------------
+# 5. Precision Right-Side Accessory Visor Cover (OLED + EC11 or Blank Bar)
+# ---------------------------------------------------------------------------
+def build_acc_cover_left(with_cutouts: bool = True) -> cq.Shape:
+    """Precision snap-on visor right of MCU cover matching bay_poly & PCB chamfer."""
+    z0, z1 = PLATE_BOT, COVER_Z1
+    roof_t = 1.60
+    cw = 1.80
+    x_left = 38.20                       # Crisp 0.20 mm seam beside MCU cover (X=38.00)
+
+    # Exact outer silhouette = PCB outer outline (+OUTER_OFF) clipped to stepped right bay
+    step_pts = [
+        (x_left, 85.4),                  # Matches M0 plate bar
+        (57.8,   85.4),
+        (57.8,   83.2),                  # Matches I0 plate bar
+        (77.2,   83.2),
+        (77.2,   81.2),                  # Matches N0 plate bar
+        (92.4,   81.2),                  # Stops left of H3 countersunk head (95.6, 82.5)
+        (92.4,   86.2),                  # Clears H3 cleanly by >= 1.25 mm!
+        (106.0,  86.2),
+        (106.0,  106.0),
+        (x_left, 106.0),
+    ]
+    step_mask = (
+        cq.Workplane("XY")
+        .workplane(offset=z0)
+        .polyline(step_pts)
+        .close()
+        .extrude(z1 - z0)
+    )
+    outer_full = extrude_outline(OUTER_OFF, z0, z1)
+    outer = outer_full.intersect(step_mask)
+
+    # Smooth subtle 0.85 mm top bevel matching MCU cover aesthetic
+    try:
+        outer = outer.edges(">Z").chamfer(0.85)
+    except Exception:
+        pass
+
+    # Hollow interior preserving crisp 1.8 mm perimeter wall + 1.6 mm solid roof
+    inner_step_pts = [
+        (x_left + cw, 85.4 + cw),
+        (57.8 + cw,   85.4 + cw),
+        (57.8 + cw,   83.2 + cw),
+        (77.2 + cw,   83.2 + cw),
+        (77.2 + cw,   81.2 + cw),
+        (92.4 - cw,   81.2 + cw),
+        (92.4 - cw,   86.2 + cw),
+        (104.0,       86.2 + cw),
+        (104.0,       104.0),
+        (x_left + cw, 104.0),
+    ]
+    inner_mask = (
+        cq.Workplane("XY")
+        .workplane(offset=z0 - 0.1)
+        .polyline(inner_step_pts)
+        .close()
+        .extrude((z1 - roof_t) - z0 + 0.1)
+    )
+    inner_full = extrude_outline(OUTER_OFF - cw, z0 - 0.1, z1 - roof_t)
+    inner = inner_full.intersect(inner_mask)
+    cov = outer.cut(inner)
+
+    if with_cutouts:
+        # 1. Precision bevelled window for 0.91" 128x32 OLED (active screen ~22.4 x 5.6 mm)
+        #    Centered horizontally over the flat rear visor strip between MCU (38) and EC11 (79.6)
+        oled_cx, oled_cy = 58.2, 93.0
+        oled_w, oled_h = 27.0, 8.2
+        oled_cut = (
+            cq.Workplane("XY")
+            .workplane(offset=z1 - roof_t - 0.2)
+            .center(oled_cx, oled_cy)
+            .rect(oled_w, oled_h)
+            .extrude(roof_t + 0.5)
+            .edges("|Z")
+            .fillet(0.9)
+        )
+        # Outer 45 deg crisp bezel chamfer frame around OLED window
+        oled_bez = (
+            cq.Workplane("XY")
+            .workplane(offset=z1 + 0.05)
+            .center(oled_cx, oled_cy)
+            .rect(oled_w + 1.5, oled_h + 1.5)
+            .workplane(offset=-0.80)
+            .rect(oled_w - 0.1, oled_h - 0.1)
+            .loft(combine=True)
+        )
+        cov = cov.cut(oled_cut).cut(oled_bez)
+
+        # 2. Precision circular shaft/collar cutout centered EXACTLY at EC11 (spec.ENC_CX, ENC_CY)
+        enc_x, enc_y = to_cad(spec.ENC_CX, spec.ENC_CY)
+        enc_cut = (
+            cq.Workplane("XY")
+            .workplane(offset=z1 - roof_t - 0.2)
+            .center(enc_x, enc_y)
+            .circle(5.25)                 # Ø10.5 mm clears EC11 M7 collar/nut cleanly
+            .extrude(roof_t + 0.5)
+        )
+        enc_bez = (
+            cq.Workplane("XY")
+            .workplane(offset=z1 + 0.05)
+            .center(enc_x, enc_y)
+            .circle(5.95)
+            .workplane(offset=-0.70)
+            .circle(5.20)
+            .loft(combine=True)
+        )
+        cov = cov.cut(enc_cut).cut(enc_bez)
+    else:
+        # Subtle decorative 3-slot shallow ridge motif on blank visor (0.35 mm deep, closed!)
+        for i in range(3):
+            vx = 56.0 + i * 5.0
+            slit = (
+                cq.Workplane("XY")
+                .workplane(offset=z1 - 0.35)
+                .center(vx, 93.0)
+                .slot2D(8.5, 1.5, angle=68)
+                .extrude(0.50)
+            )
+            cov = cov.cut(slit)
+
+    # Internal snap-fit lip tabs fused cleanly into inner back wall & left inner wall (solids=1!)
+    lip_h = 1.80
+    lip_back = (
+        cq.Workplane("XY")
+        .workplane(offset=z0 - lip_h)
+        .center(61.0, spec.BOARD_H + PCB_FIT - 0.55)
+        .rect(34.0, 1.3)
+        .extrude(lip_h + (z1 - roof_t - z0) + 0.1)
+    )
+    lip_left = (
+        cq.Workplane("XY")
+        .workplane(offset=z0 - lip_h)
+        .center(x_left + cw - 0.55, 93.2)
+        .rect(1.3, 6.0)
+        .extrude(lip_h + (z1 - roof_t - z0) + 0.1)
+    )
+    cov = cov.union(lip_back).union(lip_left)
+    return cov.val()
+
+
+# ---------------------------------------------------------------------------
 # Helpers: Export & Assembly Preview
 # ---------------------------------------------------------------------------
 def export_pair(name: str, shape: cq.Shape):
@@ -792,10 +933,15 @@ def main():
     cov_l = build_mcu_cover_left()
     cov_r = mirror_left_to_right(cov_l)
 
+    acc_l = build_acc_cover_left(with_cutouts=True)
+    acc_r = mirror_left_to_right(acc_l)
+    acc_blk_l = build_acc_cover_left(with_cutouts=False)
+    acc_blk_r = mirror_left_to_right(acc_blk_l)
+
     # Export all production parts
     parts = [
-        ("9sweep_v3_mx_bottom_LEFT",      bot_l,   1),
-        ("9sweep_v3_mx_bottom_RIGHT",     bot_r,   1),
+        ("9sweep_v3_mx_bottom_LEFT",           bot_l,     1),
+        ("9sweep_v3_mx_bottom_RIGHT",          bot_r,     1),
     ]
     asm_parts = [bot_l]
     if HAS_UNDER_BAY:
@@ -803,12 +949,16 @@ def main():
         parts.append(("9sweep_v3_mx_battery_shield", shield, 2))
         asm_parts.append(shield)
     parts.extend([
-        ("9sweep_v3_mx_plate_LEFT",       plate_l, 1),
-        ("9sweep_v3_mx_plate_RIGHT",      plate_r, 1),
-        ("9sweep_v3_mx_mcu_cover_LEFT",   cov_l,   1),
-        ("9sweep_v3_mx_mcu_cover_RIGHT",  cov_r,   1),
+        ("9sweep_v3_mx_plate_LEFT",            plate_l,   1),
+        ("9sweep_v3_mx_plate_RIGHT",           plate_r,   1),
+        ("9sweep_v3_mx_mcu_cover_LEFT",        cov_l,     1),
+        ("9sweep_v3_mx_mcu_cover_RIGHT",       cov_r,     1),
+        ("9sweep_v3_mx_acc_cover_LEFT",        acc_l,     1),
+        ("9sweep_v3_mx_acc_cover_RIGHT",       acc_r,     1),
+        ("9sweep_v3_mx_acc_cover_blank_LEFT",  acc_blk_l, 0),
+        ("9sweep_v3_mx_acc_cover_blank_RIGHT", acc_blk_r, 0),
     ])
-    asm_parts.extend([plate_l, cov_l])
+    asm_parts.extend([plate_l, cov_l, acc_l])
 
     total_g = 0.0
     print("\n--- Exported Parts ---")
