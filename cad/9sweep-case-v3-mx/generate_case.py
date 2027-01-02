@@ -889,6 +889,175 @@ def build_acc_cover_left(with_cutouts: bool = True) -> cq.Shape:
 
 
 # ---------------------------------------------------------------------------
+# 6. Unified Full-Width Seamless Visor Bar (MCU + OLED/EC11 or Polos)
+# ---------------------------------------------------------------------------
+def build_unified_visor_left(with_cutouts: bool = True) -> cq.Shape:
+    """Single seamless snap-on visor spanning X=-2.75..101.69 (zero middle seam)."""
+    z0, z1 = PLATE_BOT, COVER_Z1
+    roof_t = 1.60
+    cw = 1.80
+    x0 = -OUTER_OFF
+
+    # Continuous stepped front profile matching MCU bay (Y=76.8) -> M0 (85.4) -> I0 (83.2) -> N0 (81.2) -> H3 (86.2)
+    outer_poly = [
+        (x0,    76.8),
+        (38.0,  76.8),
+        (38.0,  85.4),
+        (57.8,  85.4),
+        (57.8,  83.2),
+        (77.2,  83.2),
+        (77.2,  81.2),
+        (92.4,  81.2),
+        (92.4,  86.2),
+        (106.0, 86.2),
+        (106.0, 106.0),
+        (x0,    106.0),
+    ]
+    mask = (
+        cq.Workplane("XY")
+        .workplane(offset=z0)
+        .polyline(outer_poly)
+        .close()
+        .extrude(z1 - z0)
+    )
+    outer = extrude_outline(OUTER_OFF, z0, z1).intersect(mask)
+
+    # Single unified top bevel all the way around (smooth crisp molded look!)
+    try:
+        outer = outer.edges(">Z").chamfer(0.85)
+    except Exception:
+        pass
+
+    # Single unified hollow cavity (NO divider wall at X=38!)
+    inner_poly = [
+        (x0 + cw,   76.8 + cw),
+        (38.0 - cw, 76.8 + cw),
+        (38.0 - cw, 85.4 + cw),
+        (57.8 + cw, 85.4 + cw),
+        (57.8 + cw, 83.2 + cw),
+        (77.2 + cw, 83.2 + cw),
+        (77.2 + cw, 81.2 + cw),
+        (92.4 - cw, 81.2 + cw),
+        (92.4 - cw, 86.2 + cw),
+        (104.0,     86.2 + cw),
+        (104.0,     104.0),
+        (x0 + cw,   104.0),
+    ]
+    in_mask = (
+        cq.Workplane("XY")
+        .workplane(offset=z0 - 0.1)
+        .polyline(inner_poly)
+        .close()
+        .extrude((z1 - roof_t) - z0 + 0.1)
+    )
+    inner = extrude_outline(OUTER_OFF - cw, z0 - 0.1, z1 - roof_t).intersect(in_mask)
+    cov = outer.cut(inner)
+
+    # USB-C arch cutout centered at MCU Y_cad = 87.40
+    _, mcu_y = to_cad(spec.MCU_CX, spec.MCU_CY)
+    usbc = (
+        cq.Workplane("XY")
+        .workplane(offset=z0 - 0.1)
+        .center(x0 + 1.0, mcu_y)
+        .rect(6.0, 14.0)
+        .extrude(5.2)
+        .edges("|X and >Z")
+        .fillet(1.6)
+    )
+    cov = cov.cut(usbc)
+
+    # 3x slanted visor vent slits (///) over nRF52840 SuperMini (X=17.6 center)
+    mcu_cx_v = 17.6
+    for i in range(3):
+        vx = mcu_cx_v - 4.5 + i * 4.5
+        vent = (
+            cq.Workplane("XY")
+            .workplane(offset=z1 - roof_t - 0.2)
+            .center(vx, 89.6)
+            .slot2D(10.5, 1.9, angle=68)
+            .extrude(roof_t + 0.5)
+        )
+        cov = cov.cut(vent)
+
+    if with_cutouts:
+        # Precision bevelled window for 0.91" 128x32 OLED
+        oled_cx, oled_cy = 58.2, 93.0
+        oled_w, oled_h = 27.0, 8.2
+        oled_cut = (
+            cq.Workplane("XY")
+            .workplane(offset=z1 - roof_t - 0.2)
+            .center(oled_cx, oled_cy)
+            .rect(oled_w, oled_h)
+            .extrude(roof_t + 0.5)
+            .edges("|Z")
+            .fillet(0.9)
+        )
+        oled_bez = (
+            cq.Workplane("XY")
+            .workplane(offset=z1 + 0.05)
+            .center(oled_cx, oled_cy)
+            .rect(oled_w + 1.5, oled_h + 1.5)
+            .workplane(offset=-0.80)
+            .rect(oled_w - 0.1, oled_h - 0.1)
+            .loft(combine=True)
+        )
+        cov = cov.cut(oled_cut).cut(oled_bez)
+
+        # Precision circular shaft/collar cutout centered EXACTLY at EC11
+        enc_x, enc_y = to_cad(spec.ENC_CX, spec.ENC_CY)
+        enc_cut = (
+            cq.Workplane("XY")
+            .workplane(offset=z1 - roof_t - 0.2)
+            .center(enc_x, enc_y)
+            .circle(5.25)
+            .extrude(roof_t + 0.5)
+        )
+        enc_bez = (
+            cq.Workplane("XY")
+            .workplane(offset=z1 + 0.05)
+            .center(enc_x, enc_y)
+            .circle(5.95)
+            .workplane(offset=-0.70)
+            .circle(5.20)
+            .loft(combine=True)
+        )
+        cov = cov.cut(enc_cut).cut(enc_bez)
+    else:
+        # Subtle matching shallow 3-slot motif on closed right section (0.35 mm deep)
+        for i in range(3):
+            vx = 56.0 + i * 5.0
+            slit = (
+                cq.Workplane("XY")
+                .workplane(offset=z1 - 0.35)
+                .center(vx, 93.0)
+                .slot2D(8.5, 1.5, angle=68)
+                .extrude(0.50)
+            )
+            cov = cov.cut(slit)
+
+    # Single continuous solid snap-fit rear lip along tray inner back wall (X=4.0..79.0)
+    # Clears U1 (<=96.3), J1L (<=97.7), OLED window (<=97.1), and top-right diagonal wall!
+    lip_h = 1.80
+    lip_back = (
+        cq.Workplane("XY")
+        .workplane(offset=z0 - lip_h)
+        .center(41.5, spec.BOARD_H + PCB_FIT - 0.55)
+        .rect(75.0, 1.3)
+        .extrude(lip_h + (z1 - roof_t - z0) + 0.1)
+    )
+    # Tiny alignment tab along the inner step edge at X=37.45 (fused into outer wall)
+    peg_mid = (
+        cq.Workplane("XY")
+        .workplane(offset=z0 - lip_h)
+        .center(37.25, 81.5)
+        .rect(1.3, 4.0)
+        .extrude(lip_h + (z1 - roof_t - z0) + 0.1)
+    )
+    cov = cov.union(lip_back).union(peg_mid)
+    return cov.val()
+
+
+# ---------------------------------------------------------------------------
 # Helpers: Export & Assembly Preview
 # ---------------------------------------------------------------------------
 def export_pair(name: str, shape: cq.Shape):
@@ -938,10 +1107,15 @@ def main():
     acc_blk_l = build_acc_cover_left(with_cutouts=False)
     acc_blk_r = mirror_left_to_right(acc_blk_l)
 
-    # Export all production parts
+    visor_l = build_unified_visor_left(with_cutouts=True)
+    visor_r = mirror_left_to_right(visor_l)
+    visor_blk_l = build_unified_visor_left(with_cutouts=False)
+    visor_blk_r = mirror_left_to_right(visor_blk_l)
+
+    # Export all production parts (unified full visor is default; split covers retained as optional)
     parts = [
-        ("9sweep_v3_mx_bottom_LEFT",           bot_l,     1),
-        ("9sweep_v3_mx_bottom_RIGHT",          bot_r,     1),
+        ("9sweep_v3_mx_bottom_LEFT",           bot_l,       1),
+        ("9sweep_v3_mx_bottom_RIGHT",          bot_r,       1),
     ]
     asm_parts = [bot_l]
     if HAS_UNDER_BAY:
@@ -949,16 +1123,20 @@ def main():
         parts.append(("9sweep_v3_mx_battery_shield", shield, 2))
         asm_parts.append(shield)
     parts.extend([
-        ("9sweep_v3_mx_plate_LEFT",            plate_l,   1),
-        ("9sweep_v3_mx_plate_RIGHT",           plate_r,   1),
-        ("9sweep_v3_mx_mcu_cover_LEFT",        cov_l,     1),
-        ("9sweep_v3_mx_mcu_cover_RIGHT",       cov_r,     1),
-        ("9sweep_v3_mx_acc_cover_LEFT",        acc_l,     1),
-        ("9sweep_v3_mx_acc_cover_RIGHT",       acc_r,     1),
-        ("9sweep_v3_mx_acc_cover_blank_LEFT",  acc_blk_l, 0),
-        ("9sweep_v3_mx_acc_cover_blank_RIGHT", acc_blk_r, 0),
+        ("9sweep_v3_mx_plate_LEFT",            plate_l,     1),
+        ("9sweep_v3_mx_plate_RIGHT",           plate_r,     1),
+        ("9sweep_v3_mx_visor_LEFT",            visor_l,     1),
+        ("9sweep_v3_mx_visor_RIGHT",           visor_r,     1),
+        ("9sweep_v3_mx_visor_blank_LEFT",      visor_blk_l, 0),
+        ("9sweep_v3_mx_visor_blank_RIGHT",     visor_blk_r, 0),
+        ("9sweep_v3_mx_mcu_cover_LEFT",        cov_l,       0),
+        ("9sweep_v3_mx_mcu_cover_RIGHT",       cov_r,       0),
+        ("9sweep_v3_mx_acc_cover_LEFT",        acc_l,       0),
+        ("9sweep_v3_mx_acc_cover_RIGHT",       acc_r,       0),
+        ("9sweep_v3_mx_acc_cover_blank_LEFT",  acc_blk_l,   0),
+        ("9sweep_v3_mx_acc_cover_blank_RIGHT", acc_blk_r,   0),
     ])
-    asm_parts.extend([plate_l, cov_l, acc_l])
+    asm_parts.extend([plate_l, visor_l])
 
     total_g = 0.0
     print("\n--- Exported Parts ---")

@@ -1028,7 +1028,7 @@ Boleh minta screenshot estimasi total berat di slicer dan total harganya ya kak?
     const pfx = isWedge ? "v3mxw" : "v3mx";
     const sLbl = caseSide === "LEFT" ? "Kiri" : "Kanan";
     const mCenter = matT(-49.6, -49.8, 0);
-    const accKey = (side) => v3mxVisor === "blank" ? `v3mx_acc_cover_blank_${side}.stl` : `v3mx_acc_cover_${side}.stl`;
+    const visorKey = (side) => v3mxVisor === "blank" ? `v3mx_visor_blank_${side}.stl` : `v3mx_visor_${side}.stl`;
     const dlMap = {
       full: isWedge ? "v3mxw_assembly_desk_LEFT.stl" : "v3mx_assembly_closed_LEFT.stl",
       exploded: isWedge ? "v3mxw_assembly_desk_LEFT.stl" : "v3mx_assembly_closed_LEFT.stl",
@@ -1036,8 +1036,7 @@ Boleh minta screenshot estimasi total berat di slicer dan total harganya ya kak?
       bottom: `${pfx}_bottom_${caseSide}.stl`,
       plate: `${pfx}_plate_${caseSide}.stl`,
       shield: `${pfx}_battery_shield.stl`,
-      cover: `${pfx}_mcu_cover_${caseSide}.stl`,
-      acc: accKey(caseSide)
+      visor: visorKey(caseSide)
     };
     document.getElementById("downloadStlBtn").href = "/stl/" + encodeURIComponent(dlMap[v3mxPart] || dlMap.full);
     document.getElementById("hudStatus").textContent = isWedge
@@ -1048,93 +1047,76 @@ Boleh minta screenshot estimasi total berat di slicer dan total harganya ya kak?
         const loads = [
           getGpuMesh(`${pfx}_bottom_LEFT.stl`, false),
           getGpuMesh(`${pfx}_plate_LEFT.stl`, false),
-          getGpuMesh(`${pfx}_mcu_cover_LEFT.stl`, false),
           getGpuMesh(`${pfx}_bottom_RIGHT.stl`, false),
-          getGpuMesh(`${pfx}_plate_RIGHT.stl`, false),
-          getGpuMesh(`${pfx}_mcu_cover_RIGHT.stl`, false)
+          getGpuMesh(`${pfx}_plate_RIGHT.stl`, false)
         ];
-        if (v3mxVisor !== "none") {
-          loads.push(getGpuMesh(accKey("LEFT"), false), getGpuMesh(accKey("RIGHT"), false));
+        if (v3mxVisor === "none") {
+          loads.push(getGpuMesh(`${pfx}_mcu_cover_LEFT.stl`, false), getGpuMesh(`${pfx}_mcu_cover_RIGHT.stl`, false));
+        } else {
+          loads.push(getGpuMesh(visorKey("LEFT"), false), getGpuMesh(visorKey("RIGHT"), false));
         }
-        const res = await Promise.all(loads);
-        const [bL, pL, cL, bR, pR, cR] = res;
+        const [bL, pL, bR, pR, vL, vR] = await Promise.all(loads);
         const mL = matT(-116.0, -49.8, 0);
         const mR = matT(16.8, -49.8, 0);
         sceneItems = [
           { vbo: bL.vbo, count: bL.count, model: mL, useCaseColor: true },
           { vbo: pL.vbo, count: pL.count, model: mL, color: activeAlphaColor, role: "alpha" },
-          { vbo: cL.vbo, count: cL.count, model: mL, color: activeAccentColor, role: "accent" },
+          { vbo: vL.vbo, count: vL.count, model: mL, color: activeAccentColor, role: "accent" },
           { vbo: bR.vbo, count: bR.count, model: mR, useCaseColor: true },
           { vbo: pR.vbo, count: pR.count, model: mR, color: activeAlphaColor, role: "alpha" },
-          { vbo: cR.vbo, count: cR.count, model: mR, color: activeAccentColor, role: "accent" }
+          { vbo: vR.vbo, count: vR.count, model: mR, color: activeAccentColor, role: "accent" }
         ];
-        let tris = bL.parsed.nTri + pL.parsed.nTri + cL.parsed.nTri + bR.parsed.nTri + pR.parsed.nTri + cR.parsed.nTri;
-        if (v3mxVisor !== "none") {
-          const aL = res[6], aR = res[7];
-          sceneItems.push(
-            { vbo: aL.vbo, count: aL.count, model: mL, color: activeAccentColor, role: "accent" },
-            { vbo: aR.vbo, count: aR.count, model: mR, color: activeAccentColor, role: "accent" }
-          );
-          tris += aL.parsed.nTri + aR.parsed.nTri;
-        }
+        const tris = bL.parsed.nTri + pL.parsed.nTri + vL.parsed.nTri + bR.parsed.nTri + pR.parsed.nTri + vR.parsed.nTri;
         radius = 128;
-        const visorTxt = v3mxVisor === "oled" ? " + visor OLED+EC11" : (v3mxVisor === "blank" ? " + visor polos" : "");
+        const visorTxt = v3mxVisor === "oled" ? " | Visor 1-piece OLED+EC11" : (v3mxVisor === "blank" ? " | Visor 1-piece polos" : " | MCU cover saja");
         document.getElementById("hudTitle").textContent = (isWedge
           ? "9sweep v3 MX Wedge | Full Split (3.05 deg)"
           : "9sweep v3 MX | Full Split Flat (15.5 mm)") + visorTxt;
         document.getElementById("stTris").textContent = tris.toLocaleString("id-ID");
         document.getElementById("stSize").textContent = isWedge ? "104.3 x 105.0 x 10.2..15.5 mm" : "104.3 x 105.0 x 15.5 mm";
-        const gTot = (isWedge ? 105.0 : 126.8) + (v3mxVisor === "none" ? 0 : (v3mxVisor === "blank" ? 6.4 : 5.4));
+        const gTot = (isWedge ? 99.8 : 121.5) + (v3mxVisor === "none" ? 5.2 : (v3mxVisor === "blank" ? 11.6 : 10.6));
         document.getElementById("stVol").textContent = `~${gTot.toFixed(1)} g max`;
         document.getElementById("stCost").textContent = `~Rp${Math.round(gTot * 480 / 1000) * 1000}`;
-        document.getElementById("hudStatus").textContent = isWedge
-          ? "Pasang kiri + kanan | 303048 rear bay (kanan MCU)" + visorTxt
-          : "Pasang kiri + kanan | 503048 bay + undercut 2.5 mm" + visorTxt;
+        document.getElementById("hudStatus").textContent = (isWedge
+          ? "Pasang kiri + kanan | 303048 rear bay"
+          : "Pasang kiri + kanan | 503048 bay + undercut 2.5 mm") + visorTxt;
       } else if (v3mxPart === "full" || v3mxPart === "exploded") {
-        const loads = [
+        const topKey = v3mxVisor === "none" ? `${pfx}_mcu_cover_${caseSide}.stl` : visorKey(caseSide);
+        const [bot, shd, plt, top] = await Promise.all([
           getGpuMesh(`${pfx}_bottom_${caseSide}.stl`, false),
           getGpuMesh(`${pfx}_battery_shield.stl`, false),
           getGpuMesh(`${pfx}_plate_${caseSide}.stl`, false),
-          getGpuMesh(`${pfx}_mcu_cover_${caseSide}.stl`, false)
-        ];
-        if (v3mxVisor !== "none") loads.push(getGpuMesh(accKey(caseSide), false));
-        const res = await Promise.all(loads);
-        const [bot, shd, plt, cov] = res;
+          getGpuMesh(topKey, false)
+        ]);
         const isExp = v3mxPart === "exploded";
         sceneItems = [
           { vbo: bot.vbo, count: bot.count, model: mCenter, useCaseColor: true },
           { vbo: shd.vbo, count: shd.count, model: isExp ? matT(-49.6, -49.8, 16) : mCenter, color: "#7f8e9d" },
           { vbo: plt.vbo, count: plt.count, model: isExp ? matT(-49.6, -49.8, 32) : mCenter, color: activeAlphaColor, role: "alpha" },
-          { vbo: cov.vbo, count: cov.count, model: isExp ? matT(-49.6, -49.8, 48) : mCenter, color: activeAccentColor, role: "accent" }
+          { vbo: top.vbo, count: top.count, model: isExp ? matT(-49.6, -49.8, 48) : mCenter, color: activeAccentColor, role: "accent" }
         ];
-        let tris = bot.parsed.nTri + shd.parsed.nTri + plt.parsed.nTri + cov.parsed.nTri;
-        if (v3mxVisor !== "none") {
-          const acc = res[4];
-          sceneItems.push({ vbo: acc.vbo, count: acc.count, model: isExp ? matT(-49.6, -49.8, 48) : mCenter, color: activeAccentColor, role: "accent" });
-          tris += acc.parsed.nTri;
-        }
+        const tris = bot.parsed.nTri + shd.parsed.nTri + plt.parsed.nTri + top.parsed.nTri;
         radius = isExp ? 92 : 76;
-        const visorTxt = v3mxVisor === "oled" ? " + Visor OLED/EC11" : (v3mxVisor === "blank" ? " + Visor Polos" : "");
+        const visorTxt = v3mxVisor === "oled" ? " | Visor 1-piece OLED+EC11" : (v3mxVisor === "blank" ? " | Visor 1-piece polos" : " | MCU cover saja");
         document.getElementById("hudTitle").textContent = (isWedge
           ? (isExp ? `9sweep v3 MX Wedge ${sLbl} | Exploded` : `9sweep v3 MX Wedge ${sLbl} | 3.05 deg`)
           : (isExp ? `9sweep v3 MX ${sLbl} | Exploded Stackup` : `9sweep v3 MX ${sLbl} | Slim Flat (15.5 mm)`)) + visorTxt;
         document.getElementById("stTris").textContent = tris.toLocaleString("id-ID");
         document.getElementById("stSize").textContent = isWedge ? "104.3 x 105.0 x 10.2..15.5 mm" : "104.3 x 105.0 x 15.5 mm";
-        const gSide = (isWedge ? 52.5 : 63.4) + (v3mxVisor === "none" ? 0 : (v3mxVisor === "blank" ? 3.2 : 2.7));
+        const gSide = (isWedge ? 49.9 : 60.8) + (v3mxVisor === "none" ? 2.6 : (v3mxVisor === "blank" ? 5.8 : 5.3));
         document.getElementById("stVol").textContent = `~${gSide.toFixed(1)} g / sisi`;
         document.getElementById("stCost").textContent = `~Rp${Math.round(gSide * 480 / 1000) * 1000} / sisi`;
-        document.getElementById("hudStatus").textContent = isWedge
-          ? "Depan 10.2 mm -> belakang 15.5 mm | 303048 rear bay" + visorTxt
-          : "Tray + shield 0.6 mm + plate 1.5 mm + MCU cover" + visorTxt;
+        document.getElementById("hudStatus").textContent = (isWedge
+          ? "Depan 10.2 mm -> belakang 15.5 mm | 303048 rear bay"
+          : "Tray + shield 0.6 mm + plate 1.5 mm") + visorTxt;
       } else {
         const metaMap = {
           bottom: { key: `${pfx}_bottom_${caseSide}.stl`, title: `${isWedge ? "Wedge" : "v3 MX"} Tray Bawah ${sLbl}`, sub: isWedge ? "x1 | 10.2..15.5 mm wedge | 303048 rear bay + Luna-9" : "x1 | 104.3x105x14.1 mm | 503048 bay + Luna-9 | flat", color: null, role: null },
           plate:  { key: `${pfx}_plate_${caseSide}.stl`, title: `${isWedge ? "Wedge" : "v3 MX"} Plate ${sLbl} (1.5 mm)`, sub: "x1 | 18x cutout 14.1 mm + standoff 3.5 mm", color: activeAlphaColor, role: "alpha" },
           shield: { key: `${pfx}_battery_shield.stl`, title: `${isWedge ? "Wedge" : "v3 MX"} Battery Shield (0.6 mm)`, sub: isWedge ? "x2 | Drop-in pelindung LiPo 303048 (rear)" : "x2 | Drop-in pelindung LiPo 503048", color: "#7f8e9d", role: null },
-          cover:  { key: `${pfx}_mcu_cover_${caseSide}.stl`, title: `${isWedge ? "Wedge" : "v3 MX"} MCU Cover ${sLbl}`, sub: "x1 | Snap-on + USB-C arch + /// vents", color: activeAccentColor, role: "accent" },
-          acc:    { key: accKey(caseSide), title: `Visor Kanan ${sLbl} (${v3mxVisor === "blank" ? "Polos" : "OLED + EC11"})`, sub: v3mxVisor === "blank" ? "x1 | Tutup rapat kanan MCU + motif ///" : "x1 | Window OLED 0.91 + lubang EC11 Ø10.5 mm (sejajar 0.2 mm)", color: activeAccentColor, role: "accent" }
+          visor:  { key: visorKey(caseSide), title: `Visor Utuh 1-Piece ${sLbl} (${v3mxVisor === "blank" ? "Polos" : "OLED+EC11"})`, sub: v3mxVisor === "blank" ? "x1 | Tanpa sambungan: /// + polos" : "x1 | Tanpa sambungan: USB-C + /// + OLED 0.91 + EC11 Ø10.5 mm", color: activeAccentColor, role: "accent" }
         };
-        const m = metaMap[v3mxPart];
+        const m = metaMap[v3mxPart] || metaMap.visor;
         const gpu = await getGpuMesh(m.key, true);
         const bb = gpu.parsed;
         sceneItems = [
@@ -1380,20 +1362,19 @@ Boleh minta screenshot estimasi total berat di slicer dan total harganya ya kak?
         ["bottom", "Tray"],
         ["plate", "Plate"],
         ["shield", "Shield"],
-        ["cover", "MCU"],
-        ["acc", "Visor"]
+        ["visor", "Visor"]
       ].forEach(([id, lbl]) => {
         bar.appendChild(makeOptBtn(lbl, v3mxPart === id, () => {
           v3mxPart = id; renderOptionBar(); loadV3mxView(isW);
         }));
       });
-      if (v3mxPart === "full" || v3mxPart === "exploded" || v3mxPart === "split" || v3mxPart === "acc") {
+      if (v3mxPart === "full" || v3mxPart === "exploded" || v3mxPart === "split" || v3mxPart === "visor") {
         addDockSep(bar);
-        addDockTag(bar, "Kanan");
+        addDockTag(bar, "Visor");
         [
-          ["oled", "OLED+EC11"],
-          ["blank", "Polos"],
-          ...(v3mxPart === "acc" ? [] : [["none", "Terbuka"]])
+          ["oled", "1-Piece OLED+EC11"],
+          ["blank", "1-Piece Polos"],
+          ...(v3mxPart === "visor" ? [] : [["none", "MCU Saja"]])
         ].forEach(([id, lbl]) => {
           bar.appendChild(makeOptBtn(lbl, v3mxVisor === id, () => {
             v3mxVisor = id; renderOptionBar(); loadV3mxView(isW);

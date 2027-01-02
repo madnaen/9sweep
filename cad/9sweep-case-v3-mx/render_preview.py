@@ -111,13 +111,11 @@ def main():
     bot_l = load_stl(OUT_DIR / "9sweep_v3_mx_bottom_LEFT.stl")
     shield = load_stl(OUT_DIR / "9sweep_v3_mx_battery_shield.stl")
     plate_l = load_stl(OUT_DIR / "9sweep_v3_mx_plate_LEFT.stl")
-    cov_l = load_stl(OUT_DIR / "9sweep_v3_mx_mcu_cover_LEFT.stl")
-    acc_l = load_stl(OUT_DIR / "9sweep_v3_mx_acc_cover_LEFT.stl")
+    visor_l = load_stl(OUT_DIR / "9sweep_v3_mx_visor_LEFT.stl")
     closed_l = load_stl(OUT_DIR / "9sweep_v3_mx_assembly_closed_LEFT.stl")
 
     print("Loaded STL tris:",
-          f"bot={len(bot_l)}, shield={len(shield)}, plate={len(plate_l)}, cov={len(cov_l)}, "
-          f"acc={len(acc_l)}, closed={len(closed_l)}")
+          f"bot={len(bot_l)}, shield={len(shield)}, plate={len(plate_l)}, visor={len(visor_l)}, closed={len(closed_l)}")
 
     # Silver Mono palette
     c_bot = (0.68, 0.70, 0.73)     # Matte silver anodized tray
@@ -135,32 +133,28 @@ def main():
     plot_meshes(ax1, [
         (bot_l, c_bot, (0.4, -0.5, 0.8)),
         (plate_l, c_plate, (0.4, -0.5, 0.8)),
-        (cov_l, c_cov, (0.4, -0.5, 0.8)),
-        (acc_l, c_cov, (0.4, -0.5, 0.8)),
-    ], elev=38, azim=-58, title="Isometric Assembled (LEFT + Full Visor)")
+        (visor_l, c_cov, (0.4, -0.5, 0.8)),
+    ], elev=38, azim=-58, title="Isometric Assembled (LEFT + Seamless Visor)")
 
     # 2. Top Orthographic-ish View
     ax2 = fig.add_subplot(2, 2, 2, projection="3d")
     plot_meshes(ax2, [
         (bot_l, c_bot, (0.2, -0.2, 0.95)),
         (plate_l, c_plate, (0.2, -0.2, 0.95)),
-        (cov_l, c_cov, (0.2, -0.2, 0.95)),
-        (acc_l, c_cov, (0.2, -0.2, 0.95)),
-    ], elev=85, azim=-90, title="Top Plan View (MCU + OLED Window + EC11 Hole)")
+        (visor_l, c_cov, (0.2, -0.2, 0.95)),
+    ], elev=85, azim=-90, title="Top Plan View (1-Piece Visor: /// + OLED + EC11)")
 
     # 3. Exploded Stackup
     ax3 = fig.add_subplot(2, 2, 3, projection="3d")
     sh_off = shield.copy(); sh_off[:, :, 2] += 18.0
     pl_off = plate_l.copy(); pl_off[:, :, 2] += 36.0
-    cv_off = cov_l.copy(); cv_off[:, :, 2] += 54.0
-    ac_off = acc_l.copy(); ac_off[:, :, 2] += 54.0
+    vs_off = visor_l.copy(); vs_off[:, :, 2] += 54.0
     plot_meshes(ax3, [
         (bot_l, c_bot, (0.45, -0.5, 0.75)),
         (sh_off, c_shd, (0.45, -0.5, 0.75)),
         (pl_off, c_plate, (0.45, -0.5, 0.75)),
-        (cv_off, c_cov, (0.45, -0.5, 0.75)),
-        (ac_off, c_cov, (0.45, -0.5, 0.75)),
-    ], elev=26, azim=-50, title="Exploded: Tray / Shield / Plate / Full Visor")
+        (vs_off, c_cov, (0.45, -0.5, 0.75)),
+    ], elev=26, azim=-50, title="Exploded: Tray / Shield / Plate / Seamless Visor")
 
     # 4. Side Elevation (Flat slim 15.5 mm profile!)
     ax4 = fig.add_subplot(2, 2, 4, projection="3d")
